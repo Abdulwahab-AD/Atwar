@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>أطوار ستوديو</title>
-<meta name="claude:search" content="Arabic architecture studio website. Home page with services, selected work, how the studio works and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Stone grey throughout with a black logo; home photos are printed in black ink over changing red, blue, green, yellow and ochre fields.">
+<meta name="claude:search" content="Arabic architecture studio website. Home page with projects filtered by type (residential, commercial, mosques, landscape), services and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Stone grey throughout with a black logo; home photos are printed in black ink over changing red, blue, green, yellow and ochre fields.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="أطوار ستوديو للعمارة: تصميم معماري، مخططات، واجهات وأسوار، أفنية ومواقع، وإظهار معماري.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5b2aa' d='M0 0h32v32H0z'/%3E%3Cpath fill='%231d1613' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
@@ -20,33 +20,28 @@
 
 <section class="hero" id="home">
   <h1><svg role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg><svg class="word" viewBox="0 0 1432 76" aria-hidden="true"><text x="0" y="68" direction="ltr" textLength="1432" lengthAdjust="spacing">ATWAR STUDIO</text></svg></h1>
-  <p>نصمّم بيوتًا ومباني تفتح على الداخل.</p>
+  <p>تصميم معماري</p>
 </section>
 
 <!-- القائمة الوحيدة: شريط تحت الشعار يثبت أعلى الشاشة عند النزول -->
 <nav class="top" id="top" aria-label="أقسام الموقع">
-  <a href="#services">الخدمات</a><a href="#work">الأعمال</a>
+  <a href="#work">الأعمال</a>
   <a href="#home" class="mark" aria-label="أطوار ستوديو، الصفحة الرئيسية"><svg><use href="#logo"/></svg></a>
-  <a href="#process">كيف نعمل</a><a href="#contact">تواصل</a>
+  <a href="#contact">تواصل</a>
 </nav>
 
 <main id="homeView">
 <div class="cover shot" id="cover" role="img" aria-label="لقطات من أعمال الاستوديو"></div>
 
+<section id="work" class="band">
+  <div class="types" id="types" role="group" aria-label="نوع المشروع"></div>
+  <div class="grid" id="grid"></div>
+  <p class="small">ما عدا فيلا الفناء، المشاريع تخيّلية.</p>
+</section>
+
 <section id="services" class="band">
   <h2>الخدمات</h2>
-  <div class="serv" id="servList"></div>
-</section>
-
-<section id="work" class="band">
-  <h2>الأعمال</h2>
-  <div class="grid" id="grid"></div>
-  <p class="small">ما عدا فيلا الفناء، هذه مشاريع متخيّلة لم تُنفّذ، وصورها مولّدة بالذكاء الاصطناعي.</p>
-</section>
-
-<section id="process" class="band">
-  <h2>كيف نعمل</h2>
-  <ol class="steps" id="steps"></ol>
+  <ul class="serv" id="servList"></ul>
 </section>
 </main>
 
@@ -62,25 +57,19 @@
   <div class="band villa">
     <div>
       <h1>فيلا الفناء</h1>
-      <p>من الشارع بيت صامت: سور، وبوابة خشب، ونافذتان عاليتان. اسحب الخط فوق الصورة وارفع السور لترى ما يخفيه: حديقة صغيرة ونوافذ بعرض الغرف. وفي قلب البيت فناء مفتوح يحرسه حاجز من شرائح الخشب.</p>
+      <p>سكني</p>
     </div>
     <dl id="areas"></dl>
   </div>
-  <div class="gal-h band"><h3>جولة حول البيت</h3><div><button id="gPrev" aria-label="الصورة السابقة">→</button><button id="gNext" aria-label="الصورة التالية">←</button></div></div>
+  <div class="gal-h band"><h3>الصور</h3><div><button id="gPrev" aria-label="الصورة السابقة">→</button><button id="gNext" aria-label="الصورة التالية">←</button></div></div>
   <div class="gal" id="gal" tabindex="0" aria-label="صور الفيلا"></div>
 </section>
 
 <section id="plans" class="band">
-  <div class="head"><h2>امشِ في المخطط</h2><div class="tabs" id="planTabs" role="group" aria-label="الدور"></div></div>
+  <div class="head"><h2>المخططات</h2><div class="tabs" id="planTabs" role="group" aria-label="الدور"></div></div>
   <div class="plan">
     <div class="sheet" id="sheet"></div>
-    <div><ol id="rooms"></ol><p class="small" id="planHint">مرّر على غرفة أو المسها لتجدها في الرسم. المقاسات بالمتر كما وردت في اللوحات.</p></div>
-  </div>
-  <div class="block">
-    <div><span>مجموعة اللوحات</span><b>14 لوحة</b></div>
-    <div><span>تاريخ الإصدار</span><b><bdi>29.12.2026</bdi></b></div>
-    <div><span>المراجعة</span><b>A</b></div>
-    <div><span>رسم</span><b lang="en">Yahya</b></div>
+    <div><ol id="rooms"></ol></div>
   </div>
   <a class="btn" href="#work">كل الأعمال</a>
 </section>
@@ -88,10 +77,10 @@
 
 <footer class="band">
   <div class="contact" id="contact">
-    <h2>عندك أرض أو فكرة؟</h2>
-    <div><p>أرسل لنا موقع الأرض ومساحتها، وكم شخصًا سيسكن البيت، ونبدأ من هناك.</p><div id="contactLinks"></div></div>
+    <h2>تواصل</h2>
+    <div id="contactLinks"></div>
   </div>
-  <p class="small">© 2026 <bdi>ATWAR STUDIO</bdi>. جميع الحقوق محفوظة.</p>
+  <p class="small">© 2026 <bdi>ATWAR STUDIO</bdi></p>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dTitle"></dialog>

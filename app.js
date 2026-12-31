@@ -5,25 +5,15 @@
 // whatsapp برمز الدولة بلا أصفار أو علامة +، مثل 9665XXXXXXXX
 const CONTACT = { whatsapp: '', phone: '', email: '', instagram: '' };
 
-const SERVICES = [
-  ['التصميم المعماري', 'فكرة البيت وتوزيعه: أين تجلس العائلة، وأين يُستقبل الضيف، وكيف يصل الضوء إلى كل غرفة.'],
-  ['المخططات المعمارية', 'مساقط الأدوار والسطح والموقع العام، بجداول الفراغات ومقاساتها، على لوحات A3 مرقّمة.'],
-  ['الواجهات والأسوار', 'واجهات بمناسيبها، وتفاصيل السور والبوابات والمداخل. أول ما يراه الشارع من بيتك.'],
-  ['الأفنية والموقع', 'الفناء والمواقف والممرات والزرع، مرسومة مع البيت من البداية لا بعده.'],
-  ['الإظهار المعماري', 'صور واقعية للمشروع من الشارع والفناء والتفاصيل، لتراه قبل أن يُبنى.'],
-];
-const STEPS = [
-  ['نسمع ونزور', 'احتياج العائلة، والأرض واتجاهها وجيرانها.'],
-  ['نوزّع', 'مخطط أولي لكل دور، نعدّله معك حتى يستقر.'],
-  ['نشكّل', 'الكتلة والواجهات والمواد، بصور تراها قبل القرار.'],
-  ['نرسم', 'لوحات معمارية كاملة ومرقّمة، جاهزة للتسليم.'],
-];
+const SERVICES = ['تصميم معماري', 'مخططات', 'واجهات', 'لاندسكيب', 'إظهار معماري'];
+// تصنيفات المشاريع كما تظهر فوق الصور
+const TYPES = ['سكني', 'تجاري', 'مساجد', 'لاندسكيب'];
 
 const AREAS = [['الدور الأرضي', 290.14], ['الدور الأول', 267.47], ['دور السطح', 39.56]];
 
 const GALLERY = [
-  ['v3', 'تفصيل المدخل'], ['v4', 'الفناء المفتوح'], ['v5', 'منظور الزاوية'],
-  ['v6', 'الحاجز الخشبي'], ['v7', 'الواجهة الخلفية'], ['v8', 'مدخل المواقف'],
+  ['v3', 'المدخل'], ['v4', 'الفناء'], ['v5', 'الزاوية'],
+  ['v6', 'الحاجز الخشبي'], ['v7', 'الواجهة الخلفية'], ['v8', 'المواقف'],
 ];
 
 // كل غرفة: الاسم، المقاس، ثم موضعها فوق الرسم (بنفس إحداثيات DRAW في plans.js)
@@ -59,29 +49,19 @@ const PLANS = [
 // كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
 // الأنواع: t خشب، w ماء. المسقط والواجهة في صفحة المشروع يُرسمان من هذه الأرقام.
 const PROJECTS = [
-  { id: 'mosque', color: 'terra', name: 'مسجد الظل', place: 'مسجد حي، الرياض',
-    text: 'الجدار الأمامي سميك بما يكفي ليصير رواقًا. يترك المصلّي الشمس عند العتبة، ويعبر ظلًا عميقًا خلفه حاجز خشبي بعرض المدخل كله. فوق قاعة الصلاة تتدرّج الكتلة مرتين لتُدخل الضوء من الأعلى.',
-    use: 'قاعة صلاة، رواق، مئذنة، ميضأة',
+  { id: 'mosque', color: 'terra', name: 'مسجد الحي', type: 'مساجد', place: 'الرياض',
     boxes: [[4, 0, 0, 22, 20, 8], [7, 2, 8, 16, 12, 2.5], [10, 4, 10.5, 9, 7, 2], [0, 20, 0, 9, 5, 8],
       [9, 20, 0, 12, 2, 6, 't'], [9, 20, 6, 12, 5, 2], [21, 20, 0, 3, 5, 8], [24, 20, 0, 4, 4, 22], [28, 14, 0, 8, 9, 6.5]] },
-  { id: 'retreat', color: 'blue', name: 'استراحة الجبل', place: 'بيت ضيافة، العلا',
-    text: 'دور واحد لا يزاحم الجبل. جدار طويل يقود من الطريق إلى سقف رفيع يطفو فوق المجلس، وحوض ماء ضحل يعكس الشمس على بطن السقف آخر النهار.',
-    use: 'مجلس، جناحا ضيافة، مطبخ، حوض ماء',
+  { id: 'retreat', color: 'blue', name: 'استراحة العلا', type: 'سكني', place: 'العلا',
     boxes: [[4, 0, 0, 14, 6, 3.5], [0, 6, 0, 16, 6, 4], [16, 6, 0, 10, 6, 4, 't'], [26, 6, 0, 7, 7, 3.6],
       [11, 5, 4, 18, 10, .8], [5, 16, 0, 20, 8, .1, 'w']] },
-  { id: 'office', color: 'yellow', name: 'مكاتب الطبقات', place: 'مبنى مكتبي، الرياض',
-    text: 'صناديق فوق بعضها، لكل طابق جلده. الطوابق المشمسة ملفوفة بشرائح خشب عمودية، والعلوي جص مصمت بنوافذ ضيقة وعميقة. الأرضي زجاج متراجع يترك للمارّة ظلًا يمشون تحته.',
-    use: 'ردهة عامة، أربعة طوابق مكاتب، تراس',
+  { id: 'office', color: 'yellow', name: 'مبنى مكاتب', type: 'تجاري', place: 'الرياض',
     boxes: [[2, 2, 0, 16, 16, 4.5, 't'], [0, 0, 4.5, 20, 20, .8], [.6, .6, 5.3, 18.8, 18.8, 3.3, 't'], [0, 0, 8.6, 20, 20, .8],
       [.6, .6, 9.4, 18.8, 18.8, 3.3, 't'], [0, 0, 12.7, 20, 20, .8], [3, 0, 13.5, 17, 17, 7]] },
-  { id: 'houses', color: 'terra', name: 'بيوت الروشن', place: 'ثلاثة بيوت متلاصقة، جدة',
-    text: 'الروشن الجداوي بلغة الشرائح: صندوق خشبي يبرز فوق كل باب، يرى الشارع ولا يُرى من داخله أحد. كل بيت يتراجع عن جاره أربعة أمتار فيكسب واجهة جانبية وظلًا على مدخله.',
-    use: 'ثلاث وحدات، حديقة أمامية وتراس سطح لكل بيت',
+  { id: 'houses', color: 'terra', name: 'تاون هاوس', type: 'سكني', place: 'جدة',
     boxes: [0, 1, 2].flatMap(i => { const x = i * 9, y = 8 - i * 4; return [
       [x, y, 0, 9, 16, 7.5], [x + 1, y + 1, 7.5, 6, 9, 3], [x + 2, y + 16, 3.5, 5, 2.2, 3.6, 't'], [x, y + 20, 0, 5, .6, 1.4]]; }) },
-  { id: 'library', color: 'green', name: 'مكتبة الغافة', place: 'جناح ثقافي، الأحساء',
-    text: 'أربعة أجنحة حول شجرة واحدة. الرفوف على المحيط والقراءة على الفناء، ورواق من زعانف خشبية يقطّع الضوء خطوطًا على الأرض. هو فناء الفيلا نفسه حين يصير للمدينة.',
-    use: 'قاعة قراءة، رفوف مفتوحة، ورش، فناء عام',
+  { id: 'library', color: 'green', name: 'حديقة عامة', type: 'لاندسكيب', place: 'الأحساء',
     tree: [21, 17], boxes: [[0, 0, 0, 34, 9, 5.5], [0, 9, 0, 7, 19, 5.5], [7, 9, 0, 1.2, 19, 3.6, 't'], [8.2, 9, 0, 17.6, 1.2, 3.6, 't'],
       [25.8, 9, 0, 1.2, 19, 3.6, 't'], [27, 9, 0, 7, 19, 5.5], [10, 19, 0, 8, 6, .1, 'w'], [0, 28, 0, 11, 6, 4.5], [23, 28, 0, 11, 6, 4.5]] },
 ];
@@ -139,7 +119,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
       const el = document.getElementById(a.hash.slice(1));
       if (el.offsetParent !== null && el.getBoundingClientRect().top < innerHeight * .4) now = a.hash;
     }
-    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = home && location.hash === '#process' ? '#process' : '#contact';
+    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = '#contact';
     if (!home && now !== '#contact') now = '#work';
     marks.forEach(a => a.hash === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
@@ -152,11 +132,11 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   // المساحات
   const total = AREAS.reduce((s, a) => s + a[1], 0);
   $('#areas').innerHTML = AREAS.map(([k, v]) => `<div><dt>${k}</dt><dd><bdi>${v.toFixed(2)}</bdi> م²</dd><i style="width:${v / AREAS[0][1] * 100}%"></i></div>`).join('') +
-    `<div class="sum"><dt>إجمالي المساحة</dt><dd><bdi>${total.toFixed(2)}</bdi> م²</dd></div>`;
+    `<div class="sum"><dt>الإجمالي</dt><dd><bdi>${total.toFixed(2)}</bdi> م²</dd></div>`;
 
   // المعرض
   const gal = $('#gal');
-  gal.innerHTML = GALLERY.map(([f, t]) => `<figure><img src="img/${f}.jpg" alt="${t}" width="1382" height="1536" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
+  gal.innerHTML = GALLERY.map(([f, t]) => `<figure><div class="grain"><img src="img/${f}.jpg" alt="${t}" width="1382" height="1536" loading="lazy"></div><figcaption>${t}</figcaption></figure>`).join('');
   const move = d => gal.scrollBy({ left: -d * (gal.firstChild.offsetWidth + 14), behavior: calm ? 'auto' : 'smooth' });
   $('#gNext').onclick = () => move(1); $('#gPrev').onclick = () => move(-1);
   gal.addEventListener('keydown', e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); move(d); } });
@@ -180,9 +160,16 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   $('#planTabs').onclick = e => { const p = PLANS.find(p => p.id === e.target.dataset.id); if (p) showPlan(p); };
   showPlan(PLANS[0]);
 
-  // التصوّرات
-  $('#grid').innerHTML = [{ id: 'villa', color: 'yellow', name: 'فيلا الفناء', place: 'مشروع سكني، <bdi>597.17</bdi> م²' }, ...PROJECTS].map(m =>
-    `<a class="card ${m.color}" href="#${m.id}"><div class="stage shot" data-id="${m.id}"></div><div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
+  // الأعمال وتصنيفها
+  $('#grid').innerHTML = [{ id: 'villa', name: 'فيلا الفناء', type: 'سكني' }, ...PROJECTS].map(m =>
+    `<a class="card" href="#${m.id}" data-type="${m.type}"><div class="stage shot" data-id="${m.id}"></div><h3>${m.name}</h3><p>${m.type}</p></a>`).join('');
+  $('#types').innerHTML = ['الكل', ...TYPES].map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join('');
+  $('#types').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    document.querySelectorAll('#types button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('.card').forEach(c => { c.hidden = b !== b.parentNode.firstChild && c.dataset.type !== b.textContent; });
+  };
 
   // لقطات الرئيسية: حبر أسود على لون من ألوان الطابع، تتبدل اللقطة ولونها عشوائيًا. الغلاف من كل الأعمال، والفيلا من صورها،
   // والمشروع المتخيّل له صورة واحدة فتتبدل زاوية قصّها. صفحات المشاريع تبقى ملوّنة وثابتة.
@@ -220,26 +207,24 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   };
   setTimeout(tick, 2500);
 
-  // الخدمات وطريقة العمل
-  $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article><h3>${t}</h3><p>${d}</p></article>`).join('');
-  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li><h3><bdi>${i + 1}</bdi> ${t}</h3><p>${d}</p></li>`).join('');
+  $('#servList').innerHTML = SERVICES.map(t => `<li>${t}</li>`).join('');
 
   // التواصل
   const { whatsapp, email, phone, instagram } = CONTACT;
   const link = (href, t) => `<a class="btn" href="${href}"><bdi>${t}</bdi></a>`;
   $('#contactLinks').innerHTML = [whatsapp && link(`https://wa.me/${whatsapp}`, 'واتساب'), phone && link(`tel:${phone}`, phone),
     email && link(`mailto:${email}`, email), instagram && link(`https://instagram.com/${instagram}`, '@' + instagram)].filter(Boolean).join('')
-    || '<span class="todo">يُضاف هنا رقم الواتساب والإيميل</span>';
+    || '<span class="todo">واتساب / إيميل</span>';
 
   // صفحة المشروع
   const dlg = $('#dlg');
   const open = i => {
-    const m = PROJECTS[i], B = m.bb ||= bounds(m.boxes), N = PROJECTS.length;
+    const m = PROJECTS[i], N = PROJECTS.length;
     dlg.className = m.color;
     dlg.innerHTML = `<div class="bar"><h2 id="dTitle">${m.name}</h2><button data-go="${(i + N - 1) % N}">السابق</button><button data-go="${(i + 1) % N}">التالي</button><button data-x>إغلاق</button></div>
       ${stageHtml(m)}
-      <div class="info"><div><p>${m.text}</p><p class="small">${m.use}</p></div><dl><div><dt>الموقع</dt><dd>${m.place}</dd></div><div><dt>العرض × العمق</dt><dd><bdi>${n(B.x2 - B.x1)} × ${n(B.y2 - B.y1)}</bdi> م</dd></div><div><dt>أعلى نقطة</dt><dd><bdi>${n(B.z2)}</bdi> م</dd></div></dl></div>
-      <div class="draw"><figure>${planSvg(m)}<figcaption>المسقط</figcaption></figure><figure>${elevSvg(m)}<figcaption>الواجهة الأمامية</figcaption></figure></div>`;
+      <p class="kind">${m.type}، ${m.place}</p>
+      <div class="draw"><figure>${planSvg(m)}<figcaption>المخطط</figcaption></figure><figure>${elevSvg(m)}<figcaption>الواجهة</figcaption></figure></div>`;
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   };
