@@ -254,11 +254,15 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   addEventListener('hashchange', route);
   route();
 
-  // المقدمة: نص ثانية تنفتح فتحة الشعار، ثانية لقطات سريعة، ثم يسودّ الشعار وينكشف الموقع. لمسة تتخطاها.
+  // المقدمة: نص ثانية تنفتح فتحة الشعار، ثانية لقطات تذوب في بعضها، ثم يسودّ الشعار وينكشف الموقع. لمسة تتخطاها.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    const FRAMES = 9, TINTS = ['#dfa23f', '#5b95c0', '#c9964a', '#8d9583', '#4f9140'], win = intro.firstChild, sheet = new Image();
+    // رقم اللقطة في img/intro.jpg ولونها
+    const FRAMES = [[0, '#dfa23f'], [1, '#5b95c0'], [3, '#8d9583'], [5, '#c9964a'], [7, '#5b95c0'], [8, '#4f9140']], win = intro.firstChild, sheet = new Image();
+    win.innerHTML = FRAMES.map(([f, c]) => `<b style="background-color:${c};background-position-y:${f / 8 * 100}%"></b>`).join('');
+    win.firstChild.style.transition = 'none';
+    win.firstChild.className = 'in';
     history.scrollRestoration = 'manual';
     scrollTo({ top: 0, behavior: 'instant' });
     let done = false, timer;
@@ -266,7 +270,6 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
       if (done) return;
       done = true;
       clearInterval(timer);
-      win.style.background = '#000';
       intro.classList.add('open', 'end');
       setTimeout(() => intro.remove(), 500);
     };
@@ -278,11 +281,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
       intro.classList.add('open');
       let k = 0;
       // من يفضّل تقليل الحركة يرى لقطة واحدة ثابتة
-      if (!calm) setTimeout(() => { timer = setInterval(() => {
-        k = (k + 1) % FRAMES;
-        win.style.backgroundPositionY = `${k / (FRAMES - 1) * 100}%`;
-        win.style.backgroundColor = TINTS[k % TINTS.length];
-      }, 120); }, 420);
+      if (!calm) setTimeout(() => { timer = setInterval(() => { if (++k < FRAMES.length) win.children[k].className = 'in'; }, 200); }, 260);
       setTimeout(end, 1550);
     };
     sheet.src = 'img/intro.jpg';
