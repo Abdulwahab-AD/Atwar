@@ -5,15 +5,26 @@
 // الكتل بالمتر: [x, y, z, عرض, عمق, ارتفاع, لون المادة في الإظهار]
 const STONE = [1, .93, .82], WOOD = [.62, .36, .18], NIGHT = [.16, .24, .32], SAND = [.86, .78, .64], LEAF = [.36, .58, .28];
 // [x, y, z, عرض, عمق, ارتفاع, لون المادة]
+// السور: [x, y, z, عرض, عمق, ارتفاع]
+const FENCE = [[-2.25, -3.05, 7.95 + 2.25, .3], [10.35, -3.05, 8, .3], [-2.25, -3.05, .3, 25.8], [18.03, -3.05, .3, 25.8], [12.65, 22.05, 5.6, .7],
+  [7.7, -3.05, .25, 1.4], [10.4, -3.05, .25, 1.4], [13.2, -3.05, 1.1, .7], [10.2, 22.35, .55, .4]].map(([x, y, a, b]) => [x, y, .4, a, b, 1.1, STONE]);
 const SOLID = [
   [-2.6, -3.3, 0, 21.3, 26.3, .4, SAND],
-  [0, 5.6, .4, 4.1, 14.8, 4.1, STONE], [4.1, 2.5, .4, 6.5, 10.1, 4.1, STONE], [10.6, 0, .4, 5.3, 20.4, 4.1, STONE],
-  [0, 1.2, 4.5, 4.1, 19.2, 4.8, STONE], [4.1, 2.5, 4.5, 6.5, 10.1, 4.8, STONE], [10.6, 0, 4.5, 5.3, 20.4, 4.8, STONE], [0, 5.9, 9.3, 4.1, 9, 2.5, STONE],
-  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [4.5 + i * .8, 20, 4.5, .3, .4, 4.8, WOOD]),
-];
+  // الدور الأرضي على حدود جدران المخطط (WALLS): يمين، بهو، معيشة، طعام، درج، خدمة
+  [10.35, -.05, .4, 5.6, 19.95, 4.1, STONE], [7.95, 2.35, .4, 2.5, 3.1, 4.1, STONE], [3.75, 5.35, .4, 6.7, 7.28, 4.1, STONE],
+  [-2.25, 1.15, .4, 6.4, 4.8, 4.1, STONE], [-.25, 5.6, .4, 4.35, 8.8, 4.1, STONE], [-2.25, 14.25, .4, 6.45, 8.5, 4.1, STONE],
+  [3.85, 3.45, .4, .55, .4, 4.1, STONE], [7.68, 3.45, .4, .65, .4, 4.1, STONE], // عمودا المدخل
+  // الدور الأول، ثم السطح
+  [0, 1.25, 4.5, 4.1, 19.15, 4.8, STONE], [4.1, 1.25, 4.5, 2.55, 11.35, 4.8, STONE], [6.65, 2.5, 4.5, 3.6, 10.1, 4.8, STONE], [10.25, -.05, 4.5, 5.7, 20.45, 4.8, STONE],
+  [0, 5.9, 9.3, 4.1, 9, 2.5, STONE],
+  // السور
+  ...FENCE,
+  // شرائح الفناء
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [4.4 + i * .78, 20, 4.5, .3, .4, 4.8, WOOD]),
+], SLATS = SOLID.length - 8;
 const GLASS = [
-  [11.4, -.1, 5.4, 1.2, .12, 3], [13.9, -.1, 5.4, 1.2, .12, 3], [11.4, -.1, .9, 3.7, .12, 2.8], [1.2, 1.1, 5.4, 1.6, .12, 3], [5.8, 2.4, .4, 2.2, .12, 3.4, WOOD],
-  [4.6, 12.58, .5, 5.5, .12, 3.4], [4.6, 12.58, 5.2, 5.5, .12, 3.2], [15.88, 7, .9, .12, 6, 2.8], [15.88, 14, 5.6, .12, 3.5, 2.4], [-.1, 9, 5.6, .12, 5, 2.4], [12, 20.38, 1, 2.6, .12, 2.8],
+  [11.4, -.12, 5.4, 1.2, .12, 3], [13.9, -.12, 5.4, 1.2, .12, 3], [11.4, -.12, .9, 3.7, .12, 2.8], [2.6, 1.18, 5.4, 1.6, .12, 3], [8.5, 2.28, .4, 1.5, .12, 3.2, WOOD], [-1, 1.08, .9, 3.6, .12, 2.6],
+  [4.6, 12.6, .5, 5.2, .12, 3.4], [4.6, 12.58, 5.2, 5.2, .12, 3.2], [15.92, 7, .9, .12, 6, 2.8], [15.92, 14, 5.6, .12, 3.5, 2.4], [-.08, 9, 5.6, .12, 5, 2.4], [12, 19.87, 1, 2.6, .12, 2.8],
 ];
 // هيكل إنشائي: أعمدة وجسور
 const FRAME = (() => {
@@ -29,7 +40,7 @@ const K = 1.6 / 26, TOP = .4 * K;
 const box = ([x, y, z, a, b, h]) => [(x + a / 2 - 7.95) * K, (z + h / 2) * K, (y + b / 2 - 10.2) * K, a / 2 * K, h / 2 * K, b / 2 * K];
 const HOUSE = SOLID.map(box);
 const mix = (a, b, e) => a + (b - a) * e, clamp = u => Math.max(0, Math.min(1, u));
-const squash = (b, m) => [b[0], TOP + (b[1] - TOP) * m, b[2], b[3], b[4] * m, b[5]]; // ضغط عمودي نحو القاعدة
+const squash = (b, m, base = TOP) => [b[0], base + (b[1] - base) * m, b[2], b[3], b[4] * m, b[5]]; // ضغط عمودي نحو base
 
 /* inner: مجموعات كتل سوداء (هيكل، جدران)، تظهر واحدة منها في كل مرة. يعيد دالة رسم، أو null بلا WebGL */
 function villa(canvas, inner) {
@@ -122,14 +133,14 @@ function villa(canvas, inner) {
   const sky = a => { const v = [-Math.cos(a), Math.sin(a) * .88, Math.sin(a) * .3 + .22], n = Math.hypot(...v); return v.map(q => q / n); };
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
 
-  /* solid: كتل الفيلا، cut: القص، core: رقم المجموعة السوداء، rise: ارتفاعها، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، sun: زاوية الشمس، day: ظهور مسارها،
+  /* solid: كتل الفيلا، cut: القص، core: رقم المجموعة السوداء، rise: ارتفاعها (رقم، أو دالة لكل كتلة)، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، sun: زاوية الشمس، day: ظهور مسارها،
      split: انفصال الكتل، beat: نبضة اهتزاز القلم، rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
   return ({ solid, cut, core = 0, rise = cut, open, tree, mat, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
     const dpr = Math.min(devicePixelRatio || 1, canvas.clientWidth > 250 ? 2 : 3), W = Math.round(canvas.clientWidth * dpr), Hh = Math.round(canvas.clientHeight * dpr);
     if (!W || !Hh) return;
     if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
     const tint = (a, b) => a.map((v, q) => mix(v, b[q], mat));
-    const mass = solid.map((b, n) => n ? squash(b, 1 - cut) : b), dark = cores[core].map(b => squash(b, rise));
+    const mass = solid.map((b, n) => n ? squash(b, 1 - cut) : b), dark = cores[core].map((b, n) => squash(b, rise.call ? rise(n) : rise));
     [...mass, ...dark.slice(0, casters)].forEach((b, n) => { C.set(b.slice(0, 3), n * 3); H.set(b.slice(3), n * 3); });
     const trees = TREES.map(([x, y, r, z], n) => {
       const s = tree(n), b = box([x, y, 0, 0, 0, 0]), q = [b[0], (z + r * .8) * K * s, b[2], r * K * s];
@@ -150,7 +161,7 @@ function villa(canvas, inner) {
     gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.C, C); gl.uniform3fv(U.H, H); gl.uniform4fv(U.T, T); gl.uniform3f(U.L, ...world(sky(sun)));
     gl.depthMask(false); gl.uniform3f(U.c, 0, -.004, 0); gl.uniform3f(U.h, 2, .001, 2); gl.uniform1f(U.mode, 1); gl.drawArrays(gl.TRIANGLES, 12, 6); gl.depthMask(true);
     mass.forEach((b, n) => { if (b[4] > .001 && (!n || cut < .99)) shape(b, tint(WHITE, SOLID[n][6])); });
-    if (rise > .01) dark.forEach(b => shape(b, INK));
+    dark.forEach(b => { if (b[4] > .0004) shape(b, INK); });
     if (open * (1 - cut) > .01) glass.forEach((b, n) => shape(squash(b, open * (1 - cut)), tint(INK, GLASS[n][6] || NIGHT)));
     trees.forEach(([x, y, z, r]) => {
       if (r < .002) return;
@@ -167,9 +178,9 @@ function villa(canvas, inner) {
     const small = canvas.clientWidth <= 250 && canvas.clientHeight <= 150, wob = beat * .013;
     gl.useProgram(pen.o); gl.depthMask(false); gl.disable(gl.CULL_FACE);
     gl.uniformMatrix4fv(pen.u.V, false, V); gl.uniform2f(pen.u.R, W / 2, Hh / 2); gl.uniform1f(pen.u.px, dpr * (small ? .8 : 1.15)); gl.uniform1f(pen.u.over, small ? 5 : 8);
-    mass.forEach((b, n) => { const k = n ? split * (1 - cut) : 1; if (k > .02) sketch(b, n * .71 + wob, (n > 7 ? .3 : .75) * k); }); // الشرائح أخف
+    mass.forEach((b, n) => { const k = n ? split * (1 - cut) : 1; if (k > .02 && b[4] > .001) sketch(b, n * .71 + wob, (n >= SLATS ? .3 : n >= SLATS - FENCE.length ? .4 : .75) * k); }); // السور والشرائح أخف
     gl.uniform1f(pen.u.over, small ? 3 : 4);
-    if (rise > .01) dark.forEach((b, n) => sketch(b, n * .37 + wob, .35 * rise));
+    dark.forEach((b, n) => { if (b[4] > .0004) sketch(b, n * .37 + wob, .35); });
     trees.forEach(([x, y, z, r], n) => { if (r > .01) sketch([x, y, z, 0, 0, 0], n * .53 + wob, .75, r * f); });
     gl.depthMask(true); gl.enable(gl.CULL_FACE);
     // الإزاحة والنويز فوق الصورة كاملة
@@ -200,11 +211,16 @@ function startModel(canvas, visible, still) {
   const LINE = same(1.5, .035, .035), FLAT = same(1.1, .035, 1.1);
   const PLAN = HOUSE.map((b, n) => n ? squash(b, 0) : b); // الأرض وحدها، والكتل مطوية في أماكنها ثم ترتفع منها
   // [الشكل، مدة التحول، مدة الثبات] بالثواني، ثم مواعيد الدراسات أثناء ثبات المبنى
-  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 1.5, 14.2], [FLAT, 1.3, .2]];
+  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 2.4, 14.2], [FLAT, 1.3, .2]];
   const SUN = [.8, 4.8], BONES = [4.8, 7.4], GREEN = [7.4, 13.8], RENDER = [10, 13.8];
   const LOOP = STEPS.reduce((s, p) => s + p[1] + p[2], 0), TURN = 32;
   const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
   const pop = (t, [a, b]) => ease(clamp((t - a) / .32)) * (1 - ease(clamp((t - b) / .32))); // دخول وخروج مفاجئ
+
+  // المخطط يُرفع: الأرضي وجدرانه معًا، ثم الأول فوقه
+  const FLOOR = 4.5 * K, raise = (b, e) => b[1] - b[4] > FLOOR - .01 ? squash(b, clamp(e * 2 - 1), FLOOR) : squash(b, clamp(e * 2));
+  const CAP = WALLS.map(([x, y, , a, b]) => SOLID.slice(1, SLATS - FENCE.length).some(s => s[2] < 1 && x + a / 2 > s[0] && x + a / 2 < s[0] + s[3] && y + b / 2 > s[1] && y + b / 2 < s[1] + s[4]) ? 4.1 : 1.1);
+  const lift = e => n => e < .5 ? Math.max(1, (CAP[n] * e * 2 + .12) / .7) : 0;
 
   const draw = time => {
     let t = time % LOOP, i = 0;
@@ -212,16 +228,17 @@ function startModel(canvas, visible, still) {
     const to = STEPS[i], from = STEPS[(i + STEPS.length - 1) % STEPS.length], e = ease(clamp(t / to[1]));
     const built = to[0] === HOUSE ? e : from[0] === HOUSE ? 1 - e : 0, now = to[0] === HOUSE ? t - to[1] : -1, day = pop(now, SUN);
     const plan = to[0] === PLAN ? e : from[0] === PLAN ? 1 - e : 0;
+    const up = to[0] === HOUSE && from[0] === PLAN;
     render({
-      solid: SOLID.map((_, b) => from[0][b].map((v, q) => mix(v, to[0][b][q], e))),
-      cut: pop(now, BONES), ...(plan && { core: 1, rise: to[0] === PLAN ? clamp(plan * 3 - 2) : plan }), split: built, beat: still ? 0 : Math.floor(time * 5), open: clamp(built * 4 - 3), mat: pop(now, RENDER), day,
+      solid: up ? HOUSE.map((b, n) => n ? raise(b, e) : b) : SOLID.map((_, b) => from[0][b].map((v, q) => mix(v, to[0][b][q], e))),
+      cut: pop(now, BONES), ...(plan && { core: 1, rise: up ? lift(e) : clamp(plan * 3 - 2) }), split: built, beat: still ? 0 : Math.floor(time * 5), open: clamp(up ? e * 12 - 11 : built * 4 - 3), mat: pop(now, RENDER), day,
       tree: n => pop(now - n * .05, [GREEN[0], GREEN[1] - n * .05]),
       sun: mix(NOON, .2 + clamp((now - SUN[0] - .3) / (SUN[1] - SUN[0] - .4)) * 2.74, day),
       rot: .6 + time / TURN * 2 * Math.PI, up: mix(.47, 1, plan), half: 1.454, ty: mix(.42, .2, plan), // في المخطط ننظر من أعلى
     });
   };
   // من يفضّل تقليل الحركة يرى المبنى ثابتًا
-  if (still) { const show = () => draw(8.6); show(); addEventListener('resize', show); return; }
+  if (still) { const show = () => draw(9.5); show(); addEventListener('resize', show); return; }
   let clock = STEPS[0][1];
   animate(visible, dt => { clock += dt; draw(clock); });
 }
@@ -238,7 +255,7 @@ function startServices(canvas, visible, still) {
   };
   let to = { ...REST, ...POSES.design }, now = { ...to }, rot = .6, clock = 0;
   const draw = () => render({
-    solid: HOUSE.map(b => b.map((v, q) => mix(v, CUBE[q], now.cube))), cut: now.cut * (1 - now.cube), split: 1 - now.cube, beat: Math.floor(clock * 5), open: clamp(1 - now.cube * 8), mat: now.mat,
+    solid: HOUSE.map(b => b.map((v, q) => mix(v, CUBE[q], now.cube))), cut: now.cut * (1 - now.cube), rise: clamp(now.cut * 25) * (1 - now.cube), split: 1 - now.cube, beat: Math.floor(clock * 5), open: clamp(1 - now.cube * 8), mat: now.mat,
     tree: n => clamp(now.trees * 1.6 - n * .055), sun: NOON, rot, up: now.up, flat: now.flat, half: now.half, ty: now.ty,
   });
   if (still) addEventListener('resize', draw);
