@@ -31,11 +31,11 @@ const HOUSE = SOLID.map(box);
 const mix = (a, b, e) => a + (b - a) * e, clamp = u => Math.max(0, Math.min(1, u));
 const squash = (b, m) => [b[0], TOP + (b[1] - TOP) * m, b[2], b[3], b[4] * m, b[5]]; // ضغط عمودي نحو القاعدة
 
-/* inner: كتل سوداء تظهر حين تُقص الفيلا (هيكل أو جدران). يعيد دالة رسم، أو null بلا WebGL */
+/* inner: مجموعات كتل سوداء (هيكل، جدران)، تظهر واحدة منها في كل مرة. يعيد دالة رسم، أو null بلا WebGL */
 function villa(canvas, inner) {
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) { canvas.remove(); return null; }
-  const glass = GLASS.map(box), core = inner.map(box), casters = Math.min(32, core.length); // الصغيرة بلا ظل، تخفيفًا
+  const glass = GLASS.map(box), cores = inner.map(s => s.map(box)), casters = 32; // الصغيرة بلا ظل، تخفيفًا
   const NB = HOUSE.length + casters, NT = TREES.length;
 
   const VS = `attribute vec3 p,n;uniform mat4 V;uniform vec3 c,h;varying vec3 P,M;void main(){P=c+p*h;M=n;gl_Position=V*vec4(P,1.);}`;
@@ -122,14 +122,14 @@ function villa(canvas, inner) {
   const sky = a => { const v = [-Math.cos(a), Math.sin(a) * .88, Math.sin(a) * .3 + .22], n = Math.hypot(...v); return v.map(q => q / n); };
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
 
-  /* solid: كتل الفيلا، cut: القص، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، sun: زاوية الشمس، day: ظهور مسارها،
+  /* solid: كتل الفيلا، cut: القص، core: رقم المجموعة السوداء، rise: ارتفاعها، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، sun: زاوية الشمس، day: ظهور مسارها،
      split: انفصال الكتل، beat: نبضة اهتزاز القلم، rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
-  return ({ solid, cut, open, tree, mat, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
+  return ({ solid, cut, core = 0, rise = cut, open, tree, mat, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
     const dpr = Math.min(devicePixelRatio || 1, canvas.clientWidth > 250 ? 2 : 3), W = Math.round(canvas.clientWidth * dpr), Hh = Math.round(canvas.clientHeight * dpr);
     if (!W || !Hh) return;
     if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
     const tint = (a, b) => a.map((v, q) => mix(v, b[q], mat));
-    const mass = solid.map((b, n) => n ? squash(b, 1 - cut) : b), dark = core.map(b => squash(b, cut));
+    const mass = solid.map((b, n) => n ? squash(b, 1 - cut) : b), dark = cores[core].map(b => squash(b, rise));
     [...mass, ...dark.slice(0, casters)].forEach((b, n) => { C.set(b.slice(0, 3), n * 3); H.set(b.slice(3), n * 3); });
     const trees = TREES.map(([x, y, r, z], n) => {
       const s = tree(n), b = box([x, y, 0, 0, 0, 0]), q = [b[0], (z + r * .8) * K * s, b[2], r * K * s];
@@ -150,7 +150,7 @@ function villa(canvas, inner) {
     gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.C, C); gl.uniform3fv(U.H, H); gl.uniform4fv(U.T, T); gl.uniform3f(U.L, ...world(sky(sun)));
     gl.depthMask(false); gl.uniform3f(U.c, 0, -.004, 0); gl.uniform3f(U.h, 2, .001, 2); gl.uniform1f(U.mode, 1); gl.drawArrays(gl.TRIANGLES, 12, 6); gl.depthMask(true);
     mass.forEach((b, n) => { if (b[4] > .001 && (!n || cut < .99)) shape(b, tint(WHITE, SOLID[n][6])); });
-    if (cut > .01) dark.forEach(b => shape(b, INK));
+    if (rise > .01) dark.forEach(b => shape(b, INK));
     if (open * (1 - cut) > .01) glass.forEach((b, n) => shape(squash(b, open * (1 - cut)), tint(INK, GLASS[n][6] || NIGHT)));
     trees.forEach(([x, y, z, r]) => {
       if (r < .002) return;
@@ -169,7 +169,7 @@ function villa(canvas, inner) {
     gl.uniformMatrix4fv(pen.u.V, false, V); gl.uniform2f(pen.u.R, W / 2, Hh / 2); gl.uniform1f(pen.u.px, dpr * (small ? .8 : 1.15)); gl.uniform1f(pen.u.over, small ? 5 : 8);
     mass.forEach((b, n) => { const k = n ? split * (1 - cut) : 1; if (k > .02) sketch(b, n * .71 + wob, (n > 7 ? .3 : .75) * k); }); // الشرائح أخف
     gl.uniform1f(pen.u.over, small ? 3 : 4);
-    if (cut > .01) dark.forEach((b, n) => sketch(b, n * .37 + wob, .35 * cut));
+    if (rise > .01) dark.forEach((b, n) => sketch(b, n * .37 + wob, .35 * rise));
     trees.forEach(([x, y, z, r], n) => { if (r > .01) sketch([x, y, z, 0, 0, 0], n * .53 + wob, .75, r * f); });
     gl.depthMask(true); gl.enable(gl.CULL_FACE);
     // الإزاحة والنويز فوق الصورة كاملة
@@ -192,14 +192,15 @@ function animate(visible, step) {
   requestAnimationFrame(tick);
 }
 
-/* خط ← مربع ← مكعب ← مبنى ← دراسة شمس ← هيكل ← شجر ← إظهار بالمواد ← ويعيد */
+/* خط ← مربع ← مخطط ← مبنى ← دراسة شمس ← هيكل ← شجر ← إظهار بالمواد ← ويعيد */
 function startModel(canvas, visible, still) {
-  const render = villa(canvas, FRAME);
+  const render = villa(canvas, [FRAME, WALLS]);
   if (!render) return;
   const same = (w, h, d) => SOLID.map(() => [0, h / 2, 0, w / 2, h / 2, d / 2]);
-  const LINE = same(1.5, .035, .035), FLAT = same(1.1, .035, 1.1), CUBE = same(.95, .95, .95);
+  const LINE = same(1.5, .035, .035), FLAT = same(1.1, .035, 1.1);
+  const PLAN = HOUSE.map((b, n) => n ? squash(b, 0) : b); // الأرض وحدها، والكتل مطوية في أماكنها ثم ترتفع منها
   // [الشكل، مدة التحول، مدة الثبات] بالثواني، ثم مواعيد الدراسات أثناء ثبات المبنى
-  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [CUBE, 1.3, .6], [HOUSE, 1.5, 14.2], [FLAT, 1.3, .2]];
+  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 1.5, 14.2], [FLAT, 1.3, .2]];
   const SUN = [.8, 4.8], BONES = [4.8, 7.4], GREEN = [7.4, 13.8], RENDER = [10, 13.8];
   const LOOP = STEPS.reduce((s, p) => s + p[1] + p[2], 0), TURN = 32;
   const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
@@ -210,23 +211,24 @@ function startModel(canvas, visible, still) {
     while (i < STEPS.length - 1 && t > STEPS[i][1] + STEPS[i][2]) { t -= STEPS[i][1] + STEPS[i][2]; i++; }
     const to = STEPS[i], from = STEPS[(i + STEPS.length - 1) % STEPS.length], e = ease(clamp(t / to[1]));
     const built = to[0] === HOUSE ? e : from[0] === HOUSE ? 1 - e : 0, now = to[0] === HOUSE ? t - to[1] : -1, day = pop(now, SUN);
+    const plan = to[0] === PLAN ? e : from[0] === PLAN ? 1 - e : 0;
     render({
       solid: SOLID.map((_, b) => from[0][b].map((v, q) => mix(v, to[0][b][q], e))),
-      cut: pop(now, BONES), split: built, beat: still ? 0 : Math.floor(time * 5), open: clamp(built * 4 - 3), mat: pop(now, RENDER), day,
+      cut: pop(now, BONES), ...(plan && { core: 1, rise: to[0] === PLAN ? clamp(plan * 3 - 2) : plan }), split: built, beat: still ? 0 : Math.floor(time * 5), open: clamp(built * 4 - 3), mat: pop(now, RENDER), day,
       tree: n => pop(now - n * .05, [GREEN[0], GREEN[1] - n * .05]),
       sun: mix(NOON, .2 + clamp((now - SUN[0] - .3) / (SUN[1] - SUN[0] - .4)) * 2.74, day),
-      rot: .6 + time / TURN * 2 * Math.PI, up: .47, half: 1.454, ty: .42,
+      rot: .6 + time / TURN * 2 * Math.PI, up: mix(.47, 1, plan), half: 1.454, ty: mix(.42, .2, plan), // في المخطط ننظر من أعلى
     });
   };
   // من يفضّل تقليل الحركة يرى المبنى ثابتًا
-  if (still) { const show = () => draw(7.4); show(); addEventListener('resize', show); return; }
+  if (still) { const show = () => draw(8.6); show(); addEventListener('resize', show); return; }
   let clock = STEPS[0][1];
   animate(visible, dt => { clock += dt; draw(clock); });
 }
 
 /* يعيد دالة تختار الخدمة */
 function startServices(canvas, visible, still) {
-  const render = villa(canvas, WALLS);
+  const render = villa(canvas, [WALLS]);
   if (!render) return () => {};
   const REST = { cube: 0, cut: 0, trees: 0, mat: 0, flat: 0, half: 1.16, ty: .34 }, CUBE = [0, .5, 0, .5, .5, .5];
   // turn: زاوية يقف عندها المجسم، وبدونها يدور
