@@ -34,7 +34,7 @@ const GALLERY = [
   ['v6', 'الحاجز الخشبي'], ['v7', 'الواجهة الخلفية'], ['v8', 'مدخل المواقف'],
 ];
 
-// كل غرفة: الاسم، المقاس، ثم موضعها فوق الرسم (بكسل من لوحة 816×936)
+// كل غرفة: الاسم، المقاس، ثم موضعها فوق الرسم (بنفس إحداثيات DRAW في plans.js)
 const PLANS = [
   { id: 'ground', name: 'الأرضي', rooms: [
     ['المدخل الأمامي', '', 419, 90, 496, 222], ['بهو المدخل', '2.2 × 3.9', 428, 232, 498, 354],
@@ -57,11 +57,11 @@ const PLANS = [
     ['فناء مفتوح', '', 104, 322, 170, 586]] },
   { id: 'roof', name: 'السطح', rooms: [
     ['الدرج', '3.7 × 4.9', 123, 330, 240, 484], ['المصعد', '1.8 × 1.8', 123, 546, 180, 602],
-    ['فناء مفتوح', '', 48, 334, 114, 598], ['تراس السطح', '', 248, 236, 616, 538],
+    ['فناء مفتوح', '', 48, 334, 114, 598], ['تراس السطح', '', 113, 141, 628, 800, [[113, 182], [328, 182], [328, 222], [445, 222], [445, 141], [628, 141], [628, 800], [448, 800], [448, 548], [245, 548], [245, 323], [113, 323]]],
     ['سطح منخفض', '', 123, 610, 236, 790]] },
   { id: 'site', name: 'الموقع العام', rooms: [
-    ['المدخل الأمامي', ''], ['السطح الرئيسي', ''], ['سطح الدرج', ''],
-    ['فناء مفتوح', ''], ['المواقف', '6 × 6'], ['المدخل الخلفي', '']] },
+    ['المدخل الأمامي', '', 416, 100, 492, 186], ['السطح الرئيسي', '', 160, 147, 675, 804, [[160, 188], [375, 188], [375, 227], [492, 227], [492, 147], [675, 147], [675, 804], [494, 804], [494, 553], [295, 553], [295, 327], [160, 327]]], ['سطح الدرج', '', 160, 327, 295, 615],
+    ['فناء مفتوح', '', 90, 338, 160, 604], ['المواقف', '6 × 6', 292, 640, 494, 802], ['المدخل الخلفي', '', 496, 806, 660, 866]] },
 ];
 
 // كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
@@ -223,13 +223,14 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   const sheet = $('#sheet'), rooms = $('#rooms');
   const pick = i => document.querySelectorAll('#sheet button,#rooms button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
   const showPlan = p => {
-    const live = p.rooms[0].length > 2, H = p.id === 'site' ? [840, 936] : [816, 936];
+    const d = DRAW[p.id];
     document.querySelectorAll('#planTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id));
-    sheet.innerHTML = `<img src="img/${p.id}.png" alt="مخطط ${p.name}" width="${H[0]}" height="${H[1]}">` + (live ? p.rooms.map(([t, , x, y, X, Y], i) =>
-      `<button tabindex="-1" data-i="${i}" aria-label="${t}" style="left:${x / 8.16}%;top:${y / 9.36}%;width:${(X - x) / 8.16}%;height:${(Y - y) / 9.36}%"></button>`).join('') : '');
+    sheet.style.aspectRatio = `${d.w}/936`;
+    sheet.innerHTML = p.rooms.map(([t, , x, y, X, Y, shape], i) =>
+      `<button tabindex="-1" data-i="${i}" aria-label="${t}" style="left:${x / d.w * 100}%;top:${y / 9.36}%;width:${(X - x) / d.w * 100}%;height:${(Y - y) / 9.36}%${shape ? `;clip-path:polygon(${shape.map(([a, b]) => `${(a - x) / (X - x) * 100}% ${(b - y) / (Y - y) * 100}%`)})` : ''}">${i + 1}</button>`).join('') +
+      `<svg viewBox="0 0 ${d.w} 936" role="img" aria-label="مخطط ${p.name}"><path class="thin" d="${d.thin}"/>${d.line ? `<path class="line" d="${d.line}"/>` : ''}<path class="wall" fill-rule="evenodd" d="${d.wall}"/></svg>`;
     rooms.innerHTML = p.rooms.map(([t, s], i) => `<li><button data-i="${i}"><b>${i + 1}</b><span>${t}</span><span>${s}</span></button></li>`).join('');
-    $('#planHint').hidden = !live;
-    if (live) pick({ ground: 6, first: 9, roof: 3 }[p.id]);
+    pick({ ground: 6, first: 9, roof: 3, site: 1 }[p.id]);
   };
   for (const box of [sheet, rooms]) for (const ev of ['pointerover', 'click', 'focusin'])
     box.addEventListener(ev, e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });

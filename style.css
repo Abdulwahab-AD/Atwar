@@ -72,8 +72,9 @@ figcaption{display:flex;justify-content:space-between;gap:12px;font-weight:600;p
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 40px;margin-bottom:30px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .plan{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
-.sheet{position:relative}.sheet img{width:100%}
-.sheet button{position:absolute;min-height:0;padding:0;border:0;mix-blend-mode:multiply}
+.sheet{position:relative}.sheet svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sheet path{fill:none;stroke:var(--ink)}.sheet .wall{fill:var(--ink);stroke:none}.sheet .thin{stroke-width:1.6}.sheet .line{stroke-width:6}
+.sheet button{position:absolute;min-height:0;padding:0;border:0;font-size:clamp(11px,1.2vw,16px);font-weight:600;line-height:1}
 .sheet button.on{background:var(--am)}
 ol{list-style:none;margin:0;padding:0}
 ol button{display:grid;grid-template-columns:34px 1fr auto;width:100%;text-align:start;border:0;border-bottom:1px solid #1d161340;padding:7px 8px;align-items:center;line-height:1.5}
