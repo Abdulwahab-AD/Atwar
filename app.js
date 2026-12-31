@@ -241,7 +241,9 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   });
   dlg.addEventListener('close', () => { if (PROJECTS.some(p => '#' + p.id === location.hash)) history.replaceState(null, '', '#work'); });
   // الصفحات: الرئيسية، والفيلا (#villa و #plans)، وصفحات التصوّرات
+  let trip = 0; // كل انتقال جديد يلغي متابعة الذي قبله
   const route = () => {
+    trip++;
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
     if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = $('#home').hidden = onVilla; }
@@ -249,8 +251,32 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
     if (id === 'villa' || id === 'home') scrollTo({ top: 0, behavior: 'instant' });
-    else if (id) document.getElementById(id)?.scrollIntoView();
+    else if (id) go(document.getElementById(id));
   };
+  // تمرير واحد إلى القسم. إن انقطع قبل الوصول ولم يلمس الزائر الشاشة، يُكمل إليه
+  const go = el => {
+    if (!el) return;
+    const mine = ++trip, off = () => Math.abs(el.getBoundingClientRect().top - 55) > 4 && innerHeight + scrollY < document.documentElement.scrollHeight - 4;
+    el.scrollIntoView();
+    let last = -1;
+    const check = () => {
+      if (mine !== trip) return;
+      if (scrollY !== last) { last = scrollY; setTimeout(check, 150); }
+      else if (off()) el.scrollIntoView({ behavior: 'instant' });
+    };
+    setTimeout(check, 150);
+  };
+  for (const ev of ['touchstart', 'wheel', 'keydown']) addEventListener(ev, () => { trip++; }, { passive: true });
+  // الروابط الداخلية: السكربت وحده ينقل، فلا يتزاحم مع تمرير المتصفح
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.hash !== location.hash) {
+      try { history.pushState(null, '', a.hash); } catch { location.hash = a.hash; return; }
+    }
+    route();
+  });
   addEventListener('hashchange', route);
   route();
 
