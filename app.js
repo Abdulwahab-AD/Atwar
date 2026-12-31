@@ -15,10 +15,10 @@ const SERVICES = [
 // لون كل خدمة وشكل فتحتها، بنفس ترتيب الخدمات
 const WINDOWS = [
   ['terra', '<path d="M38 0H62V70H38z"/>'],
-  ['stone', '<path d="M15 4H60V30H85V66H44V48H15z"/><path class="k" d="M44 30V48M60 30H52M44 48H52"/>'],
+  ['yellow', '<path d="M15 4H60V30H85V66H44V48H15z"/><path class="k" d="M44 30V48M60 30H52M44 48H52"/>'],
   ['blue', '<path d="M8 0H16V70H8zM24 0H32V70H24zM40 0H48V70H40zM56 0H64V44H56zM72 0H92V70H72z"/>'],
   ['green', '<path fill-rule="evenodd" d="M12 2H88V68H12zM32 18V52H68V18z"/>'],
-  ['stone', '<path d="M5 8H95V62H5z"/><path class="s" d="M5 62 50 8H95V62z"/>'],
+  ['yellow', '<path d="M5 8H95V62H5z"/><path class="s" d="M5 62 50 8H95V62z"/>'],
 ];
 const STEPS = [
   ['نسمع ونزور', 'احتياج العائلة، والأرض واتجاهها وجيرانها.'],
@@ -75,22 +75,22 @@ const VILLA = [
   [-2.5, 23.5, 0, 6.6, .3, 3.5], [10.6, 23.5, 0, 6.9, .3, 3.5], [17.2, -2.5, 0, .3, 26, 3.5]];
 
 const PROJECTS = [
-  { id: 'mosque', color: 'stone', name: 'مسجد الظل', place: 'مسجد حي، الرياض',
+  { id: 'mosque', color: 'terra', name: 'مسجد الظل', place: 'مسجد حي، الرياض',
     text: 'الجدار الأمامي سميك بما يكفي ليصير رواقًا. يترك المصلّي الشمس عند العتبة، ويعبر ظلًا عميقًا خلفه حاجز خشبي بعرض المدخل كله. فوق قاعة الصلاة تتدرّج الكتلة مرتين لتُدخل الضوء من الأعلى.',
     use: 'قاعة صلاة، رواق، مئذنة، ميضأة',
     boxes: [[4, 0, 0, 22, 20, 8], [7, 2, 8, 16, 12, 2.5], [10, 4, 10.5, 9, 7, 2], [0, 20, 0, 9, 5, 8],
       [9, 20, 0, 12, 2, 6, 't'], [9, 20, 6, 12, 5, 2], [21, 20, 0, 3, 5, 8], [24, 20, 0, 4, 4, 22], [28, 14, 0, 8, 9, 6.5]] },
-  { id: 'retreat', color: 'terra', name: 'استراحة الجبل', place: 'بيت ضيافة، العلا',
+  { id: 'retreat', color: 'blue', name: 'استراحة الجبل', place: 'بيت ضيافة، العلا',
     text: 'دور واحد لا يزاحم الجبل. جدار طويل يقود من الطريق إلى سقف رفيع يطفو فوق المجلس، وحوض ماء ضحل يعكس الشمس على بطن السقف آخر النهار.',
     use: 'مجلس، جناحا ضيافة، مطبخ، حوض ماء',
     boxes: [[4, 0, 0, 14, 6, 3.5], [0, 6, 0, 16, 6, 4], [16, 6, 0, 10, 6, 4, 't'], [26, 6, 0, 7, 7, 3.6],
       [11, 5, 4, 18, 10, .8], [5, 16, 0, 20, 8, .1, 'w']] },
-  { id: 'office', color: 'blue', name: 'مكاتب الطبقات', place: 'مبنى مكتبي، الرياض',
+  { id: 'office', color: 'yellow', name: 'مكاتب الطبقات', place: 'مبنى مكتبي، الرياض',
     text: 'صناديق فوق بعضها، لكل طابق جلده. الطوابق المشمسة ملفوفة بشرائح خشب عمودية، والعلوي جص مصمت بنوافذ ضيقة وعميقة. الأرضي زجاج متراجع يترك للمارّة ظلًا يمشون تحته.',
     use: 'ردهة عامة، أربعة طوابق مكاتب، تراس',
     boxes: [[2, 2, 0, 16, 16, 4.5, 't'], [0, 0, 4.5, 20, 20, .8], [.6, .6, 5.3, 18.8, 18.8, 3.3, 't'], [0, 0, 8.6, 20, 20, .8],
       [.6, .6, 9.4, 18.8, 18.8, 3.3, 't'], [0, 0, 12.7, 20, 20, .8], [3, 0, 13.5, 17, 17, 7]] },
-  { id: 'houses', color: 'yellow', name: 'بيوت الروشن', place: 'ثلاثة بيوت متلاصقة، جدة',
+  { id: 'houses', color: 'terra', name: 'بيوت الروشن', place: 'ثلاثة بيوت متلاصقة، جدة',
     text: 'الروشن الجداوي بلغة الشرائح: صندوق خشبي يبرز فوق كل باب، يرى الشارع ولا يُرى من داخله أحد. كل بيت يتراجع عن جاره أربعة أمتار فيكسب واجهة جانبية وظلًا على مدخله.',
     use: 'ثلاث وحدات، حديقة أمامية وتراس سطح لكل بيت',
     boxes: [0, 1, 2].flatMap(i => { const x = i * 9, y = 8 - i * 4; return [
@@ -140,16 +140,16 @@ function axo(model, k, pad = 3) {
   for (const [x, y, z0, w, d, h0, t] of list) {
     const z = z0 * k, h = h0 * k, X = x + w, Y = y + d, Z = z + h;
     const top = pts([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]]);
-    if (flat) { s += `<polygon points="${top}" fill="none" stroke="#eeb041" stroke-width=".16"/>`; continue; }
+    if (flat) { s += `<polygon points="${top}" fill="none" stroke="#ba5330" stroke-width=".16"/>`; continue; }
     const L = pts([[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]]), R = pts([[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]]);
     const wood = t === 't';
     for (const [p, f] of [[L, wood ? 'W' : 'L'], [R, wood ? 'W' : 'R'], [top, 'T']])
-      s += `<polygon points="${p}" fill="${f === 'W' ? '#d98436' : '#ba5330'}"/><polygon points="${p}" fill="${t === 'w' ? '#1d1613' : `url(#f${f})`}"/>`;
+      s += `<polygon points="${p}" fill="${f === 'W' ? '#eeb041' : '#b5b2aa'}"/><polygon points="${p}" fill="${t === 'w' ? '#1d1613' : `url(#f${f})`}"/>`;
     if (!wood && t !== 'w') for (let j = 2.4; j < h - .8; j += 2.4) {
       const q = Z - j;
-      s += `<polyline points="${pts([[x, Y, q], [X, Y, q], [X, y, q]])}" fill="none" stroke="#ba5330" stroke-width=".16"/>`;
+      s += `<polyline points="${pts([[x, Y, q], [X, Y, q], [X, y, q]])}" fill="none" stroke="#b5b2aa" stroke-width=".16"/>`;
     }
-    s += `<polyline points="${pts([[x, Y, Z], [X, Y, Z], [X, y, Z]])}" fill="none" stroke="#ba5330" stroke-width=".2"/>`;
+    s += `<polyline points="${pts([[x, Y, Z], [X, Y, Z], [X, y, Z]])}" fill="none" stroke="#b5b2aa" stroke-width=".2"/>`;
   }
   const H = B.z2 * k, D = [[B.x1, B.y2, H], [B.x1, B.y1, H], [B.x2, B.y1, H]];
   s = `<g fill="none" stroke="#1d1613" ${dash}><polyline points="${pts([D[0], D[1], D[2]])}"/></g>` + s +
@@ -243,7 +243,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
 
   // الخدمات وطريقة العمل
   $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article class="${WINDOWS[i][0]}"><svg viewBox="0 0 100 70" aria-hidden="true">${WINDOWS[i][1]}</svg><h3>${t}</h3><p>${d}</p></article>`).join('');
-  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li style="--n:${i + 1}"><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
+  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li class="${['terra', 'yellow', 'blue', 'green'][i % 4]}" style="--n:${i + 1}"><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
 
   // التواصل
   const { whatsapp, email, phone, instagram } = CONTACT;
@@ -274,7 +274,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   const route = () => {
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
-    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; document.body.classList.toggle('villa-on', onVilla); }
+    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; }
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
     if (id === 'villa' || id === 'home') scrollTo({ top: 0, behavior: 'instant' });
