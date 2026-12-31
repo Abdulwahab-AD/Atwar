@@ -204,6 +204,42 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     requestAnimationFrame(rise);
   }
 
+  // الشعار قائمة: كل قطعة باب إلى قسم، بنفس لون بابها
+  const PIECES = [
+    ['terra', 'M0 0h51v342H0zM75 8h301L75 324z', 'services', 'الخدمات', 'خمس خدمات معمارية'],
+    ['blue', 'M440 8h992v324z', 'work', 'الأعمال', 'فيلا الفناء وخمسة تصوّرات'],
+    ['green', 'M395 342V22l1005 320z', 'process', 'كيف نعمل', 'أربع خطوات واضحة'],
+    ['yellow', 'M91 342 381 28v314z', 'contact', 'ابدأ مشروعك', 'أرسل لنا أرضك أو فكرتك'],
+  ];
+  const big = $('#bigLogo'), doors = $('#doors');
+  big.innerHTML = PIECES.map(([c, d, id]) => `<a href="#${id}" tabindex="-1" data-to="${id}"><path class="${c}" d="${d}"/></a>`).join('');
+  doors.innerHTML = PIECES.map(([c, , id, t, hint], i) => `<a class="${c}" href="#${id}" data-to="${id}"><b>${t}</b><span>${hint}</span><svg viewBox="0 0 1432 342" aria-hidden="true">${PIECES.map((p, k) => `<path${k === i ? ' class="me"' : ''} d="${p[1]}"/>`).join('')}</svg></a>`).join('');
+  const light = id => {
+    big.classList.toggle('dim', !!id);
+    big.querySelectorAll('a').forEach(a => a.firstChild.classList.toggle('lit', a.dataset.to === id));
+  };
+  for (const el of [big, doors]) {
+    for (const ev of ['pointerover', 'focusin']) el.addEventListener(ev, e => light(e.target.closest('[data-to]')?.dataset.to));
+    for (const ev of ['pointerleave', 'focusout']) el.addEventListener(ev, () => light());
+  }
+
+  // الشريط الثابت: يظهر بعد الأبواب، ويعلّم القسم الحالي
+  const bar = $('#top'), marks = [...bar.querySelectorAll('a:not(.mark)')];
+  const track = () => {
+    const home = !$('#homeView').hidden;
+    bar.classList.toggle('on', !home || doors.getBoundingClientRect().bottom < 64);
+    let now = '';
+    for (const a of marks) {
+      const el = document.getElementById(a.hash.slice(1));
+      if (el.offsetParent !== null && el.getBoundingClientRect().top < innerHeight * .4) now = a.hash;
+    }
+    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = '#contact';
+    if (!home && now !== '#contact') now = '#work';
+    marks.forEach(a => a.hash === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  };
+  addEventListener('scroll', track, { passive: true });
+  addEventListener('resize', track);
+
   // السور
   $('#fence').addEventListener('input', e => $('#cmp').style.setProperty('--c', e.target.value));
 
@@ -275,6 +311,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
     if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; }
+    track();
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
     if (id === 'villa' || id === 'home') scrollTo({ top: 0, behavior: 'instant' });
