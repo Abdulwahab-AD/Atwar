@@ -22,6 +22,11 @@ const SOLID = [
   // شرائح الفناء
   ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [4.4 + i * .78, 20, 4.5, .3, .4, 4.8, WOOD]),
 ], SLATS = SOLID.length - 8;
+// ألوان الزوننق بترتيب SOLID: أحمر ضيوف، أصفر معيشة، برتقالي مدخل، أزرق خدمة، أخضر نوم، رمادي حركة. الباقي أبيض
+const ZONES = (() => {
+  const guest = [.86, .30, .26], live = [.95, .70, .25], entry = [.88, .55, .24], serve = [.36, .62, .84], sleep = [.36, .66, .30], move = [.64, .68, .60];
+  return [, guest, entry, live, guest, move, serve, entry, entry, sleep, sleep, live, sleep, move];
+})();
 const GLASS = [
   [11.4, -.12, 5.4, 1.2, .12, 3], [13.9, -.12, 5.4, 1.2, .12, 3], [11.4, -.12, .9, 3.7, .12, 2.8], [2.6, 1.18, 5.4, 1.6, .12, 3], [8.5, 2.28, .4, 1.5, .12, 3.2, WOOD], [-1, 1.08, .9, 3.6, .12, 2.6],
   [4.6, 12.6, .5, 5.2, .12, 3.4], [4.6, 12.58, 5.2, 5.2, .12, 3.2], [15.92, 7, .9, .12, 6, 2.8], [15.92, 14, 5.6, .12, 3.5, 2.4], [-.08, 9, 5.6, .12, 5, 2.4], [12, 19.87, 1, 2.6, .12, 2.8],
@@ -133,9 +138,9 @@ function villa(canvas, inner) {
   const sky = a => { const v = [-Math.cos(a), Math.sin(a) * .88, Math.sin(a) * .3 + .22], n = Math.hypot(...v); return v.map(q => q / n); };
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
 
-  /* solid: كتل الفيلا، cut: القص، core: رقم المجموعة السوداء، rise: ارتفاعها (رقم، أو دالة لكل كتلة)، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، sun: زاوية الشمس، day: ظهور مسارها،
+  /* solid: كتل الفيلا، cut: القص، core: رقم المجموعة السوداء، rise: ارتفاعها (رقم، أو دالة لكل كتلة)، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، zone: ألوان الزوننق، sun: زاوية الشمس، day: ظهور مسارها،
      split: انفصال الكتل، beat: نبضة اهتزاز القلم، rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
-  return ({ solid, cut, core = 0, rise = cut, open, tree, mat, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
+  return ({ solid, cut, core = 0, rise = cut, open, tree, mat, zone = 0, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
     const dpr = Math.min(devicePixelRatio || 1, canvas.clientWidth > 250 ? 2 : 3), W = Math.round(canvas.clientWidth * dpr), Hh = Math.round(canvas.clientHeight * dpr);
     if (!W || !Hh) return;
     if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
@@ -160,7 +165,7 @@ function villa(canvas, inner) {
     gl.useProgram(main.o); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
     gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.C, C); gl.uniform3fv(U.H, H); gl.uniform4fv(U.T, T); gl.uniform3f(U.L, ...world(sky(sun)));
     gl.depthMask(false); gl.uniform3f(U.c, 0, -.004, 0); gl.uniform3f(U.h, 2, .001, 2); gl.uniform1f(U.mode, 1); gl.drawArrays(gl.TRIANGLES, 12, 6); gl.depthMask(true);
-    mass.forEach((b, n) => { if (b[4] > .001 && (!n || cut < .99)) shape(b, tint(WHITE, SOLID[n][6])); });
+    mass.forEach((b, n) => { if (b[4] > .001 && (!n || cut < .99)) shape(b, tint(ZONES[n] ? WHITE.map((v, q) => mix(v, ZONES[n][q], zone)) : WHITE, SOLID[n][6])); });
     dark.forEach(b => { if (b[4] > .0004) shape(b, INK); });
     if (open * (1 - cut) > .01) glass.forEach((b, n) => shape(squash(b, open * (1 - cut)), tint(INK, GLASS[n][6] || NIGHT)));
     trees.forEach(([x, y, z, r]) => {
@@ -203,7 +208,7 @@ function animate(visible, step) {
   requestAnimationFrame(tick);
 }
 
-/* خط ← مربع ← مخطط ← مبنى ← دراسة شمس ← هيكل ← شجر ← إظهار بالمواد ← ويعيد */
+/* خط ← مربع ← مخطط ← كتل زوننق ← مبنى ← دراسة شمس ← هيكل ← شجر ← إظهار بالمواد ← ويعيد */
 function startModel(canvas, visible, still) {
   const render = villa(canvas, [FRAME, WALLS]);
   if (!render) return;
@@ -211,8 +216,8 @@ function startModel(canvas, visible, still) {
   const LINE = same(1.5, .035, .035), FLAT = same(1.1, .035, 1.1);
   const PLAN = HOUSE.map((b, n) => n ? squash(b, 0) : b); // الأرض وحدها، والكتل مطوية في أماكنها ثم ترتفع منها
   // [الشكل، مدة التحول، مدة الثبات] بالثواني، ثم مواعيد الدراسات أثناء ثبات المبنى
-  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 2.4, 14.2], [FLAT, 1.3, .2]];
-  const SUN = [.8, 4.8], BONES = [4.8, 7.4], GREEN = [7.4, 13.8], RENDER = [10, 13.8];
+  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 2.4, 16.2], [FLAT, 1.3, .2]];
+  const ZONED = 2, SUN = [2.8, 6.8], BONES = [6.8, 9.4], GREEN = [9.4, 15.8], RENDER = [12, 15.8]; // الزوننق أولًا بلا نوافذ
   const LOOP = STEPS.reduce((s, p) => s + p[1] + p[2], 0), TURN = 32;
   const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
   const pop = (t, [a, b]) => ease(clamp((t - a) / .32)) * (1 - ease(clamp((t - b) / .32))); // دخول وخروج مفاجئ
@@ -228,17 +233,17 @@ function startModel(canvas, visible, still) {
     const to = STEPS[i], from = STEPS[(i + STEPS.length - 1) % STEPS.length], e = ease(clamp(t / to[1]));
     const built = to[0] === HOUSE ? e : from[0] === HOUSE ? 1 - e : 0, now = to[0] === HOUSE ? t - to[1] : -1, day = pop(now, SUN);
     const plan = to[0] === PLAN ? e : from[0] === PLAN ? 1 - e : 0;
-    const up = to[0] === HOUSE && from[0] === PLAN;
+    const zone = to[0] === HOUSE ? 1 - ease(clamp((t - to[1] - ZONED) / .32)) : 0, up = to[0] === HOUSE && from[0] === PLAN;
     render({
       solid: up ? HOUSE.map((b, n) => n ? raise(b, e) : b) : SOLID.map((_, b) => from[0][b].map((v, q) => mix(v, to[0][b][q], e))),
-      cut: pop(now, BONES), ...(plan && { core: 1, rise: up ? lift(e) : clamp(plan * 3 - 2) }), split: built, beat: still ? 0 : Math.floor(time * 5), open: clamp(up ? e * 12 - 11 : built * 4 - 3), mat: pop(now, RENDER), day,
+      cut: pop(now, BONES), ...(plan && { core: 1, rise: up ? lift(e) : clamp(plan * 3 - 2) }), split: built, beat: still ? 0 : Math.floor(time * 5), zone, open: to[0] === HOUSE ? 1 - zone : clamp(built * 4 - 3), mat: pop(now, RENDER), day,
       tree: n => pop(now - n * .05, [GREEN[0], GREEN[1] - n * .05]),
       sun: mix(NOON, .2 + clamp((now - SUN[0] - .3) / (SUN[1] - SUN[0] - .4)) * 2.74, day),
       rot: .6 + time / TURN * 2 * Math.PI, up: mix(.47, 1, plan), half: 1.454, ty: mix(.42, .2, plan), // في المخطط ننظر من أعلى
     });
   };
   // من يفضّل تقليل الحركة يرى المبنى ثابتًا
-  if (still) { const show = () => draw(9.5); show(); addEventListener('resize', show); return; }
+  if (still) { const show = () => draw(11.6); show(); addEventListener('resize', show); return; }
   let clock = STEPS[0][1];
   animate(visible, dt => { clock += dt; draw(clock); });
 }
