@@ -73,7 +73,7 @@ ol button.on{background:var(--am)}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* نويز ملون فوق كل الصور */
-.grain{position:relative}.shot::after,.stage::after,.cmp::after,.grain::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:url(img/noise.png) 0 0/220px;opacity:.85}
+.grain{position:relative}.shot::after,.stage::after,.cmp::after,.grain::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:url(img/noise.png) 0 0/190px;opacity:.5}
 .cmp i,.cmp input,.tag{z-index:2}
 
 footer,#services,#plans{border-top:1.5px solid var(--ink)}
