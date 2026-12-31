@@ -12,14 +12,6 @@ const SERVICES = [
   ['الأفنية والموقع', 'الفناء والمواقف والممرات والزرع، مرسومة مع البيت من البداية لا بعده.'],
   ['الإظهار المعماري', 'صور واقعية للمشروع من الشارع والفناء والتفاصيل، لتراه قبل أن يُبنى.'],
 ];
-// لون كل خدمة وشكل فتحتها، بنفس ترتيب الخدمات
-const WINDOWS = [
-  ['terra', '<path d="M38 0H62V70H38z"/>'],
-  ['yellow', '<path d="M15 4H60V30H85V66H44V48H15z"/><path class="k" d="M44 30V48M60 30H52M44 48H52"/>'],
-  ['blue', '<path d="M8 0H16V70H8zM24 0H32V70H24zM40 0H48V70H40zM56 0H64V44H56zM72 0H92V70H72z"/>'],
-  ['green', '<path fill-rule="evenodd" d="M12 2H88V68H12zM32 18V52H68V18z"/>'],
-  ['yellow', '<path d="M5 8H95V62H5z"/><path class="s" d="M5 62 50 8H95V62z"/>'],
-];
 const STEPS = [
   ['نسمع ونزور', 'احتياج العائلة، والأرض واتجاهها وجيرانها.'],
   ['نوزّع', 'مخطط أولي لكل دور، نعدّله معك حتى يستقر.'],
@@ -66,14 +58,6 @@ const PLANS = [
 
 // كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
 // الأنواع: t خشب، w ماء. المسقط والواجهة في صفحة المشروع يُرسمان من هذه الأرقام.
-const VILLA = [
-  [-2.5, -2.8, 0, 20, .3, 3.5], [-2.5, -2.5, 0, .3, 26, 3.5],
-  [-2, 1.2, 0, 6.1, 4.4, 4.5], [0, 5.6, 0, 4.1, 9, 4.5], [4.1, 2.5, 0, 6.5, 10.1, 4.5],
-  [10.6, 0, 0, 5.3, 20.4, 4.5], [-2.2, 14.6, 0, 6.3, 8.2, 3.5],
-  [0, 1.2, 4.5, 4.1, 19.2, 4.8], [4.1, 2.5, 4.5, 6.5, 10.1, 4.8], [10.6, 0, 4.5, 5.3, 20.4, 4.8],
-  [4.1, 20, 4.5, 6.5, .4, 4.8, 't'], [0, 5.9, 9.3, 4.1, 9, 2.5],
-  [-2.5, 23.5, 0, 6.6, .3, 3.5], [10.6, 23.5, 0, 6.9, .3, 3.5], [17.2, -2.5, 0, .3, 26, 3.5]];
-
 const PROJECTS = [
   { id: 'mosque', color: 'terra', name: 'مسجد الظل', place: 'مسجد حي، الرياض',
     text: 'الجدار الأمامي سميك بما يكفي ليصير رواقًا. يترك المصلّي الشمس عند العتبة، ويعبر ظلًا عميقًا خلفه حاجز خشبي بعرض المدخل كله. فوق قاعة الصلاة تتدرّج الكتلة مرتين لتُدخل الضوء من الأعلى.',
@@ -105,58 +89,12 @@ const PROJECTS = [
 /* ========== الأدوات ========== */
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const n = v => +v.toFixed(2);
 
-/* ========== الرسم الأيزومتري ========== */
-const C = Math.cos(Math.PI / 6), S = .5;
-const iso = (x, y, z) => [n((x - y) * C), n((x + y) * S - z)];
-const pts = a => a.map(p => iso(...p).join()).join(' ');
-
-// ترتيب الرسم من الخلف إلى الأمام: الكتلة تُرسم قبل ما يمكن أن يحجبها فقط
-function order(boxes) {
-  const e = 1e-6;
-  const before = (a, b) => a[0] + a[3] <= b[0] + e || a[1] + a[4] <= b[1] + e || a[2] + a[5] <= b[2] + e;
-  const out = [], seen = new Set();
-  const visit = b => {
-    if (seen.has(b)) return;
-    seen.add(b);
-    for (const a of boxes) if (a !== b && before(a, b) && !before(b, a)) visit(a);
-    out.push(b);
-  };
-  boxes.forEach(visit);
-  return out;
-}
 function bounds(boxes) {
   const lo = i => Math.min(...boxes.map(b => b[i])), hi = i => Math.max(...boxes.map(b => b[i] + b[i + 3]));
   return { x1: lo(0), y1: lo(1), x2: hi(0), y2: hi(1), z2: hi(2) };
 }
-// k من 0 (خط مرسوم على الأرض) إلى 1 (كتلة كاملة)
-function axo(model, k, pad = 3) {
-  const B = model.bb ||= bounds(model.boxes), list = model.sorted ||= order(model.boxes);
-  const x0 = iso(B.x1, B.y2, 0)[0], x1 = iso(B.x2, B.y1, 0)[0], y0 = iso(B.x1, B.y1, B.z2)[1], y1 = iso(B.x2, B.y2, 0)[1];
-  let s = '';
-  const flat = k < .02, dash = 'stroke-width=".045" stroke-dasharray=".2 .16"';
-  for (const [x, y, z0, w, d, h0, t] of list) {
-    const z = z0 * k, h = h0 * k, X = x + w, Y = y + d, Z = z + h;
-    const top = pts([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]]);
-    if (flat) { s += `<polygon points="${top}" fill="none" stroke="#ba5330" stroke-width=".16"/>`; continue; }
-    const L = pts([[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]]), R = pts([[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]]);
-    const wood = t === 't';
-    for (const [p, f] of [[L, wood ? 'W' : 'L'], [R, wood ? 'W' : 'R'], [top, 'T']])
-      s += `<polygon points="${p}" fill="${f === 'W' ? '#eeb041' : '#b5b2aa'}"/><polygon points="${p}" fill="${t === 'w' ? '#1d1613' : `url(#f${f})`}"/>`;
-    if (!wood && t !== 'w') for (let j = 2.4; j < h - .8; j += 2.4) {
-      const q = Z - j;
-      s += `<polyline points="${pts([[x, Y, q], [X, Y, q], [X, y, q]])}" fill="none" stroke="#b5b2aa" stroke-width=".16"/>`;
-    }
-    s += `<polyline points="${pts([[x, Y, Z], [X, Y, Z], [X, y, Z]])}" fill="none" stroke="#b5b2aa" stroke-width=".2"/>`;
-  }
-  const H = B.z2 * k, D = [[B.x1, B.y2, H], [B.x1, B.y1, H], [B.x2, B.y1, H]];
-  s = `<g fill="none" stroke="#1d1613" ${dash}><polyline points="${pts([D[0], D[1], D[2]])}"/></g>` + s +
-    `<g fill="none" stroke="#1d1613" ${dash}><polyline points="${pts([D[0], [B.x2, B.y2, H], D[2]])}"/><path d="${[[B.x1, B.y2], [B.x2, B.y2], [B.x2, B.y1]].map(([x, y]) => 'M' + iso(x, y, H) + 'L' + iso(x, y, 0)).join('')}"/></g>`;
-  return `<svg viewBox="${n(x0 - pad)} ${n(y0 - pad)} ${n(x1 - x0 + 2 * pad)} ${n(y1 - y0 + 2 * pad)}" aria-hidden="true">${s}</svg>`;
-}
-
 /* المسقط والواجهة من الكتل نفسها */
 const rect = (x, y, w, h, a) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${a}/>`;
 function planSvg(m) {
@@ -191,49 +129,17 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
 
 /* ========== بناء الصفحة ========== */
 {
-  // الواجهة الرئيسية
-  const villa = { boxes: VILLA }, hero = $('#heroAxo');
-  if (calm) hero.innerHTML = axo(villa, 1);
-  else {
-    const t0 = performance.now(), rise = t => {
-      const u = clamp((t - t0) / 1600, 0, 1);
-      hero.innerHTML = axo(villa, 1 - Math.pow(1 - u, 3));
-      if (u < 1) requestAnimationFrame(rise);
-    };
-    hero.innerHTML = axo(villa, .3);
-    requestAnimationFrame(rise);
-  }
-
-  // الشعار قائمة: كل قطعة باب إلى قسم، بنفس لون بابها
-  const PIECES = [
-    ['terra', 'M0 0h51v342H0zM75 8h301L75 324z', 'services', 'الخدمات', 'خمس خدمات معمارية'],
-    ['blue', 'M440 8h992v324z', 'work', 'الأعمال', 'فيلا الفناء وخمسة تصوّرات'],
-    ['green', 'M395 342V22l1005 320z', 'process', 'كيف نعمل', 'أربع خطوات واضحة'],
-    ['yellow', 'M91 342 381 28v314z', 'contact', 'ابدأ مشروعك', 'أرسل لنا أرضك أو فكرتك'],
-  ];
-  const big = $('#bigLogo'), doors = $('#doors');
-  big.innerHTML = PIECES.map(([c, d, id]) => `<a href="#${id}" tabindex="-1" data-to="${id}"><path class="${c}" d="${d}"/></a>`).join('');
-  doors.innerHTML = PIECES.map(([c, , id, t, hint], i) => `<a class="${c}" href="#${id}" data-to="${id}"><b>${t}</b><span>${hint}</span><svg viewBox="0 0 1432 342" aria-hidden="true">${PIECES.map((p, k) => `<path${k === i ? ' class="me"' : ''} d="${p[1]}"/>`).join('')}</svg></a>`).join('');
-  const light = id => {
-    big.classList.toggle('dim', !!id);
-    big.querySelectorAll('a').forEach(a => a.firstChild.classList.toggle('lit', a.dataset.to === id));
-  };
-  for (const el of [big, doors]) {
-    for (const ev of ['pointerover', 'focusin']) el.addEventListener(ev, e => light(e.target.closest('[data-to]')?.dataset.to));
-    for (const ev of ['pointerleave', 'focusout']) el.addEventListener(ev, () => light());
-  }
-
-  // الشريط الثابت: يظهر بعد الأبواب، ويعلّم القسم الحالي
+  // الشريط: يظهر الشعار الصغير فيه بعد أن يثبت، ويعلّم القسم الحالي
   const bar = $('#top'), marks = [...bar.querySelectorAll('a:not(.mark)')];
   const track = () => {
     const home = !$('#homeView').hidden;
-    bar.classList.toggle('on', !home || doors.getBoundingClientRect().bottom < 64);
+    bar.classList.toggle('on', !home || $('#home').getBoundingClientRect().bottom < 1);
     let now = '';
     for (const a of marks) {
       const el = document.getElementById(a.hash.slice(1));
       if (el.offsetParent !== null && el.getBoundingClientRect().top < innerHeight * .4) now = a.hash;
     }
-    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = '#contact';
+    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = home && location.hash === '#process' ? '#process' : '#contact';
     if (!home && now !== '#contact') now = '#work';
     marks.forEach(a => a.hash === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
@@ -275,11 +181,12 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   showPlan(PLANS[0]);
 
   // التصوّرات
-  $('#grid').innerHTML = PROJECTS.map(m => `<a class="card ${m.color}" href="#${m.id}">${stageHtml(m)}<div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
+  $('#grid').innerHTML = `<a class="card" href="#villa"><div class="stage"><img src="img/v5.jpg" alt="فيلا الفناء من الزاوية" width="1382" height="1536"></div><div><h3>فيلا الفناء</h3><p>مشروع سكني، <bdi>597.17</bdi> م²</p></div></a>` + PROJECTS.map(m => `<a class="card ${m.color}" href="#${m.id}">${stageHtml(m)}<div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
 
   // الخدمات وطريقة العمل
-  $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article class="${WINDOWS[i][0]}"><svg viewBox="0 0 100 70" aria-hidden="true">${WINDOWS[i][1]}</svg><h3>${t}</h3><p>${d}</p></article>`).join('');
-  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li class="${['terra', 'yellow', 'blue', 'green'][i % 4]}" style="--n:${i + 1}"><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
+  const TINT = ['terra', 'blue', 'green', 'yellow'];
+  $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article class="${TINT[i % 4]}"><h3>${t}</h3><p>${d}</p></article>`).join('');
+  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li class="${TINT[i % 4]}"><h3><bdi>${i + 1}</bdi> ${t}</h3><p>${d}</p></li>`).join('');
 
   // التواصل
   const { whatsapp, email, phone, instagram } = CONTACT;
@@ -310,7 +217,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   const route = () => {
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
-    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; }
+    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = $('#home').hidden = onVilla; }
     track();
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();

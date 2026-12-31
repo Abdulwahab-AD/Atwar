@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>أطوار ستوديو</title>
-<meta name="claude:search" content="Arabic architecture studio website. Home page with services, selected work, how the studio works and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Stone grey throughout with small terracotta, blue, green and yellow inlays.">
+<meta name="claude:search" content="Arabic architecture studio website. Home page with services, selected work, how the studio works and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Stone grey throughout with a black logo and small terracotta, blue, green and yellow accents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="أطوار ستوديو للعمارة: تصميم معماري، مخططات، واجهات وأسوار، أفنية ومواقع، وإظهار معماري.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ba5330' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23eeb041' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5b2aa' d='M0 0h32v32H0z'/%3E%3Cpath fill='%231d1613' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;800&display=swap">
@@ -16,15 +16,14 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo" viewBox="0 0 1432 342"><path d="M0 0h51v342H0zM75 8h301L75 324zM91 342 381 28v314zM395 342V22l1005 320zM440 8h992v324z"/></symbol>
-  <defs>
-    <pattern id="fL" width="0.17" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#ba5330" stroke-width="0.06"/></pattern>
-    <pattern id="fR" width="0.23" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#ba5330" stroke-width="0.06"/></pattern>
-    <pattern id="fT" width="0.42" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#ba5330" stroke-width="0.05"/></pattern>
-    <pattern id="fW" width="0.5" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#1d1613" stroke-width="0.26"/></pattern>
-  </defs>
 </svg>
 
-<!-- شريط ثابت يظهر بعد تجاوز الواجهة، ودائمًا في صفحة الفيلا -->
+<section class="hero" id="home">
+  <h1><svg role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg><svg class="word" viewBox="0 0 1432 76" aria-hidden="true"><text x="0" y="68" direction="ltr" textLength="1432" lengthAdjust="spacing">ATWAR STUDIO</text></svg></h1>
+  <p>نصمّم بيوتًا ومباني تفتح على الداخل.</p>
+</section>
+
+<!-- القائمة الوحيدة: شريط تحت الشعار يثبت أعلى الشاشة عند النزول -->
 <nav class="top" id="top" aria-label="أقسام الموقع">
   <a href="#services" class="terra">الخدمات</a><a href="#work" class="blue">الأعمال</a>
   <a href="#home" class="mark" aria-label="أطوار ستوديو، الصفحة الرئيسية"><svg><use href="#logo"/></svg></a>
@@ -32,29 +31,17 @@
 </nav>
 
 <main id="homeView">
-<section class="hero" id="home">
-  <div class="brand"><svg id="bigLogo" viewBox="0 0 1432 342" aria-hidden="true"></svg><svg class="word" viewBox="0 0 1432 76" role="img" aria-label="ATWAR STUDIO"><text x="0" y="68" direction="ltr" textLength="1432" lengthAdjust="spacing">ATWAR STUDIO</text></svg></div>
-  <h1>أطوار ستوديو</h1>
-  <div class="axo" id="heroAxo" role="img" aria-label="رسم أيزومتري مهشّر لكتلة فيلا الفناء"></div>
-  <p>نصمّم بيوتًا ومباني تفتح على الداخل، من أول مخطط إلى لوحاتها المعمارية الكاملة.</p>
-  <nav class="doors" id="doors" aria-label="اختر وجهتك"></nav>
-</section>
+<img class="cover" src="img/v7.jpg" alt="فيلا الفناء من الشارع مع الحاجز الخشبي" width="1382" height="1536">
 
 <section id="services" class="band">
-  <h2>خدماتنا</h2>
+  <h2>الخدمات</h2>
   <div class="serv" id="servList"></div>
 </section>
 
-<section id="work">
-  <a class="feat" href="#villa">
-    <div><h2>فيلا الفناء</h2><p>مشروع سكني، <bdi>597.17</bdi> م² على ثلاثة أدوار. بيت صامت من الشارع، مفتوح على سمائه من الداخل.</p><span class="win">افتح المشروع</span></div>
-    <img src="img/v7.jpg" alt="الواجهة الخلفية لفيلا الفناء مع الحاجز الخشبي" width="1382" height="1536">
-  </a>
-  <div class="band">
-    <div class="head"><h2>تصوّرات</h2><p>خمسة مشاريع نتخيّلها بلغة الفيلا نفسها، ولكل واحد صفحته.</p></div>
-    <div class="grid" id="grid"></div>
-  <p class="small">هذه المشاريع متخيّلة ولم تُنفّذ. صورها مولّدة بالذكاء الاصطناعي، ورسوماتها وأبعادها مبدئية.</p>
-  </div>
+<section id="work" class="band">
+  <h2>الأعمال</h2>
+  <div class="grid" id="grid"></div>
+  <p class="small">ما عدا فيلا الفناء، هذه مشاريع متخيّلة لم تُنفّذ، وصورها مولّدة بالذكاء الاصطناعي.</p>
 </section>
 
 <section id="process" class="band">
@@ -104,7 +91,6 @@
     <h2>عندك أرض أو فكرة؟</h2>
     <div><p>أرسل لنا موقع الأرض ومساحتها، وكم شخصًا سيسكن البيت، ونبدأ من هناك.</p><div id="contactLinks"></div></div>
   </div>
-  <svg class="flogo" role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg>
   <p class="small">© 2026 <bdi>ATWAR STUDIO</bdi>. جميع الحقوق محفوظة.</p>
 </footer>
 
