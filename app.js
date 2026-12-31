@@ -184,23 +184,28 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   $('#grid').innerHTML = [{ id: 'villa', color: 'yellow', name: 'فيلا الفناء', place: 'مشروع سكني، <bdi>597.17</bdi> م²' }, ...PROJECTS].map(m =>
     `<a class="card ${m.color}" href="#${m.id}"><div class="stage shot" data-id="${m.id}"></div><div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
 
-  // لقطات الرئيسية: أبيض وأسود، تتبدل عشوائيًا. الغلاف من كل الأعمال، والفيلا من صورها،
+  // لقطات الرئيسية: حبر أسود على لون من ألوان الطابع، تتبدل اللقطة ولونها عشوائيًا. الغلاف من كل الأعمال، والفيلا من صورها،
   // والمشروع المتخيّل له صورة واحدة فتتبدل زاوية قصّها. صفحات المشاريع تبقى ملوّنة وثابتة.
+  const INKS = ['#c9473f', '#5b95c0', '#4f9140', '#dfa23f', '#8d9583', '#c9964a'];
   const VSHOTS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i);
   const rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
   const shots = [...document.querySelectorAll('.shot')].map(el => ({ el, now: '', busy: false,
     pool: el.id === 'cover' ? [...VSHOTS, ...PROJECTS.map(p => p.id)] : el.dataset.id === 'villa' ? VSHOTS : [el.dataset.id] }));
+  const onScreen = f => { const r = f.el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight; };
   const swap = async f => {
     if (f.busy) return;
     f.busy = true;
-    const one = f.pool.length === 1, src = one ? f.pool[0] : any(f.pool.filter(x => x !== f.now)), img = new Image();
+    const one = f.pool.length === 1, src = one ? f.pool[0] : any(f.pool.filter(x => x !== f.now)), img = new Image(), lay = document.createElement('div');
+    const used = (f.now ? shots.filter(x => x === f || onScreen(x)) : shots).map(x => x.ink), free = INKS.filter(c => !used.includes(c));
+    f.ink = any(free.length ? free : INKS.filter(c => c !== f.ink));
+    lay.style.background = f.ink; lay.append(img);
     img.alt = ''; img.src = `img/${src}.jpg`;
     if (one && f.now) { img.style.transformOrigin = `${rnd(10, 90)}% ${rnd(35, 85)}%`; img.style.transform = `scale(${rnd(1, 2)})`; }
     try { await img.decode(); } catch { f.busy = false; return; }
     const old = [...f.el.children];
-    f.el.append(img);
-    img.offsetWidth; // يثبّت البداية قبل التلاشي
-    img.classList.add('in');
+    f.el.append(lay);
+    lay.offsetWidth; // يثبّت البداية قبل التلاشي
+    lay.classList.add('in');
     old.forEach(o => o.classList.remove('in'));
     f.now = src;
     setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : 900);
@@ -208,7 +213,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   shots.forEach(swap);
   const tick = () => {
     if (!document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
-      const seen = shots.filter(f => { const r = f.el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight; });
+      const seen = shots.filter(onScreen);
       if (seen.length) swap(any(seen));
     }
     setTimeout(tick, rnd(1800, 3600));
@@ -216,9 +221,8 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   setTimeout(tick, 2500);
 
   // الخدمات وطريقة العمل
-  const TINT = ['terra', 'blue', 'green', 'yellow'];
-  $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article class="${TINT[i % 4]}"><h3>${t}</h3><p>${d}</p></article>`).join('');
-  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li class="${TINT[i % 4]}"><h3><bdi>${i + 1}</bdi> ${t}</h3><p>${d}</p></li>`).join('');
+  $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article><h3>${t}</h3><p>${d}</p></article>`).join('');
+  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li><h3><bdi>${i + 1}</bdi> ${t}</h3><p>${d}</p></li>`).join('');
 
   // التواصل
   const { whatsapp, email, phone, instagram } = CONTACT;
