@@ -47,9 +47,35 @@ function villa(canvas, inner) {
       if(mode>1.5){gl_FragColor=vec4(k,1.);return;}
       if(mode>.5){gl_FragColor=vec4(0.,0.,0.,(1.-s)*.38*smoothstep(1.95,1.1,length(P.xz)));return;}
       gl_FragColor=vec4(k*(.52+.1*m.y+max(dot(m,L),0.)*s*.5),1.);}`;
+  // قلم: خط رفيع مهتز يتجاوز الزاوية قليلًا، بعرض ثابت على الشاشة
+  const PEN_VS = `attribute vec3 a,b,q;uniform mat4 V;uniform vec3 c,h;uniform vec2 R;uniform float s,px,over,ring;varying float t;
+    float r(float n){return fract(sin(n*12.9898+s*78.233)*43758.5453)*2.-1.;}
+    void main(){vec4 A=V*vec4(c+a*h,1.),B=V*vec4(c+b*h,1.);vec2 p=A.xy/A.w*R,e=B.xy/B.w*R,d=e-p,o;float z=q.x,w=px*.36,l=length(d);t=q.x;
+      if(ring>0.){float g=z*6.7+q.z;o=vec2(cos(g),sin(g));p+=o*(ring*R.y*(1.01+.05*sin(g*2.+r(q.z))*r(q.z+1.))/A.w+q.y*w);gl_Position=vec4(p/R,A.z/A.w-.002,1.);return;}
+      d=l>.01?d/l:vec2(1.,0.);float k=min(1.,l/(px*16.));o=vec2(-d.y,d.x);
+      p=mix(p-d*over*px*k*(.55+.45*r(q.z)),e+d*over*px*k*(.55+.45*r(q.z+3.)),z);
+      p+=o*(q.y*w*step(px,l)+px*k*(mix(r(q.z+5.),r(q.z+6.),z)*.9+sin(z*3.14)*r(q.z+7.)*.9));
+      gl_Position=vec4(p/R,mix(A.z/A.w,B.z/B.w,z)-.003,1.);}`;
+  const PEN_FS = `precision highp float;varying float t;uniform float ink;
+    void main(){float g=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453),f=ink*(.62+.38*g);gl_FragColor=vec4(vec3(.09,.075,.07)*f,f);}`;
+  // اللمسة الأخيرة: إزاحة بسيطة بين الأحمر والأزرق، ونويز ملون
+  const POST_VS = `attribute vec2 v;varying vec2 u;void main(){u=v*.5+.5;gl_Position=vec4(v,0.,1.);}`;
+  const POST_FS = `precision highp float;varying vec2 u;uniform sampler2D S;uniform vec2 R;uniform float px,shift;
+    vec3 n(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+    void main(){vec2 d=vec2(shift*px,shift*px*.35)/R;vec4 r=texture2D(S,u-d),g=texture2D(S,u),b=texture2D(S,u+d);float a=(r.a+g.a+b.a)/3.;
+      vec3 k=n(floor(gl_FragCoord.xy/(px*.75)))-.5;gl_FragColor=vec4(clamp(vec3(r.r,g.g,b.b)+k*.24*a,0.,1.),a);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-  const g = gl.createProgram();
-  gl.attachShader(g, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(g); gl.useProgram(g);
+  const program = (vs, fs, names, at) => {
+    const o = gl.createProgram();
+    gl.attachShader(o, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, fs));
+    at.forEach((q, i) => q && gl.bindAttribLocation(o, i, q));
+    gl.linkProgram(o);
+    return { o, ok: gl.getProgramParameter(o, gl.LINK_STATUS), u: Object.fromEntries(names.map(u => [u, gl.getUniformLocation(o, u)])) };
+  };
+  const main = program(VS, FS, ['V', 'c', 'h', 'C', 'H', 'T', 'L', 'k', 'mode'], ['p', 'n']);
+  const pen = program(PEN_VS, PEN_FS, ['V', 'c', 'h', 'R', 's', 'px', 'over', 'ring', 'ink'], [, , 'a', 'b', 'q']);
+  const post = program(POST_VS, POST_FS, ['S', 'R', 'px', 'shift'], [, , , , , 'v']);
+  if (!main.ok || !pen.ok || !post.ok) { canvas.remove(); return null; }
   const data = [];
   for (let a = 0; a < 3; a++) for (const s of [1, -1]) {
     const v = (u, t) => { const r = [0, 0, 0], m = [0, 0, 0]; r[a] = s; r[(a + 1) % 3] = u * s; r[(a + 2) % 3] = t; m[a] = s; data.push(...r, ...m); };
@@ -58,8 +84,27 @@ function villa(canvas, inner) {
   const ball = (i, j) => { const a = i / 12 * Math.PI, b = j / 24 * 2 * Math.PI, r = [Math.sin(a) * Math.sin(b), Math.cos(a), Math.sin(a) * Math.cos(b)]; data.push(...r, ...r); };
   for (let i = 0; i < 12; i++) for (let j = 0; j < 24; j++) { ball(i, j); ball(i + 1, j); ball(i + 1, j + 1); ball(i, j); ball(i + 1, j + 1); ball(i, j + 1); }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-  ['p', 'n'].forEach((q, i) => { const l = gl.getAttribLocation(g, q); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, i * 12); });
-  const U = Object.fromEntries(['V', 'c', 'h', 'C', 'H', 'T', 'L', 'k', 'mode'].map(u => [u, gl.getUniformLocation(g, u)]));
+  const attr = (l, size, stride, at) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, at * 4); };
+  attr(0, 3, 6, 0); attr(1, 3, 6, 3);
+  // خطوط القلم: 12 حافة للكتلة، كل حافة ضربتان، ثم دائرة للشجرة. كل رأس: طرفا الحافة، موضعه عليها، جانبه، وبذرته
+  const pens = [], stroke = (a, b, seed, segs) => {
+    for (let i = 0; i < segs; i++) for (const [d, s] of [[0, -1], [1, -1], [1, 1], [0, -1], [1, 1], [0, 1]]) pens.push(...a, ...b, (i + d) / segs, s, seed);
+  };
+  for (let x = 0; x < 3; x++) for (const u of [-1, 1]) for (const w of [-1, 1]) for (let k = 0; k < 2; k++) {
+    const a = [0, 0, 0]; a[x] = -1; a[(x + 1) % 3] = u; a[(x + 2) % 3] = w;
+    const b = [...a]; b[x] = 1;
+    stroke(a, b, x * 7 + u * 2 + w + k * 31 + 4, 5);
+  }
+  const EDGES = pens.length / 9;
+  stroke([0, 0, 0], [0, 0, 0], 3, 36); stroke([0, 0, 0], [0, 0, 0], 11, 36);
+  const RING = pens.length / 9 - EDGES;
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pens), gl.STATIC_DRAW);
+  attr(2, 3, 9, 0); attr(3, 3, 9, 3); attr(4, 3, 9, 6);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  attr(5, 2, 2, 0);
+  const U = main.u;
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
 
@@ -69,12 +114,17 @@ function villa(canvas, inner) {
     gl.uniform3f(U.c, b[0], b[1], b[2]); gl.uniform3f(U.h, b[3], b[4], b[5]); gl.uniform3f(U.k, ...k); gl.uniform1f(U.mode, flat ? 2 : 0);
     gl.drawArrays(gl.TRIANGLES, ball ? 36 : 0, ball ? data.length / 6 - 36 : 36);
   };
+  const sketch = (b, seed, ink = .8, ring = 0) => {
+    const u = pen.u;
+    gl.uniform3f(u.c, b[0], b[1], b[2]); gl.uniform3f(u.h, b[3], b[4], b[5]); gl.uniform1f(u.s, seed); gl.uniform1f(u.ink, ink); gl.uniform1f(u.ring, ring);
+    gl.drawArrays(gl.TRIANGLES, ring ? EDGES : 0, ring ? RING : EDGES);
+  };
   const sky = a => { const v = [-Math.cos(a), Math.sin(a) * .88, Math.sin(a) * .3 + .22], n = Math.hypot(...v); return v.map(q => q / n); };
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
 
   /* solid: كتل الفيلا، cut: القص، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، sun: زاوية الشمس، day: ظهور مسارها،
-     rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
-  return ({ solid, cut, open, tree, mat, sun, day = 0, rot, up, flat = 0, half, ty }) => {
+     split: انفصال الكتل، beat: نبضة اهتزاز القلم، rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
+  return ({ solid, cut, open, tree, mat, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
     const dpr = Math.min(devicePixelRatio || 1, canvas.clientWidth > 250 ? 2 : 3), W = Math.round(canvas.clientWidth * dpr), Hh = Math.round(canvas.clientHeight * dpr);
     if (!W || !Hh) return;
     if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
@@ -96,6 +146,7 @@ function villa(canvas, inner) {
     const world = ([x, y, z]) => [cr * x - sr * z, y, sr * x + cr * z];
 
     gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(main.o); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
     gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.C, C); gl.uniform3fv(U.H, H); gl.uniform4fv(U.T, T); gl.uniform3f(U.L, ...world(sky(sun)));
     gl.depthMask(false); gl.uniform3f(U.c, 0, -.004, 0); gl.uniform3f(U.h, 2, .001, 2); gl.uniform1f(U.mode, 1); gl.drawArrays(gl.TRIANGLES, 12, 6); gl.depthMask(true);
     mass.forEach((b, n) => { if (b[4] > .001 && (!n || cut < .99)) shape(b, tint(WHITE, SOLID[n][6])); });
@@ -112,6 +163,20 @@ function villa(canvas, inner) {
       for (let n = 0; n <= 20; n++) dot(.2 + n / 20 * 2.74, .013 * day, [.05, .05, .05]);
       dot(sun, .075 * day, WHITE);
     }
+    // خطوط السكتش
+    const small = canvas.clientWidth <= 250 && canvas.clientHeight <= 150, wob = beat * .013;
+    gl.useProgram(pen.o); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    gl.uniformMatrix4fv(pen.u.V, false, V); gl.uniform2f(pen.u.R, W / 2, Hh / 2); gl.uniform1f(pen.u.px, dpr * (small ? .8 : 1.15)); gl.uniform1f(pen.u.over, small ? 5 : 8);
+    mass.forEach((b, n) => { const k = n ? split * (1 - cut) : 1; if (k > .02) sketch(b, n * .71 + wob, (n > 7 ? .3 : .75) * k); }); // الشرائح أخف
+    gl.uniform1f(pen.u.over, small ? 3 : 4);
+    if (cut > .01) dark.forEach((b, n) => sketch(b, n * .37 + wob, .35 * cut));
+    trees.forEach(([x, y, z, r], n) => { if (r > .01) sketch([x, y, z, 0, 0, 0], n * .53 + wob, .75, r * f); });
+    gl.depthMask(true); gl.enable(gl.CULL_FACE);
+    // الإزاحة والنويز فوق الصورة كاملة
+    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, W, Hh, 0);
+    gl.useProgram(post.o); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    gl.uniform2f(post.u.R, W, Hh); gl.uniform1f(post.u.px, dpr); gl.uniform1f(post.u.shift, small ? .4 : .6);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
 const NOON = .93; // زاوية الشمس المعتادة
@@ -147,7 +212,7 @@ function startModel(canvas, visible, still) {
     const built = to[0] === HOUSE ? e : from[0] === HOUSE ? 1 - e : 0, now = to[0] === HOUSE ? t - to[1] : -1, day = pop(now, SUN);
     render({
       solid: SOLID.map((_, b) => from[0][b].map((v, q) => mix(v, to[0][b][q], e))),
-      cut: pop(now, BONES), open: clamp(built * 4 - 3), mat: pop(now, RENDER), day,
+      cut: pop(now, BONES), split: built, beat: still ? 0 : Math.floor(time * 5), open: clamp(built * 4 - 3), mat: pop(now, RENDER), day,
       tree: n => pop(now - n * .05, [GREEN[0], GREEN[1] - n * .05]),
       sun: mix(NOON, .2 + clamp((now - SUN[0] - .3) / (SUN[1] - SUN[0] - .4)) * 2.74, day),
       rot: .6 + time / TURN * 2 * Math.PI, up: .47, half: 1.454, ty: .42,
@@ -169,14 +234,15 @@ function startServices(canvas, visible, still) {
     design: { up: .47 }, plans: { up: 1.5, cut: 1, turn: 0, flat: 1, half: 1, ty: 0 }, elev: { up: .03, turn: Math.PI, flat: 1, half: .9 },
     land: { up: .5, trees: 1 }, viz: { up: .36, trees: 1, mat: 1 },
   };
-  let to = { ...REST, ...POSES.design }, now = { ...to }, rot = .6;
+  let to = { ...REST, ...POSES.design }, now = { ...to }, rot = .6, clock = 0;
   const draw = () => render({
-    solid: HOUSE.map(b => b.map((v, q) => mix(v, CUBE[q], now.cube))), cut: now.cut * (1 - now.cube), open: clamp(1 - now.cube * 8), mat: now.mat,
+    solid: HOUSE.map(b => b.map((v, q) => mix(v, CUBE[q], now.cube))), cut: now.cut * (1 - now.cube), split: 1 - now.cube, beat: Math.floor(clock * 5), open: clamp(1 - now.cube * 8), mat: now.mat,
     tree: n => clamp(now.trees * 1.6 - n * .055), sun: NOON, rot, up: now.up, flat: now.flat, half: now.half, ty: now.ty,
   });
   if (still) addEventListener('resize', draw);
   else animate(visible, dt => {
     const e = 1 - Math.exp(-dt * 4.2);
+    clock += dt;
     for (const q in REST) now[q] = mix(now[q], to[q], e);
     now.up = mix(now.up, to.up, e);
     if (to.turn === undefined) rot += dt * .22;
