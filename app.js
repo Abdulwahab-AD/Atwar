@@ -181,7 +181,39 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   showPlan(PLANS[0]);
 
   // التصوّرات
-  $('#grid').innerHTML = `<a class="card" href="#villa"><div class="stage"><img src="img/v5.jpg" alt="فيلا الفناء من الزاوية" width="1382" height="1536"></div><div><h3>فيلا الفناء</h3><p>مشروع سكني، <bdi>597.17</bdi> م²</p></div></a>` + PROJECTS.map(m => `<a class="card ${m.color}" href="#${m.id}">${stageHtml(m)}<div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
+  $('#grid').innerHTML = [{ id: 'villa', color: 'yellow', name: 'فيلا الفناء', place: 'مشروع سكني، <bdi>597.17</bdi> م²' }, ...PROJECTS].map(m =>
+    `<a class="card ${m.color}" href="#${m.id}"><div class="stage shot" data-id="${m.id}"></div><div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
+
+  // لقطات الرئيسية: أبيض وأسود، تتبدل عشوائيًا. الغلاف من كل الأعمال، والفيلا من صورها،
+  // والمشروع المتخيّل له صورة واحدة فتتبدل زاوية قصّها. صفحات المشاريع تبقى ملوّنة وثابتة.
+  const VSHOTS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i);
+  const rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
+  const shots = [...document.querySelectorAll('.shot')].map(el => ({ el, now: '', busy: false,
+    pool: el.id === 'cover' ? [...VSHOTS, ...PROJECTS.map(p => p.id)] : el.dataset.id === 'villa' ? VSHOTS : [el.dataset.id] }));
+  const swap = async f => {
+    if (f.busy) return;
+    f.busy = true;
+    const one = f.pool.length === 1, src = one ? f.pool[0] : any(f.pool.filter(x => x !== f.now)), img = new Image();
+    img.alt = ''; img.src = `img/${src}.jpg`;
+    if (one && f.now) { img.style.transformOrigin = `${rnd(10, 90)}% ${rnd(35, 85)}%`; img.style.transform = `scale(${rnd(1, 2)})`; }
+    try { await img.decode(); } catch { f.busy = false; return; }
+    const old = [...f.el.children];
+    f.el.append(img);
+    img.offsetWidth; // يثبّت البداية قبل التلاشي
+    img.classList.add('in');
+    old.forEach(o => o.classList.remove('in'));
+    f.now = src;
+    setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : 900);
+  };
+  shots.forEach(swap);
+  const tick = () => {
+    if (!document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
+      const seen = shots.filter(f => { const r = f.el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight; });
+      if (seen.length) swap(any(seen));
+    }
+    setTimeout(tick, rnd(1800, 3600));
+  };
+  setTimeout(tick, 2500);
 
   // الخدمات وطريقة العمل
   const TINT = ['terra', 'blue', 'green', 'yellow'];

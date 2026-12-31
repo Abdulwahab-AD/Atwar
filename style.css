@@ -23,7 +23,8 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 .top a{display:grid;align-content:center;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 var(--tm);transition:box-shadow .2s}
 .top a:hover,.top a[aria-current]{box-shadow:inset 0 -5px 0 var(--tm)}
 .top .mark,.top .mark:hover{box-shadow:none;padding:0 clamp(8px,3vw,48px)}.top svg{width:clamp(72px,9vw,104px);aspect-ratio:1432/342;height:auto}
-.cover{width:100%;height:max(calc(100svh - 56px - max(270px,min(46svh,460px))),46vw);object-fit:cover;object-position:50% 78%}
+.cover{width:100%;height:max(calc(100svh - 56px - max(270px,min(46svh,460px))),46vw);position:relative}
+.shot{overflow:hidden;background:none}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 76%;filter:grayscale(1) contrast(1.08);opacity:0;transition:opacity .9s}.shot img.in{opacity:.78}
 .btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;padding:12px 28px}
 .btn:hover{background:var(--am);color:var(--ink)}
 
@@ -68,9 +69,9 @@ ol button b{font-size:14px}ol button span:last-child{font-size:14px;direction:lt
 ol button.on{background:var(--am)}
 
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:28px}
-.card{grid-column:span 2;color:inherit;text-decoration:none}.card:first-child{grid-column:1/-1}.card:first-child .stage{aspect-ratio:21/10}.card:first-child img{object-position:50% 72%}.card:nth-child(n+5){grid-column:span 3}
-.card div:last-child{padding:12px 0 16px}.card p{font-size:15px}.card .stage img{transition:transform .6s}.card:hover .stage img{transform:scale(1.03)}
-.stage{position:relative;aspect-ratio:4/3;background:var(--ink);overflow:hidden}
+.card{grid-column:span 2;color:inherit;text-decoration:none}.card:first-child{grid-column:1/-1}.card:first-child .stage{aspect-ratio:21/10}.card:nth-child(n+5){grid-column:span 3}
+.card div:last-child{padding:12px 0 16px}.card p{font-size:15px}
+.stage{position:relative;aspect-ratio:4/3;overflow:hidden}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 
@@ -101,4 +102,4 @@ dialog .stage{aspect-ratio:16/9}
  .card:nth-child(n){grid-column:1/-1}.card:nth-child(n) .stage{aspect-ratio:4/3}
  dialog .stage{aspect-ratio:4/3}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shot img{transition:none}}
