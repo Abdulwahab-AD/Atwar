@@ -210,7 +210,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
 
   // الخدمات: المجسم يتحول حسب الخدمة، ويتنقل وحده إلى أن يختار الزائر
   $('#servList').innerHTML = SERVICES.map(([, t], i) => `<button data-serv="${i}">${t}</button>`).join('');
-  const inView = el => { const r = el.getBoundingClientRect(); return !document.hidden && !$('#dlg').open && r.height > 0 && r.bottom > 56 && r.top < innerHeight; };
+  const inView = el => { const r = el.getBoundingClientRect(); return !document.hidden && !$('#dlg').open && r.height > 0 && r.bottom > 48 && r.top < innerHeight; };
   const servSeen = () => inView($('#servList')) || inView($('#services h2')), pose = startServices($('#servModel'), () => !moving && servSeen(), calm);
   let serv = 0;
   const showServ = i => {
@@ -275,7 +275,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   // نزول ناعم إلى القسم (أو أعلى الصفحة). لمسة الزائر توقفه
   const glide = (el, instant) => {
     const mine = trip, from = scrollY, t0 = performance.now();
-    const goal = () => el ? clampY(scrollY + el.getBoundingClientRect().top - 55) : 0;
+    const goal = () => el ? clampY(scrollY + el.getBoundingClientRect().top - 47) : 0;
     const clampY = y => Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
     const put = y => scrollTo({ top: y, behavior: 'instant' });
     if (instant || calm) return put(goal());
