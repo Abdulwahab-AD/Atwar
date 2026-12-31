@@ -2,7 +2,22 @@
 /* ========== محتوى الموقع: عدّل من هنا ========== */
 
 // اكتب بيانات التواصل لتظهر في أسفل الموقع. الفارغ لا يظهر.
-const CONTACT = { email: '', phone: '', instagram: '' };
+// whatsapp برمز الدولة بلا أصفار أو علامة +، مثل 9665XXXXXXXX
+const CONTACT = { whatsapp: '', phone: '', email: '', instagram: '' };
+
+const SERVICES = [
+  ['التصميم المعماري', 'فكرة البيت وتوزيعه: أين تجلس العائلة، وأين يُستقبل الضيف، وكيف يصل الضوء إلى كل غرفة.'],
+  ['المخططات المعمارية', 'مساقط الأدوار والسطح والموقع العام، بجداول الفراغات ومقاساتها، على لوحات A3 مرقّمة.'],
+  ['الواجهات والأسوار', 'واجهات بمناسيبها، وتفاصيل السور والبوابات والمداخل. أول ما يراه الشارع من بيتك.'],
+  ['الأفنية والموقع', 'الفناء والمواقف والممرات والزرع، مرسومة مع البيت من البداية لا بعده.'],
+  ['الإظهار المعماري', 'صور واقعية للمشروع من الشارع والفناء والتفاصيل، لتراه قبل أن يُبنى.'],
+];
+const STEPS = [
+  ['نسمع ونزور', 'احتياج العائلة، والأرض واتجاهها وجيرانها.'],
+  ['نوزّع', 'مخطط أولي لكل دور، نعدّله معك حتى يستقر.'],
+  ['نشكّل', 'الكتلة والواجهات والمواد، بصور تراها قبل القرار.'],
+  ['نرسم', 'لوحات معمارية كاملة ومرقّمة، جاهزة للتسليم.'],
+];
 
 const AREAS = [['الدور الأرضي', 290.14], ['الدور الأول', 267.47], ['دور السطح', 39.56]];
 
@@ -217,10 +232,16 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   // التصوّرات
   $('#grid').innerHTML = PROJECTS.map(m => `<a class="card" href="#${m.id}">${stageHtml(m)}<h3>${m.name}</h3><p>${m.place}</p></a>`).join('');
 
+  // الخدمات وطريقة العمل
+  $('#servList').innerHTML = SERVICES.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+  $('#steps').innerHTML = STEPS.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('');
+
   // التواصل
-  const { email, phone, instagram } = CONTACT;
-  $('#contact').innerHTML = [email && `<a href="mailto:${email}">${email}</a>`, phone && `<a href="tel:${phone}"><bdi>${phone}</bdi></a>`,
-    instagram && `<a href="https://instagram.com/${instagram}"><bdi>@${instagram}</bdi></a>`].filter(Boolean).join('');
+  const { whatsapp, email, phone, instagram } = CONTACT;
+  const link = (href, t) => `<a class="btn" href="${href}"><bdi>${t}</bdi></a>`;
+  $('#contactLinks').innerHTML = [whatsapp && link(`https://wa.me/${whatsapp}`, 'واتساب'), phone && link(`tel:${phone}`, phone),
+    email && link(`mailto:${email}`, email), instagram && link(`https://instagram.com/${instagram}`, '@' + instagram)].filter(Boolean).join('')
+    || '<span class="todo">يُضاف هنا رقم الواتساب والإيميل</span>';
 
   // صفحة المشروع
   const dlg = $('#dlg');
@@ -238,10 +259,16 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     if (go) location.hash = PROJECTS[go].id;
     else if (e.target === dlg || 'x' in e.target.dataset) dlg.close();
   });
-  dlg.addEventListener('close', () => { if (PROJECTS.some(p => '#' + p.id === location.hash)) history.replaceState(null, '', '#concepts'); });
+  dlg.addEventListener('close', () => { if (PROJECTS.some(p => '#' + p.id === location.hash)) history.replaceState(null, '', '#work'); });
+  // الصفحات: الرئيسية، والفيلا (#villa و #plans)، وصفحات التصوّرات
   const route = () => {
-    const i = PROJECTS.findIndex(p => '#' + p.id === location.hash);
-    if (i >= 0) open(i); else if (dlg.open) dlg.close();
+    const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
+    // قسم التواصل مشترك، فيبقى الزائر في صفحته
+    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; }
+    if (i >= 0) return open(i);
+    if (dlg.open) dlg.close();
+    if (id === 'villa' || id === 'home') scrollTo({ top: 0, behavior: 'instant' });
+    else if (id) document.getElementById(id)?.scrollIntoView();
   };
   addEventListener('hashchange', route);
   route();

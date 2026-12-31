@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>أطوار ستوديو</title>
-<meta name="claude:search" content="Arabic architecture portfolio website for a studio. Shows a courtyard villa with renders, a drag slider that removes the boundary wall, interactive floor plans, plus five imagined concept projects with rendered images, each opening to its own plan and elevation. Burnt orange, amber and dark brown.">
+<meta name="claude:search" content="Arabic architecture studio website. Home page with services, selected work, how the studio works and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Burnt orange, amber and dark brown.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="أطوار ستوديو، عمارة سكنية وثقافية. فيلا الفناء وخمسة تصوّرات.">
+<meta name="description" content="أطوار ستوديو للعمارة: تصميم معماري، مخططات، واجهات وأسوار، أفنية ومواقع، وإظهار معماري.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b8481b' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23e5a10d' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,20 +24,48 @@
   </defs>
 </svg>
 
-<header class="hero">
-  <nav aria-label="أقسام الموقع">
-    <a href="#top" class="logo" aria-label="أطوار ستوديو"><svg><use href="#logo"/></svg><span dir="ltr">ATWAR STUDIO</span></a>
-    <div class="links scroll"><a href="#villa">فيلا الفناء</a><a href="#plans">المخططات</a><a href="#concepts">التصوّرات</a></div>
-  </nav>
-  <div class="axo" id="heroAxo" role="img" aria-label="رسم أيزومتري مهشّر لكتلة فيلا الفناء"></div>
-  <div class="intro" id="top">
-    <h1>أطوار ستوديو</h1>
-    <p>يبدأ البيت خطًا، ثم يصير كتلة، ثم مادة وظلًا. هنا فيلا الفناء بمخططاتها كاملة، ومعها خمسة تصوّرات من العائلة نفسها.</p>
-    <a class="btn" href="#villa">ادخل الفيلا</a>
-  </div>
+<header>
+  <a href="#home" class="logo" aria-label="أطوار ستوديو، الصفحة الرئيسية"><svg><use href="#logo"/></svg><span dir="ltr">ATWAR STUDIO</span></a>
+  <nav class="links scroll" aria-label="أقسام الموقع"><a href="#services">الخدمات</a><a href="#work">الأعمال</a><a href="#process">طريقة العمل</a><a href="#contact">تواصل</a></nav>
 </header>
 
-<main>
+<main id="homeView">
+<section class="hero" id="home">
+  <div class="axo" id="heroAxo" role="img" aria-label="رسم أيزومتري مهشّر لكتلة فيلا الفناء"></div>
+  <div class="intro">
+    <h1>أطوار ستوديو</h1>
+    <p>نصمّم بيوتًا ومباني تفتح على الداخل، بالفناء والظل والخشب. نرافق المشروع من أول مخطط إلى لوحاته المعمارية الكاملة.</p>
+    <div class="cta"><a class="btn" href="#contact">ابدأ مشروعك</a><a class="btn line" href="#work">شاهد الأعمال</a></div>
+  </div>
+</section>
+
+<section id="services" class="band sand">
+  <h2>خدماتنا</h2>
+  <div class="serv">
+    <img src="img/v5.jpg" alt="زاوية فيلا الفناء: جص فاتح وحاجز من شرائح الخشب" width="1382" height="1536">
+    <dl class="list" id="servList"></dl>
+  </div>
+</section>
+
+<section id="work" class="band dark">
+  <h2>الأعمال</h2>
+  <a class="feat" href="#villa">
+    <img src="img/v7.jpg" alt="الواجهة الخلفية لفيلا الفناء مع الحاجز الخشبي" width="1382" height="1536">
+    <div><h3>فيلا الفناء</h3><p>مشروع سكني، <bdi>597.17</bdi> م² على ثلاثة أدوار</p></div>
+    <span class="btn">افتح المشروع</span>
+  </a>
+  <div class="head sub"><h3>تصوّرات</h3><p>خمسة مشاريع نتخيّلها بلغة الفيلا نفسها. افتح أي مشروع لترى فكرته ومسقطه وواجهته.</p></div>
+  <div class="grid" id="grid"></div>
+  <p class="small">هذه المشاريع متخيّلة ولم تُنفّذ. صورها مولّدة بالذكاء الاصطناعي، ورسوماتها وأبعادها مبدئية.</p>
+</section>
+
+<section id="process" class="band amber">
+  <h2>كيف نعمل</h2>
+  <ol class="steps" id="steps"></ol>
+</section>
+</main>
+
+<main id="villaView" hidden>
 <section id="villa">
   <div class="cmp" id="cmp" style="--c:50">
     <img src="img/v2.jpg" alt="واجهة الفيلا من الشارع بدون السور، ويظهر المدخل والنوافذ الأرضية" width="1382" height="1536">
@@ -48,7 +76,7 @@
   </div>
   <div class="band villa">
     <div>
-      <h2>فيلا الفناء</h2>
+      <h1>فيلا الفناء</h1>
       <p>من الشارع بيت صامت: سور، وبوابة خشب، ونافذتان عاليتان. اسحب الخط فوق الصورة وارفع السور لترى ما يخفيه: حديقة صغيرة ونوافذ بعرض الغرف. وفي قلب البيت فناء مفتوح يحرسه حاجز من شرائح الخشب.</p>
     </div>
     <dl id="areas"></dl>
@@ -63,27 +91,23 @@
     <div class="sheet" id="sheet"></div>
     <div><ol id="rooms"></ol><p class="small" id="planHint">مرّر على غرفة أو المسها لتجدها في الرسم. المقاسات بالمتر كما وردت في اللوحات.</p></div>
   </div>
-</section>
-
-<section id="concepts" class="band dark">
-  <div class="head"><h2>خمسة تصوّرات من العائلة نفسها</h2>
-    <p>افتح أي مشروع لترى فكرته ومسقطه وواجهته.</p></div>
-  <div class="grid" id="grid"></div>
-  <p class="small">هذه المشاريع متخيّلة ولم تُنفّذ. صورها مولّدة بالذكاء الاصطناعي، ورسوماتها وأبعادها مبدئية.</p>
-</section>
-
-</main>
-
-<footer class="band">
-  <svg class="flogo" role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg>
-  <div id="contact"></div>
   <div class="block">
-    <div><span>مجموعة اللوحات</span><b>فيلا الفناء، 14 لوحة</b></div>
+    <div><span>مجموعة اللوحات</span><b>14 لوحة</b></div>
     <div><span>تاريخ الإصدار</span><b><bdi>29.12.2026</bdi></b></div>
     <div><span>المراجعة</span><b>A</b></div>
     <div><span>رسم</span><b lang="en">Yahya</b></div>
-    <div><span>الحقوق</span><b>© 2026 <bdi>ATWAR STUDIO</bdi></b></div>
   </div>
+  <a class="btn" href="#work">كل الأعمال</a>
+</section>
+</main>
+
+<footer class="band">
+  <div class="contact" id="contact">
+    <h2>عندك أرض أو فكرة؟</h2>
+    <div><p>أرسل لنا موقع الأرض ومساحتها، وكم شخصًا سيسكن البيت، ونبدأ من هناك.</p><div id="contactLinks"></div></div>
+  </div>
+  <svg class="flogo" role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg>
+  <p class="small">© 2026 <bdi>ATWAR STUDIO</bdi>. جميع الحقوق محفوظة.</p>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dTitle"></dialog>
