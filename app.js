@@ -12,6 +12,14 @@ const SERVICES = [
   ['الأفنية والموقع', 'الفناء والمواقف والممرات والزرع، مرسومة مع البيت من البداية لا بعده.'],
   ['الإظهار المعماري', 'صور واقعية للمشروع من الشارع والفناء والتفاصيل، لتراه قبل أن يُبنى.'],
 ];
+// لون كل خدمة وشكل فتحتها، بنفس ترتيب الخدمات
+const WINDOWS = [
+  ['terra', '<path d="M38 0H62V70H38z"/>'],
+  ['stone', '<path d="M15 4H60V30H85V66H44V48H15z"/><path class="k" d="M44 30V48M60 30H52M44 48H52"/>'],
+  ['blue', '<path d="M8 0H16V70H8zM24 0H32V70H24zM40 0H48V70H40zM56 0H64V44H56zM72 0H92V70H72z"/>'],
+  ['green', '<path fill-rule="evenodd" d="M12 2H88V68H12zM32 18V52H68V18z"/>'],
+  ['stone', '<path d="M5 8H95V62H5z"/><path class="s" d="M5 62 50 8H95V62z"/>'],
+];
 const STEPS = [
   ['نسمع ونزور', 'احتياج العائلة، والأرض واتجاهها وجيرانها.'],
   ['نوزّع', 'مخطط أولي لكل دور، نعدّله معك حتى يستقر.'],
@@ -67,27 +75,27 @@ const VILLA = [
   [-2.5, 23.5, 0, 6.6, .3, 3.5], [10.6, 23.5, 0, 6.9, .3, 3.5], [17.2, -2.5, 0, .3, 26, 3.5]];
 
 const PROJECTS = [
-  { id: 'mosque', name: 'مسجد الظل', place: 'مسجد حي، الرياض',
+  { id: 'mosque', color: 'stone', name: 'مسجد الظل', place: 'مسجد حي، الرياض',
     text: 'الجدار الأمامي سميك بما يكفي ليصير رواقًا. يترك المصلّي الشمس عند العتبة، ويعبر ظلًا عميقًا خلفه حاجز خشبي بعرض المدخل كله. فوق قاعة الصلاة تتدرّج الكتلة مرتين لتُدخل الضوء من الأعلى.',
     use: 'قاعة صلاة، رواق، مئذنة، ميضأة',
     boxes: [[4, 0, 0, 22, 20, 8], [7, 2, 8, 16, 12, 2.5], [10, 4, 10.5, 9, 7, 2], [0, 20, 0, 9, 5, 8],
       [9, 20, 0, 12, 2, 6, 't'], [9, 20, 6, 12, 5, 2], [21, 20, 0, 3, 5, 8], [24, 20, 0, 4, 4, 22], [28, 14, 0, 8, 9, 6.5]] },
-  { id: 'retreat', name: 'استراحة الجبل', place: 'بيت ضيافة، العلا',
+  { id: 'retreat', color: 'terra', name: 'استراحة الجبل', place: 'بيت ضيافة، العلا',
     text: 'دور واحد لا يزاحم الجبل. جدار طويل يقود من الطريق إلى سقف رفيع يطفو فوق المجلس، وحوض ماء ضحل يعكس الشمس على بطن السقف آخر النهار.',
     use: 'مجلس، جناحا ضيافة، مطبخ، حوض ماء',
     boxes: [[4, 0, 0, 14, 6, 3.5], [0, 6, 0, 16, 6, 4], [16, 6, 0, 10, 6, 4, 't'], [26, 6, 0, 7, 7, 3.6],
       [11, 5, 4, 18, 10, .8], [5, 16, 0, 20, 8, .1, 'w']] },
-  { id: 'office', name: 'مكاتب الطبقات', place: 'مبنى مكتبي، الرياض',
+  { id: 'office', color: 'blue', name: 'مكاتب الطبقات', place: 'مبنى مكتبي، الرياض',
     text: 'صناديق فوق بعضها، لكل طابق جلده. الطوابق المشمسة ملفوفة بشرائح خشب عمودية، والعلوي جص مصمت بنوافذ ضيقة وعميقة. الأرضي زجاج متراجع يترك للمارّة ظلًا يمشون تحته.',
     use: 'ردهة عامة، أربعة طوابق مكاتب، تراس',
     boxes: [[2, 2, 0, 16, 16, 4.5, 't'], [0, 0, 4.5, 20, 20, .8], [.6, .6, 5.3, 18.8, 18.8, 3.3, 't'], [0, 0, 8.6, 20, 20, .8],
       [.6, .6, 9.4, 18.8, 18.8, 3.3, 't'], [0, 0, 12.7, 20, 20, .8], [3, 0, 13.5, 17, 17, 7]] },
-  { id: 'houses', name: 'بيوت الروشن', place: 'ثلاثة بيوت متلاصقة، جدة',
+  { id: 'houses', color: 'yellow', name: 'بيوت الروشن', place: 'ثلاثة بيوت متلاصقة، جدة',
     text: 'الروشن الجداوي بلغة الشرائح: صندوق خشبي يبرز فوق كل باب، يرى الشارع ولا يُرى من داخله أحد. كل بيت يتراجع عن جاره أربعة أمتار فيكسب واجهة جانبية وظلًا على مدخله.',
     use: 'ثلاث وحدات، حديقة أمامية وتراس سطح لكل بيت',
     boxes: [0, 1, 2].flatMap(i => { const x = i * 9, y = 8 - i * 4; return [
       [x, y, 0, 9, 16, 7.5], [x + 1, y + 1, 7.5, 6, 9, 3], [x + 2, y + 16, 3.5, 5, 2.2, 3.6, 't'], [x, y + 20, 0, 5, .6, 1.4]]; }) },
-  { id: 'library', name: 'مكتبة الغافة', place: 'جناح ثقافي، الأحساء',
+  { id: 'library', color: 'green', name: 'مكتبة الغافة', place: 'جناح ثقافي، الأحساء',
     text: 'أربعة أجنحة حول شجرة واحدة. الرفوف على المحيط والقراءة على الفناء، ورواق من زعانف خشبية يقطّع الضوء خطوطًا على الأرض. هو فناء الفيلا نفسه حين يصير للمدينة.',
     use: 'قاعة قراءة، رفوف مفتوحة، ورش، فناء عام',
     tree: [21, 17], boxes: [[0, 0, 0, 34, 9, 5.5], [0, 9, 0, 7, 19, 5.5], [7, 9, 0, 1.2, 19, 3.6, 't'], [8.2, 9, 0, 17.6, 1.2, 3.6, 't'],
@@ -132,20 +140,20 @@ function axo(model, k, pad = 3) {
   for (const [x, y, z0, w, d, h0, t] of list) {
     const z = z0 * k, h = h0 * k, X = x + w, Y = y + d, Z = z + h;
     const top = pts([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]]);
-    if (flat) { s += `<polygon points="${top}" fill="none" stroke="#e5a10d" stroke-width=".16"/>`; continue; }
+    if (flat) { s += `<polygon points="${top}" fill="none" stroke="#eeb041" stroke-width=".16"/>`; continue; }
     const L = pts([[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]]), R = pts([[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]]);
     const wood = t === 't';
     for (const [p, f] of [[L, wood ? 'W' : 'L'], [R, wood ? 'W' : 'R'], [top, 'T']])
-      s += `<polygon points="${p}" fill="${f === 'W' ? '#d0731a' : '#b8481b'}"/><polygon points="${p}" fill="${t === 'w' ? '#210d0e' : `url(#f${f})`}"/>`;
+      s += `<polygon points="${p}" fill="${f === 'W' ? '#d98436' : '#ba5330'}"/><polygon points="${p}" fill="${t === 'w' ? '#1d1613' : `url(#f${f})`}"/>`;
     if (!wood && t !== 'w') for (let j = 2.4; j < h - .8; j += 2.4) {
       const q = Z - j;
-      s += `<polyline points="${pts([[x, Y, q], [X, Y, q], [X, y, q]])}" fill="none" stroke="#b8481b" stroke-width=".16"/>`;
+      s += `<polyline points="${pts([[x, Y, q], [X, Y, q], [X, y, q]])}" fill="none" stroke="#ba5330" stroke-width=".16"/>`;
     }
-    s += `<polyline points="${pts([[x, Y, Z], [X, Y, Z], [X, y, Z]])}" fill="none" stroke="#b8481b" stroke-width=".2"/>`;
+    s += `<polyline points="${pts([[x, Y, Z], [X, Y, Z], [X, y, Z]])}" fill="none" stroke="#ba5330" stroke-width=".2"/>`;
   }
   const H = B.z2 * k, D = [[B.x1, B.y2, H], [B.x1, B.y1, H], [B.x2, B.y1, H]];
-  s = `<g fill="none" stroke="#210d0e" ${dash}><polyline points="${pts([D[0], D[1], D[2]])}"/></g>` + s +
-    `<g fill="none" stroke="#210d0e" ${dash}><polyline points="${pts([D[0], [B.x2, B.y2, H], D[2]])}"/><path d="${[[B.x1, B.y2], [B.x2, B.y2], [B.x2, B.y1]].map(([x, y]) => 'M' + iso(x, y, H) + 'L' + iso(x, y, 0)).join('')}"/></g>`;
+  s = `<g fill="none" stroke="#1d1613" ${dash}><polyline points="${pts([D[0], D[1], D[2]])}"/></g>` + s +
+    `<g fill="none" stroke="#1d1613" ${dash}><polyline points="${pts([D[0], [B.x2, B.y2, H], D[2]])}"/><path d="${[[B.x1, B.y2], [B.x2, B.y2], [B.x2, B.y1]].map(([x, y]) => 'M' + iso(x, y, H) + 'L' + iso(x, y, 0)).join('')}"/></g>`;
   return `<svg viewBox="${n(x0 - pad)} ${n(y0 - pad)} ${n(x1 - x0 + 2 * pad)} ${n(y1 - y0 + 2 * pad)}" aria-hidden="true">${s}</svg>`;
 }
 
@@ -155,27 +163,27 @@ function planSvg(m) {
   const B = m.bb ||= bounds(m.boxes), low = m.boxes.filter(b => b[2] === 0), up = m.boxes.filter(b => b[2] > 0);
   let s = '';
   for (const [x, y, , w, d, , t] of low) {
-    if (t === 'w') s += rect(x, y, w, d, 'fill="#e5a10d55" stroke="#210d0e" stroke-width=".1"');
-    else if (Math.min(w, d) < 2.5 && t !== 't') s += rect(x, y, w, d, 'fill="#210d0e"');
+    if (t === 'w') s += rect(x, y, w, d, 'fill="var(--tm)" stroke="currentColor" stroke-width=".1"');
+    else if (Math.min(w, d) < 2.5 && t !== 't') s += rect(x, y, w, d, 'fill="currentColor"');
     else if (t === 't') {
-      s += rect(x, y, w, d, 'fill="#fff" stroke="#210d0e" stroke-width=".1"');
-      if (w >= d) for (let i = .3; i < w; i += .8) s += rect(x + i, y + d - .6, .2, .6, 'fill="#b8481b"');
-      if (d > w || d > 5) for (let i = .3; i < d; i += .8) s += rect(x + w - .6, y + i, .6, .2, 'fill="#b8481b"');
-    } else s += rect(x + .25, y + .25, w - .5, d - .5, 'fill="#fff" stroke="#210d0e" stroke-width=".5"');
+      s += rect(x, y, w, d, 'fill="var(--pc)" stroke="currentColor" stroke-width=".1"');
+      if (w >= d) for (let i = .3; i < w; i += .8) s += rect(x + i, y + d - .6, .2, .6, 'fill="var(--tm)"');
+      if (d > w || d > 5) for (let i = .3; i < d; i += .8) s += rect(x + w - .6, y + i, .6, .2, 'fill="var(--tm)"');
+    } else s += rect(x + .25, y + .25, w - .5, d - .5, 'fill="var(--pc)" stroke="currentColor" stroke-width=".5"');
   }
-  for (const [x, y, , w, d] of up) s += rect(x, y, w, d, 'fill="none" stroke="#210d0e" stroke-width=".09" stroke-dasharray=".5 .4"');
-  if (m.tree) s += `<circle cx="${m.tree[0]}" cy="${m.tree[1]}" r="3.4" fill="#e5a10d55" stroke="#210d0e" stroke-width=".1"/><circle cx="${m.tree[0]}" cy="${m.tree[1]}" r=".35"/>`;
+  for (const [x, y, , w, d] of up) s += rect(x, y, w, d, 'fill="none" stroke="currentColor" stroke-width=".09" stroke-dasharray=".5 .4"');
+  if (m.tree) s += `<circle cx="${m.tree[0]}" cy="${m.tree[1]}" r="3.4" fill="var(--tm)" stroke="currentColor" stroke-width=".1"/><circle cx="${m.tree[0]}" cy="${m.tree[1]}" r=".35" fill="currentColor"/>`;
   return `<svg viewBox="${B.x1 - 2} ${B.y1 - 2} ${B.x2 - B.x1 + 4} ${B.y2 - B.y1 + 4}" role="img" aria-label="مسقط ${m.name}">${s}</svg>`;
 }
 function elevSvg(m) {
   const B = m.bb ||= bounds(m.boxes);
   let s = '';
   for (const [x, , z, w, , h, t] of [...m.boxes].filter(b => b[6] !== 'w').sort((a, b) => a[1] + a[4] - b[1] - b[4])) {
-    s += rect(x, -z - h, w, h, 'fill="#fff" stroke="#210d0e" stroke-width=".14"');
-    if (t === 't') for (let i = .3; i < w - .1; i += .7) s += rect(x + i, -z - h, .22, h, 'fill="#b8481b"');
-    else for (let j = 2.4; j < h - .8; j += 2.4) s += `<path d="M${x} ${n(-z - h + j)}h${w}" stroke="#210d0e" stroke-width=".06"/>`;
+    s += rect(x, -z - h, w, h, 'fill="var(--pc)" stroke="currentColor" stroke-width=".14"');
+    if (t === 't') for (let i = .3; i < w - .1; i += .7) s += rect(x + i, -z - h, .22, h, 'fill="var(--tm)"');
+    else for (let j = 2.4; j < h - .8; j += 2.4) s += `<path d="M${x} ${n(-z - h + j)}h${w}" stroke="currentColor" stroke-width=".06"/>`;
   }
-  s += `<path d="M${B.x1 - 3} 0H${B.x2 + 3}" stroke="#210d0e" stroke-width=".3"/><path d="M${B.x1 - 3} ${-B.z2}H${B.x2 + 3}" stroke="#210d0e" stroke-width=".07" stroke-dasharray="1.6 .5 .3 .5"/>`;
+  s += `<path d="M${B.x1 - 3} 0H${B.x2 + 3}" stroke="currentColor" stroke-width=".3"/><path d="M${B.x1 - 3} ${-B.z2}H${B.x2 + 3}" stroke="currentColor" stroke-width=".07" stroke-dasharray="1.6 .5 .3 .5"/>`;
   return `<svg viewBox="${B.x1 - 3} ${-B.z2 - 1.5} ${B.x2 - B.x1 + 6} ${B.z2 + 2.5}" role="img" aria-label="الواجهة الأمامية، ${m.name}">${s}</svg>`;
 }
 
@@ -230,11 +238,11 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   showPlan(PLANS[0]);
 
   // التصوّرات
-  $('#grid').innerHTML = PROJECTS.map(m => `<a class="card" href="#${m.id}">${stageHtml(m)}<h3>${m.name}</h3><p>${m.place}</p></a>`).join('');
+  $('#grid').innerHTML = PROJECTS.map(m => `<a class="card ${m.color}" href="#${m.id}">${stageHtml(m)}<div><h3>${m.name}</h3><p>${m.place}</p></div></a>`).join('');
 
   // الخدمات وطريقة العمل
-  $('#servList').innerHTML = SERVICES.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
-  $('#steps').innerHTML = STEPS.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('');
+  $('#servList').innerHTML = SERVICES.map(([t, d], i) => `<article class="${WINDOWS[i][0]}"><svg viewBox="0 0 100 70" aria-hidden="true">${WINDOWS[i][1]}</svg><h3>${t}</h3><p>${d}</p></article>`).join('');
+  $('#steps').innerHTML = STEPS.map(([t, d], i) => `<li style="--n:${i + 1}"><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
 
   // التواصل
   const { whatsapp, email, phone, instagram } = CONTACT;
@@ -247,6 +255,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   const dlg = $('#dlg');
   const open = i => {
     const m = PROJECTS[i], B = m.bb ||= bounds(m.boxes), N = PROJECTS.length;
+    dlg.className = m.color;
     dlg.innerHTML = `<div class="bar"><h2 id="dTitle">${m.name}</h2><button data-go="${(i + N - 1) % N}">السابق</button><button data-go="${(i + 1) % N}">التالي</button><button data-x>إغلاق</button></div>
       ${stageHtml(m)}
       <div class="info"><div><p>${m.text}</p><p class="small">${m.use}</p></div><dl><div><dt>الموقع</dt><dd>${m.place}</dd></div><div><dt>العرض × العمق</dt><dd><bdi>${n(B.x2 - B.x1)} × ${n(B.y2 - B.y1)}</bdi> م</dd></div><div><dt>أعلى نقطة</dt><dd><bdi>${n(B.z2)}</bdi> م</dd></div></dl></div>
@@ -264,7 +273,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   const route = () => {
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
-    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; }
+    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = onVilla; document.body.classList.toggle('villa-on', onVilla); }
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
     if (id === 'villa' || id === 'home') scrollTo({ top: 0, behavior: 'instant' });

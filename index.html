@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>أطوار ستوديو</title>
-<meta name="claude:search" content="Arabic architecture studio website. Home page with services, selected work, how the studio works and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Burnt orange, amber and dark brown.">
+<meta name="claude:search" content="Arabic architecture studio website. Home page with services, selected work, how the studio works and contact, plus a full page for a courtyard villa with renders, a drag slider that removes the boundary wall and interactive floor plans, and five imagined concept projects. Flat terracotta, dusty blue, green, stone grey and yellow colour fields; each project page has its own colour.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="أطوار ستوديو للعمارة: تصميم معماري، مخططات، واجهات وأسوار، أفنية ومواقع، وإظهار معماري.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b8481b' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23e5a10d' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ba5330' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23eeb041' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;800&display=swap">
@@ -17,10 +17,10 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo" viewBox="0 0 1432 342"><path d="M0 0h51v342H0zM75 8h301L75 324zM91 342 381 28v314zM395 342V22l1005 320zM440 8h992v324z"/></symbol>
   <defs>
-    <pattern id="fL" width="0.17" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#e5a10d" stroke-width="0.06"/></pattern>
-    <pattern id="fR" width="0.23" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#e5a10d" stroke-width="0.06"/></pattern>
-    <pattern id="fT" width="0.42" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#e5a10d" stroke-width="0.05"/></pattern>
-    <pattern id="fW" width="0.5" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#210d0e" stroke-width="0.26"/></pattern>
+    <pattern id="fL" width="0.17" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#eeb041" stroke-width="0.06"/></pattern>
+    <pattern id="fR" width="0.23" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#eeb041" stroke-width="0.06"/></pattern>
+    <pattern id="fT" width="0.42" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#eeb041" stroke-width="0.05"/></pattern>
+    <pattern id="fW" width="0.5" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#1d1613" stroke-width="0.26"/></pattern>
   </defs>
 </svg>
 
@@ -39,27 +39,24 @@
   </div>
 </section>
 
-<section id="services" class="band sand">
+<section id="services" class="band">
   <h2>خدماتنا</h2>
-  <div class="serv">
-    <img src="img/v5.jpg" alt="زاوية فيلا الفناء: جص فاتح وحاجز من شرائح الخشب" width="1382" height="1536">
-    <dl class="list" id="servList"></dl>
+  <div class="serv" id="servList"></div>
+</section>
+
+<section id="work">
+  <a class="feat blue" href="#villa">
+    <div><h2>فيلا الفناء</h2><p>مشروع سكني، <bdi>597.17</bdi> م² على ثلاثة أدوار. بيت صامت من الشارع، مفتوح على سمائه من الداخل.</p><span class="win">افتح المشروع</span></div>
+    <img src="img/v7.jpg" alt="الواجهة الخلفية لفيلا الفناء مع الحاجز الخشبي" width="1382" height="1536">
+  </a>
+  <div class="band">
+    <div class="head"><h2>تصوّرات</h2><p>خمسة مشاريع نتخيّلها بلغة الفيلا نفسها، ولكل واحد لونه وصفحته.</p></div>
+    <div class="grid" id="grid"></div>
+  <p class="small">هذه المشاريع متخيّلة ولم تُنفّذ. صورها مولّدة بالذكاء الاصطناعي، ورسوماتها وأبعادها مبدئية.</p>
   </div>
 </section>
 
-<section id="work" class="band dark">
-  <h2>الأعمال</h2>
-  <a class="feat" href="#villa">
-    <img src="img/v7.jpg" alt="الواجهة الخلفية لفيلا الفناء مع الحاجز الخشبي" width="1382" height="1536">
-    <div><h3>فيلا الفناء</h3><p>مشروع سكني، <bdi>597.17</bdi> م² على ثلاثة أدوار</p></div>
-    <span class="btn">افتح المشروع</span>
-  </a>
-  <div class="head sub"><h3>تصوّرات</h3><p>خمسة مشاريع نتخيّلها بلغة الفيلا نفسها. افتح أي مشروع لترى فكرته ومسقطه وواجهته.</p></div>
-  <div class="grid" id="grid"></div>
-  <p class="small">هذه المشاريع متخيّلة ولم تُنفّذ. صورها مولّدة بالذكاء الاصطناعي، ورسوماتها وأبعادها مبدئية.</p>
-</section>
-
-<section id="process" class="band amber">
+<section id="process" class="band green">
   <h2>كيف نعمل</h2>
   <ol class="steps" id="steps"></ol>
 </section>
@@ -85,7 +82,7 @@
   <div class="gal" id="gal" tabindex="0" aria-label="صور الفيلا"></div>
 </section>
 
-<section id="plans" class="paper band">
+<section id="plans" class="stone band">
   <div class="head"><h2>امشِ في المخطط</h2><div class="tabs" id="planTabs" role="group" aria-label="الدور"></div></div>
   <div class="plan">
     <div class="sheet" id="sheet"></div>
