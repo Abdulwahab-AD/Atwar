@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أطوار ستوديو</title>
+<meta name="claude:search" content="Arabic architecture portfolio website for a studio. Shows a courtyard villa with renders, a drag slider that removes the boundary wall, interactive floor plans and elevations, plus five imagined concept projects that morph from line drawing to hatched axonometric mass to rendered image. Burnt orange, amber and dark brown.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="أطوار ستوديو، عمارة سكنية وثقافية. فيلا الفناء وخمسة تصوّرات.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b8481b' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23e5a10d' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 1432 342"><path d="M0 0h51v342H0zM75 8h301L75 324zM91 342 381 28v314zM395 342V22l1005 320zM440 8h992v324z"/></symbol>
+  <defs>
+    <pattern id="hL" width=".34" height="9" patternUnits="userSpaceOnUse"><path d="M.1 0V9" stroke="#e5a10d" stroke-width=".15"/></pattern>
+    <pattern id="hR" width=".5" height="9" patternUnits="userSpaceOnUse"><path d="M.1 0V9" stroke="#e5a10d" stroke-width=".13"/></pattern>
+    <pattern id="hT" width=".95" height="9" patternUnits="userSpaceOnUse"><path d="M.1 0V9" stroke="#e5a10d" stroke-width=".1"/></pattern>
+    <pattern id="hW" width=".62" height="9" patternUnits="userSpaceOnUse"><path d="M.2 0V9" stroke="#210d0e" stroke-width=".32"/></pattern>
+    <pattern id="fL" width="0.17" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#e5a10d" stroke-width="0.06"/></pattern>
+    <pattern id="fR" width="0.23" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#e5a10d" stroke-width="0.06"/></pattern>
+    <pattern id="fT" width="0.42" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#e5a10d" stroke-width="0.05"/></pattern>
+    <pattern id="fW" width="0.5" height="9" patternUnits="userSpaceOnUse"><path d="M.05 0V9" stroke="#210d0e" stroke-width="0.26"/></pattern>
+  </defs>
+</svg>
+
+<header class="hero">
+  <nav aria-label="أقسام الموقع">
+    <a href="#top" class="logo" aria-label="أطوار ستوديو"><svg><use href="#logo"/></svg><span dir="ltr">ATWAR STUDIO</span></a>
+    <div class="links scroll"><a href="#villa">فيلا الفناء</a><a href="#plans">المخططات</a><a href="#concepts">التصوّرات</a><a href="#words">المفردات</a></div>
+  </nav>
+  <div class="axo" id="heroAxo" role="img" aria-label="رسم أيزومتري مهشّر لكتلة فيلا الفناء"></div>
+  <div class="intro" id="top">
+    <h1>أطوار ستوديو</h1>
+    <p>يبدأ البيت خطًا، ثم يصير كتلة، ثم مادة وظلًا. هنا فيلا الفناء بمخططاتها كاملة، ومعها خمسة تصوّرات من العائلة نفسها.</p>
+    <a class="btn" href="#villa">ادخل الفيلا</a>
+  </div>
+</header>
+
+<main>
+<section id="villa">
+  <div class="cmp" id="cmp" style="--c:50">
+    <img src="img/v2.jpg" alt="واجهة الفيلا من الشارع بدون السور، ويظهر المدخل والنوافذ الأرضية" width="1382" height="1536">
+    <img class="over" src="img/v1.jpg" alt="الواجهة نفسها مع السور والبوابة الخشبية" width="1382" height="1536">
+    <span class="tag r">بالسور</span><span class="tag l">بلا سور</span>
+    <i aria-hidden="true"></i>
+    <input id="fence" type="range" min="0" max="100" value="50" dir="ltr" aria-label="اسحب لإظهار الواجهة خلف السور">
+  </div>
+  <div class="band villa">
+    <div>
+      <h2>فيلا الفناء</h2>
+      <p>من الشارع بيت صامت: سور، وبوابة خشب، ونافذتان عاليتان. اسحب الخط فوق الصورة وارفع السور لترى ما يخفيه: حديقة صغيرة ونوافذ بعرض الغرف. وفي قلب البيت فناء مفتوح يحرسه حاجز من شرائح الخشب.</p>
+    </div>
+    <dl id="areas"></dl>
+  </div>
+  <div class="gal-h band"><h3>جولة حول البيت</h3><div><button id="gPrev" aria-label="الصورة السابقة">→</button><button id="gNext" aria-label="الصورة التالية">←</button></div></div>
+  <div class="gal" id="gal" tabindex="0" aria-label="صور الفيلا"></div>
+</section>
+
+<section id="plans" class="paper band">
+  <div class="head"><h2>امشِ في المخطط</h2><div class="tabs" id="planTabs" role="group" aria-label="الدور"></div></div>
+  <div class="plan">
+    <div class="sheet" id="sheet"></div>
+    <div><ol id="rooms"></ol><p class="small" id="planHint">مرّر على غرفة أو المسها لتجدها في الرسم. المقاسات بالمتر كما وردت في اللوحات.</p></div>
+  </div>
+  <div class="head el"><h2>ست واجهات</h2><div class="tabs" id="elTabs" role="group" aria-label="الواجهة"></div></div>
+  <div class="scroll elev" tabindex="0" aria-label="رسم الواجهة"><img id="elImg" alt=""></div>
+  <p class="small">من مستوى الشارع <bdi>±0.00</bdi> إلى خط الدروة <bdi>+11.78</bdi> م. مقياس اللوحة الأصلية <bdi>1:100</bdi> على ورق <bdi>A3</bdi>.</p>
+</section>
+
+<section id="concepts" class="band dark">
+  <div class="head"><h2>خمسة تصوّرات من العائلة نفسها</h2>
+    <p>حرّك الطور وشاهد المشاريع كلها تنتقل معًا. افتح أي مشروع لترى مسقطه وواجهته.</p></div>
+  <div class="phase" id="phaseBar">
+    <input id="phase" type="range" min="0" max="2" step=".01" value="2" aria-label="طور المشاريع: خط، كتلة، مادة">
+    <div><button data-p="0">خط</button><button data-p="1">كتلة</button><button data-p="2">مادة</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="small">هذه المشاريع متخيّلة ولم تُنفّذ. صورها مولّدة بالذكاء الاصطناعي، ورسوماتها وأبعادها مبدئية.</p>
+</section>
+
+<section id="words" class="band amber">
+  <h2>أربع مفردات تتكرر</h2>
+  <div class="words" id="wordsGrid"></div>
+</section>
+</main>
+
+<footer class="band">
+  <svg class="flogo" role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg>
+  <div id="contact"></div>
+  <div class="block">
+    <div><span>مجموعة اللوحات</span><b>فيلا الفناء، 14 لوحة</b></div>
+    <div><span>تاريخ الإصدار</span><b><bdi>29.12.2026</bdi></b></div>
+    <div><span>المراجعة</span><b>A</b></div>
+    <div><span>رسم</span><b lang="en">Yahya</b></div>
+    <div><span>الحقوق</span><b>© 2026 <bdi>ATWAR STUDIO</bdi></b></div>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle"></dialog>
+<script src="app.js"></script>
+</body>
+</html>
