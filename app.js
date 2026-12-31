@@ -163,7 +163,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   // الأعمال وتصنيفها
   $('#grid').innerHTML = [{ id: 'villa', name: 'فيلا الفناء', type: 'سكني' }, ...PROJECTS].map(m =>
     `<a class="card" href="#${m.id}" data-type="${m.type}"><div class="stage shot" data-id="${m.id}"></div><h3>${m.name}</h3><p>${m.type}</p></a>`).join('');
-  $('#types').innerHTML = ['الكل', ...TYPES].map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join('');
+  $('#types').innerHTML = ['الكل', ...TYPES].map((t, i) => `<button aria-pressed="${!i}">${t}${i ? '' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13L9.7 8.3v5.2l-3.4-1.8V8.3z"/></svg>'}</button>`).join('');
   $('#types').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;

@@ -30,10 +30,11 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 
 [hidden]{display:none!important}
 .serv{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 40px;font-size:18px}
-.types{display:flex;justify-content:center}.types button{border:0;padding:4px clamp(9px,2.6vw,28px);font-size:18px;line-height:1.3;white-space:nowrap;position:relative}
+.types{display:flex;justify-content:center}.types button{border:0;padding:4px clamp(6px,2.2vw,28px);font-size:18px;line-height:1.3;white-space:nowrap;position:relative}
+.types svg{display:inline-block;width:.95em;height:.95em;margin-inline-start:6px;vertical-align:-.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .types button+button::before{content:"";position:absolute;inset-inline-start:0;top:25%;height:50%;border-inline-start:1.5px solid}
 .types button[aria-pressed=true]{background:none;color:inherit;font-weight:600}
-.types button[aria-pressed=true]::after{content:"";position:absolute;inset:auto clamp(9px,2.6vw,28px) 0;height:3px;background:var(--ink)}
+.types button[aria-pressed=true]::after{content:"";position:absolute;inset:auto clamp(6px,2.2vw,28px) 0;height:3px;background:var(--ink)}
 .contact{display:grid;gap:0;margin-bottom:40px}
 #villa h1{font-size:clamp(32px,4.4vw,56px)}#plans .btn{margin-top:32px}
 .cmp{position:relative;height:min(92svh,58vw);min-height:460px;overflow:hidden;background:#3c4258}
@@ -99,7 +100,7 @@ dialog .stage{aspect-ratio:16/9}
 @media(max-width:600px){
  .top a{font-size:15px}
  .cmp{height:120vw;min-height:0}
- .grid{gap:24px 10px}.card .stage{aspect-ratio:4/5}.card h3{font-size:17px;margin-top:8px}.card p{font-size:14px}.types button{font-size:clamp(14px,4vw,16px)}
+ .grid{gap:24px 10px}.card .stage{aspect-ratio:4/5}.card h3{font-size:17px;margin-top:8px}.card p{font-size:14px}.types button{font-size:clamp(13px,3.9vw,16px)}
  dialog .stage{aspect-ratio:4/3}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shot>div{transition:none}}
