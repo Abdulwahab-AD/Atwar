@@ -5,14 +5,8 @@
 // whatsapp برمز الدولة بلا أصفار أو علامة +، مثل 9665XXXXXXXX
 const CONTACT = { whatsapp: '', phone: '', email: '', instagram: '' };
 
-// اسم الخدمة ورسم أيقونتها (32×32)
-const SERVICES = [
-  ['تصميم معماري', 'M16 3v3M13.5 8.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M15 10.8 7 28M17 10.8 25 28M9.6 21.5Q16 25.5 22.4 21.5'],
-  ['مخططات', 'M12 28H4V4H28V28H20M4 15H11M16 15H19V4M19 15H28M12 28V20A8 8 0 0 1 20 28'],
-  ['واجهات', 'M2 28H30M5 28V11H17V28M17 28V4H27V28M9 15.5H13V20H9zM20.5 9V23M23.5 9V23'],
-  ['لاندسكيب', 'M2 28H30M12 28V13M12 21 16 17.5M12 4a7 7 0 0 0-3 13.3M12 4a7 7 0 0 1 4.6 12.2M8.9 17.3Q12 18.4 15 17.3M24 28V22M24 14a4 4 0 1 0 0 8a4 4 0 1 0 0-8'],
-  ['إظهار معماري', 'M3 5H29V27H3zM3 22 11 13.5 18 21M15.5 18.3 20 14 29 22.5M21 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
-];
+// وضع المجسم في model.js واسم الخدمة
+const SERVICES = [['design', 'تصميم معماري'], ['plans', 'مخططات'], ['elev', 'واجهات'], ['land', 'لاندسكيب'], ['viz', 'إظهار معماري']];
 // تصنيفات المشاريع كما تظهر فوق الصور
 const TYPES = ['سكني', 'تجاري', 'مساجد', 'لاندسكيب'];
 
@@ -204,7 +198,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : 900);
   };
   shots.forEach(swap);
-  let moving = false; // لا تتبدل الصور أثناء النزول
+  let moving = false; // لا تتبدل الصور ولا يدور المجسم أثناء النزول
   const tick = () => {
     if (!moving && !document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
       const seen = shots.filter(onScreen);
@@ -214,7 +208,22 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   };
   setTimeout(tick, 2500);
 
-  $('#servList').innerHTML = SERVICES.map(([t, d]) => `<li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>${t}</li>`).join('');
+  // الخدمات: المجسم يتحول حسب الخدمة، ويتنقل وحده إلى أن يختار الزائر
+  $('#servList').innerHTML = SERVICES.map(([, t], i) => `<button data-serv="${i}">${t}</button>`).join('');
+  const inView = el => { const r = el.getBoundingClientRect(); return !document.hidden && !$('#dlg').open && r.height > 0 && r.bottom > 56 && r.top < innerHeight; };
+  const servSeen = () => inView($('#servList')) || inView($('#services h2')), pose = startServices($('#servModel'), () => !moving && servSeen(), calm);
+  let serv = 0;
+  const showServ = i => {
+    serv = i;
+    pose(SERVICES[i][0]);
+    [...$('#servList').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+  };
+  showServ(0);
+  const servAuto = calm ? 0 : setInterval(() => { if (servSeen()) showServ((serv + 1) % SERVICES.length); }, 4500);
+  $('#servList').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { clearInterval(servAuto); showServ(+b.dataset.serv); }
+  });
 
   // التواصل
   // الأيقونة تصير رابطًا حين يُكتب حسابها في CONTACT أعلى الملف
@@ -295,7 +304,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   route();
 
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
-  startModel($('#model'), () => !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
+  startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
   // المقدمة: نص ثانية تنفتح فتحة الشعار، ثانية لقطات تذوب في بعضها، ثم يسودّ الشعار وينكشف الموقع. لمسة تتخطاها.
   const intro = $('#intro');
