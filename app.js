@@ -42,7 +42,7 @@ const PLANS = [
 ];
 
 // كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
-// الأنواع: t خشب، w ماء. الأيزومتري والمسقط والواجهة كلها تُرسم من هذه الأرقام.
+// الأنواع: t خشب، w ماء. المسقط والواجهة في صفحة المشروع يُرسمان من هذه الأرقام.
 const VILLA = [
   [-2.5, -2.8, 0, 20, .3, 3.5], [-2.5, -2.5, 0, .3, 26, 3.5],
   [-2, 1.2, 0, 6.1, 4.4, 4.5], [0, 5.6, 0, 4.1, 9, 4.5], [4.1, 2.5, 0, 6.5, 10.1, 4.5],
@@ -79,14 +79,6 @@ const PROJECTS = [
       [25.8, 9, 0, 1.2, 19, 3.6, 't'], [27, 9, 0, 7, 19, 5.5], [10, 19, 0, 8, 6, .1, 'w'], [0, 28, 0, 11, 6, 4.5], [23, 28, 0, 11, 6, 4.5]] },
 ];
 
-// الصورة، التكبير، نقطة التركيز
-const WORDS = [
-  ['الفناء', 'السماء غرفة في البيت، تفتح عليها المعيشة وتتنفس منها الأدوار.', 'v4', '165%', '70% 100%'],
-  ['الشريحة', 'خشب عمودي يصفّي الشمس والنظر معًا، ويسمح للهواء بالمرور.', 'v6', '230%', '78% 32%'],
-  ['الفاصل', 'خط غائر رفيع يقسّم الجص ويعطي الكتلة مقياسها.', 'v5', '300%', '62% 45%'],
-  ['العتبة', 'درجات وزرع وباب داكن. الدخول انتقال، لا فتحة في جدار.', 'v3', '190%', '88% 88%'],
-];
-
 /* ========== الأدوات ========== */
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,11 +109,11 @@ function bounds(boxes) {
   return { x1: lo(0), y1: lo(1), x2: hi(0), y2: hi(1), z2: hi(2) };
 }
 // k من 0 (خط مرسوم على الأرض) إلى 1 (كتلة كاملة)
-function axo(model, k, pre = 'h', pad = 3) {
+function axo(model, k, pad = 3) {
   const B = model.bb ||= bounds(model.boxes), list = model.sorted ||= order(model.boxes);
   const x0 = iso(B.x1, B.y2, 0)[0], x1 = iso(B.x2, B.y1, 0)[0], y0 = iso(B.x1, B.y1, B.z2)[1], y1 = iso(B.x2, B.y2, 0)[1];
   let s = '';
-  const flat = k < .02, dash = pre === 'h' ? 'stroke-width=".12" stroke-dasharray=".5 .4"' : 'stroke-width=".045" stroke-dasharray=".2 .16"';
+  const flat = k < .02, dash = 'stroke-width=".045" stroke-dasharray=".2 .16"';
   for (const [x, y, z0, w, d, h0, t] of list) {
     const z = z0 * k, h = h0 * k, X = x + w, Y = y + d, Z = z + h;
     const top = pts([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]]);
@@ -129,16 +121,12 @@ function axo(model, k, pre = 'h', pad = 3) {
     const L = pts([[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]]), R = pts([[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]]);
     const wood = t === 't';
     for (const [p, f] of [[L, wood ? 'W' : 'L'], [R, wood ? 'W' : 'R'], [top, 'T']])
-      s += `<polygon points="${p}" fill="${f === 'W' ? '#d0731a' : '#b8481b'}"/><polygon points="${p}" fill="${t === 'w' ? '#210d0e' : `url(#${pre + f})`}"/>`;
+      s += `<polygon points="${p}" fill="${f === 'W' ? '#d0731a' : '#b8481b'}"/><polygon points="${p}" fill="${t === 'w' ? '#210d0e' : `url(#f${f})`}"/>`;
     if (!wood && t !== 'w') for (let j = 2.4; j < h - .8; j += 2.4) {
       const q = Z - j;
       s += `<polyline points="${pts([[x, Y, q], [X, Y, q], [X, y, q]])}" fill="none" stroke="#b8481b" stroke-width=".16"/>`;
     }
     s += `<polyline points="${pts([[x, Y, Z], [X, Y, Z], [X, y, Z]])}" fill="none" stroke="#b8481b" stroke-width=".2"/>`;
-  }
-  if (model.tree) {
-    const [a, b] = iso(...model.tree, 0), up = 6.5 * k, r = 3.4;
-    s += `<path d="M${a} ${b}V${n(b - up)}" stroke="#210d0e" stroke-width=".4"/><circle cx="${a}" cy="${n(b - up)}" r="${r}" fill="#210d0e" fill-opacity="${flat ? 0 : .92}" stroke="#e5a10d" stroke-width=".16"/>`;
   }
   const H = B.z2 * k, D = [[B.x1, B.y2, H], [B.x1, B.y1, H], [B.x2, B.y1, H]];
   s = `<g fill="none" stroke="#210d0e" ${dash}><polyline points="${pts([D[0], D[1], D[2]])}"/></g>` + s +
@@ -176,50 +164,20 @@ function elevSvg(m) {
   return `<svg viewBox="${B.x1 - 3} ${-B.z2 - 1.5} ${B.x2 - B.x1 + 6} ${B.z2 + 2.5}" role="img" aria-label="الواجهة الأمامية، ${m.name}">${s}</svg>`;
 }
 
-/* ========== الطور ========== */
-function setStage(el, m, p) {
-  const k = clamp(p, 0, 1), r = clamp(p - 1, 0, 1);
-  if (el._k !== k) { el._k = k; el.querySelector('.ax').innerHTML = axo(m, k); }
-  el.style.setProperty('--r', r);
-  el.classList.toggle('solid', r > .995);
-  el.querySelector('img').style.visibility = r < .01 ? 'hidden' : '';
-}
-const stageHtml = m => `<div class="stage"><div class="ax"></div><img src="img/${m.img || m.id}.jpg" alt="${m.name}، تصوّر خارجي" width="1650" height="1240"></div>`;
-function bindPhase(root, apply) {
-  const input = root.querySelector('input'), btns = [...root.querySelectorAll('button')];
-  let raf = 0;
-  const set = v => {
-    input.value = v; apply(+v);
-    btns.forEach(b => b.setAttribute('aria-pressed', Math.round(v) === +b.dataset.p));
-  };
-  const go = (to, ms = 1100) => {
-    cancelAnimationFrame(raf);
-    if (calm) return set(to);
-    const from = +input.value, t0 = performance.now();
-    const step = t => {
-      const u = clamp((t - t0) / ms, 0, 1);
-      set(from + (to - from) * (u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)));
-      if (u < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-  };
-  input.addEventListener('input', () => { cancelAnimationFrame(raf); set(+input.value); });
-  btns.forEach(b => b.onclick = () => go(+b.dataset.p));
-  return { set, go };
-}
+const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" alt="${m.name}، تصوّر خارجي" width="1650" height="1240"></div>`;
 
 /* ========== بناء الصفحة ========== */
 {
   // الواجهة الرئيسية
   const villa = { boxes: VILLA }, hero = $('#heroAxo');
-  if (calm) hero.innerHTML = axo(villa, 1, 'f');
+  if (calm) hero.innerHTML = axo(villa, 1);
   else {
     const t0 = performance.now(), rise = t => {
       const u = clamp((t - t0) / 1600, 0, 1);
-      hero.innerHTML = axo(villa, 1 - Math.pow(1 - u, 3), 'f');
+      hero.innerHTML = axo(villa, 1 - Math.pow(1 - u, 3));
       if (u < 1) requestAnimationFrame(rise);
     };
-    hero.innerHTML = axo(villa, .3, 'f');
+    hero.innerHTML = axo(villa, .3);
     requestAnimationFrame(rise);
   }
 
@@ -256,32 +214,8 @@ function bindPhase(root, apply) {
   $('#planTabs').onclick = e => { const p = PLANS.find(p => p.id === e.target.dataset.id); if (p) showPlan(p); };
   showPlan(PLANS[0]);
 
-  // الواجهات
-  const showEl = i => {
-    $('#elImg').src = `img/e0${i}.png`; $('#elImg').alt = `رسم الواجهة E0${i}`;
-    document.querySelectorAll('#elTabs button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
-  };
-  $('#elTabs').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<button data-i="${i}">E0${i}</button>`).join('');
-  $('#elTabs').onclick = e => { if (e.target.dataset.i) showEl(+e.target.dataset.i); };
-  showEl(1);
-  $('#elImg').addEventListener('load', () => { const s = $('.elev'); s.scrollLeft = -(s.scrollWidth - s.clientWidth) / 2; });
-
   // التصوّرات
   $('#grid').innerHTML = PROJECTS.map(m => `<a class="card" href="#${m.id}">${stageHtml(m)}<h3>${m.name}</h3><p>${m.place}</p></a>`).join('');
-  const stages = [...document.querySelectorAll('#grid .stage')];
-  const main = bindPhase($('#phaseBar'), v => stages.forEach((el, i) => setStage(el, PROJECTS[i], v)));
-  main.set(2);
-  // أول وصول إلى القسم: عرض واحد للأطوار الثلاثة
-  if (!calm) {
-    const seen = new IntersectionObserver(en => {
-      if (!en[0].isIntersecting) return;
-      seen.disconnect(); main.set(.25); main.go(2, 3000);
-    }, { threshold: .35 });
-    seen.observe(stages[0]);
-  }
-
-  // المفردات
-  $('#wordsGrid').innerHTML = WORDS.map(([t, p, f, z, at]) => `<article><div role="img" aria-label="${t}" style="background-image:url(img/${f}.jpg);background-size:${z};background-position:${at}"></div><h3>${t}</h3><p>${p}</p></article>`).join('');
 
   // التواصل
   const { email, phone, instagram } = CONTACT;
@@ -294,11 +228,8 @@ function bindPhase(root, apply) {
     const m = PROJECTS[i], B = m.bb ||= bounds(m.boxes), N = PROJECTS.length;
     dlg.innerHTML = `<div class="bar"><h2 id="dTitle">${m.name}</h2><button data-go="${(i + N - 1) % N}">السابق</button><button data-go="${(i + 1) % N}">التالي</button><button data-x>إغلاق</button></div>
       ${stageHtml(m)}
-      <div class="phase dark"><input type="range" min="0" max="2" step=".01" value="2" aria-label="طور المشروع"><div><button data-p="0">خط</button><button data-p="1">كتلة</button><button data-p="2">مادة</button></div></div>
       <div class="info"><div><p>${m.text}</p><p class="small">${m.use}</p></div><dl><div><dt>الموقع</dt><dd>${m.place}</dd></div><div><dt>العرض × العمق</dt><dd><bdi>${n(B.x2 - B.x1)} × ${n(B.y2 - B.y1)}</bdi> م</dd></div><div><dt>أعلى نقطة</dt><dd><bdi>${n(B.z2)}</bdi> م</dd></div></dl></div>
       <div class="draw"><figure>${planSvg(m)}<figcaption>المسقط</figcaption></figure><figure>${elevSvg(m)}<figcaption>الواجهة الأمامية</figcaption></figure></div>`;
-    const st = dlg.querySelector('.stage');
-    bindPhase(dlg.querySelector('.phase'), v => setStage(st, m, v)).set(2);
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   };
