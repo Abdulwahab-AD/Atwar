@@ -204,8 +204,9 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : 900);
   };
   shots.forEach(swap);
+  let moving = false; // لا تتبدل الصور أثناء النزول
   const tick = () => {
-    if (!document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
+    if (!moving && !document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
       const seen = shots.filter(onScreen);
       if (seen.length) swap(any(seen));
     }
@@ -241,32 +242,39 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   });
   dlg.addEventListener('close', () => { if (PROJECTS.some(p => '#' + p.id === location.hash)) history.replaceState(null, '', '#work'); });
   // الصفحات: الرئيسية، والفيلا (#villa و #plans)، وصفحات التصوّرات
-  let trip = 0; // كل انتقال جديد يلغي متابعة الذي قبله
+  let trip = 0, first = true; // كل انتقال جديد يلغي الذي قبله
   const route = () => {
     trip++;
+    moving = false;
+    const jump = first, was = $('#homeView').hidden;
+    first = false;
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
     if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = $('#home').hidden = onVilla; }
     track();
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
-    if (id === 'villa' || id === 'home') scrollTo({ top: 0, behavior: 'instant' });
-    else if (id) go(document.getElementById(id));
+    // داخل الصفحة نفسها ننزل بنعومة، وعند تبدّل الصفحة ننتقل مباشرة
+    if (id) glide(id === 'villa' || id === 'home' ? null : document.getElementById(id), jump || was !== $('#homeView').hidden);
   };
-  // تمرير واحد إلى القسم. إن انقطع قبل الوصول ولم يلمس الزائر الشاشة، يُكمل إليه
-  const go = el => {
-    if (!el) return;
-    const mine = ++trip, off = () => Math.abs(el.getBoundingClientRect().top - 55) > 4 && innerHeight + scrollY < document.documentElement.scrollHeight - 4;
-    el.scrollIntoView();
-    let last = -1;
-    const check = () => {
+  // نزول ناعم إلى القسم (أو أعلى الصفحة). لمسة الزائر توقفه
+  const glide = (el, instant) => {
+    const mine = trip, from = scrollY, t0 = performance.now();
+    const goal = () => el ? clampY(scrollY + el.getBoundingClientRect().top - 55) : 0;
+    const clampY = y => Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+    const put = y => scrollTo({ top: y, behavior: 'instant' });
+    if (instant || calm) return put(goal());
+    const ms = Math.min(1500, 700 + Math.abs(goal() - from) * .35);
+    moving = true;
+    const step = t => {
       if (mine !== trip) return;
-      if (scrollY !== last) { last = scrollY; setTimeout(check, 150); }
-      else if (off()) el.scrollIntoView({ behavior: 'instant' });
+      const u = Math.min(1, Math.max(0, (t - t0) / ms)), e = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2;
+      put(from + (goal() - from) * e);
+      if (u < 1) requestAnimationFrame(step); else moving = false;
     };
-    setTimeout(check, 150);
+    requestAnimationFrame(step);
   };
-  for (const ev of ['touchstart', 'wheel', 'keydown']) addEventListener(ev, () => { trip++; }, { passive: true });
+  for (const ev of ['touchstart', 'wheel', 'keydown']) addEventListener(ev, () => { trip++; moving = false; }, { passive: true });
   // الروابط الداخلية: السكربت وحده ينقل، فلا يتزاحم مع تمرير المتصفح
   addEventListener('click', e => {
     const a = e.target.closest?.('a[href^="#"]');
