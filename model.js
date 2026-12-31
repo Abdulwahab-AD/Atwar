@@ -3,7 +3,7 @@
    startModel: المجسم الصغير تحت الشعار، يمر بأطوار المشروع وحده
    startServices: المجسم الكبير في الخدمات، يتحول حسب الخدمة المختارة */
 // الكتل بالمتر: [x, y, z, عرض, عمق, ارتفاع, لون المادة في الإظهار]
-const STONE = [1, .93, .82], WOOD = [.62, .36, .18], NIGHT = [.16, .24, .32], SAND = [.86, .78, .64], LEAF = [.36, .58, .28];
+const STONE = [.93, .905, .855], WOOD = [.50, .38, .29], NIGHT = [.25, .28, .30], SAND = [.80, .785, .745], LEAF = [.50, .55, .43];
 // [x, y, z, عرض, عمق, ارتفاع, لون المادة]
 // السور: [x, y, z, عرض, عمق, ارتفاع]
 const FENCE = [[-2.25, -3.05, 7.95 + 2.25, .3], [10.35, -3.05, 8, .3], [-2.25, -3.05, .3, 25.8], [18.03, -3.05, .3, 25.8], [12.65, 22.05, 5.6, .7],
@@ -22,9 +22,9 @@ const SOLID = [
   // شرائح الفناء
   ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [4.4 + i * .78, 20, 4.5, .3, .4, 4.8, WOOD]),
 ], SLATS = SOLID.length - 8;
-// ألوان الزوننق بترتيب SOLID: أحمر ضيوف، أصفر معيشة، برتقالي مدخل، أزرق خدمة، أخضر نوم، رمادي حركة. الباقي أبيض
+// ألوان الزوننق، مكتومة، بترتيب SOLID: طيني ضيوف، أصفر معيشة، برتقالي مدخل، أزرق خدمة، أخضر نوم، رمادي حركة. الباقي أبيض
 const ZONES = (() => {
-  const guest = [.86, .30, .26], live = [.95, .70, .25], entry = [.88, .55, .24], serve = [.36, .62, .84], sleep = [.36, .66, .30], move = [.64, .68, .60];
+  const guest = [.74, .46, .40], live = [.87, .75, .53], entry = [.80, .63, .48], serve = [.53, .63, .70], sleep = [.60, .67, .56], move = [.80, .79, .75];
   return [, guest, entry, live, guest, move, serve, entry, entry, sleep, sleep, live, sleep, move];
 })();
 const GLASS = [
@@ -32,10 +32,11 @@ const GLASS = [
   [4.6, 12.6, .5, 5.2, .12, 3.4], [4.6, 12.58, 5.2, 5.2, .12, 3.2], [15.92, 7, .9, .12, 6, 2.8], [15.92, 14, 5.6, .12, 3.5, 2.4], [-.08, 9, 5.6, .12, 5, 2.4], [12, 19.87, 1, 2.6, .12, 2.8],
 ];
 // هيكل إنشائي: أعمدة وجسور
+const GX = [.2, 4.1, 10.4, 15.6], GY = [1.4, 7, 12.4, 19.7];
 const FRAME = (() => {
-  const GX = [0, 3.9, 10.6, 15.3], GY = [1.2, 7, 12.4, 19.8], W = .6;
-  return [...GX.flatMap(x => GY.map(y => [x, y, .4, W, W, 8.9])),
-    ...[4, 8.8].flatMap(z => [...GY.map(y => [0, y, z, 15.9, W, W]), ...GX.map(x => [x, 1.2, z, W, 19.2, W])])];
+  const W = .32, c = W / 2;
+  return [...GX.flatMap(x => GY.map(y => [x - c, y - c, .4, W, W, 8.9])),
+    ...[4.1, 8.9].flatMap(z => [...GY.map(y => [GX[0], y - c, z, GX[3] - GX[0], W, .4]), ...GX.map(x => [x - c, GY[0], z, W, GY[3] - GY[0], .4])])];
 })();
 // جدران الدور الأرضي من اللوحات (DRAW.ground في plans.js) بارتفاع منخفض: [x, y, عرض, عمق]، الأكبر أولًا
 const WALLS = [[-2.22,-3,0.25,25.69],[18.06,-3,0.22,25.69],[15.65,0.25,0.24,6.94],[-2.22,22.44,6.5,0.25],[-2.22,-2.97,10.13,0.16],[-2.22,1.19,6.38,0.22],[-0.06,5.91,0.25,4.84],[10.41,19.56,5.47,0.22],[-2.22,20.19,4.28,0.25],[10.5,7.19,5.41,0.19],[15.66,15.38,0.22,4.16],[3.88,7.19,4.41,0.19],[-2.22,5.63,4.88,0.16],[-2.22,14.31,4.41,0.16],[10.41,0.25,0.25,2.47],[3.88,7.38,0.19,3.22],[15.53,-3,2.75,0.22],[14.06,-2.97,3.7,0.16],[12.28,15.19,3.59,0.16],[3.88,5.41,2.84,0.19],[13.5,22.13,3.19,0.16],[13.97,0,1.91,0.25],[10.44,-2.97,2.97,0.16],[15.66,10.66,0.22,1.97],[-0.06,12.53,0.25,1.69],[3.78,12.63,0.25,1.66],[13.66,10.66,1.34,0.25],[2,12.53,0.19,1.78],[8.13,6.63,2.52,0.13],[15.65,13.81,0.23,1.38],[-2.22,5.78,2.41,0.13],[3.78,12.34,1.16,0.25],[9.5,12.34,1.75,0.16],[3.88,5.78,0.19,1.41],[3.78,14.5,0.25,0.97],[12.28,12.34,1.53,0.16],[3.09,20.19,0.94,0.25],[13.66,10.94,0.16,1.38],[8.03,2.72,0.25,0.81],[10.5,5.41,0.16,1.22],[3.78,19.41,0.25,0.75],[12.75,22.5,0.91,0.19],[10.5,2.72,0.16,1.09],[10.44,-2.81,0.16,1.09],[14.84,12.63,1.03,0.16],[7.72,3.53,0.56,0.28],[10.41,12.59,0.26,0.59],[7.77,-2.81,0.14,1.09],[10.41,14.63,0.27,0.56],[10.41,0,0.56,0.25],[3.78,21.84,0.25,0.56],[8.16,5.59,0.13,1.03],[10.25,22.41,0.47,0.28],[10.41,15.19,0.84,0.16],[3.19,14.31,0.84,0.16],[3.88,3.53,0.47,0.28],[13.64,14.5,0.19,0.69],[13.25,-2.56,0.97,0.13],[13.65,12.81,0.17,0.66],[10.41,15.34,0.27,0.41],[7.72,5.41,0.56,0.19],[10.5,6.81,0.28,0.38],[1.53,12.34,0.66,0.16],[3.78,20.44,0.25,0.41],[13.66,10.28,0.27,0.38],[8.03,2.44,0.34,0.28],[-0.06,12.34,0.56,0.16],[10.41,19.25,0.26,0.31],[8.13,6.75,0.18,0.44],[3.69,5.63,0.38,0.16]].map(([x, y, a, b]) => [x, y, .4, a, b, .7]);
@@ -55,31 +56,32 @@ function villa(canvas, inner) {
   const NB = HOUSE.length + casters, NT = TREES.length;
 
   const VS = `attribute vec3 p,n;uniform mat4 V;uniform vec3 c,h;varying vec3 P,M;void main(){P=c+p*h;M=n;gl_Position=V*vec4(P,1.);}`;
-  const FS = `precision highp float;varying vec3 P,M;uniform vec3 C[${NB}],H[${NB}],L,k;uniform vec4 T[${NT}];uniform float mode;
+  const FS = `precision highp float;varying vec3 P,M;uniform vec3 C[${NB}],H[${NB}],L,k;uniform vec4 T[${NT}];uniform float mode,px,fade;
     float sun(vec3 o){vec3 m=1./L;
       for(int i=0;i<${NB};i++){vec3 a=m*(o-C[i]),b=abs(m)*H[i],s=-a-b,e=-a+b;float f=min(min(e.x,e.y),e.z);if(max(max(s.x,s.y),s.z)<f&&f>0.)return 0.;}
       for(int i=0;i<${NT};i++){vec3 q=T[i].xyz-o;float t=dot(q,L);if(t>T[i].w*.3&&dot(q,q)-t*t<T[i].w*T[i].w)return 0.;}return 1.;}
     void main(){vec3 m=normalize(M);float s=sun(P+m*.006);
       if(mode>1.5){gl_FragColor=vec4(k,1.);return;}
-      if(mode>.5){gl_FragColor=vec4(0.,0.,0.,(1.-s)*.38*smoothstep(1.95,1.1,length(P.xz)));return;}
-      gl_FragColor=vec4(k*(.52+.1*m.y+max(dot(m,L),0.)*s*.5),1.);}`;
+      float d=(1.-s)*step(.0,dot(m,L)),t=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/(px*3.6))-.5)*2.,hatch=d*smoothstep(.45,.75,t);
+      if(mode>.5){gl_FragColor=vec4(vec3(0.),(d*.10+hatch*.30)*smoothstep(1.95,1.2,length(P.xz)));return;}
+      gl_FragColor=vec4(k*(.68+.07*m.y+max(dot(m,L),0.)*s*.34)*(1.-hatch*.16),1.)*fade;}`;
   // قلم: خط رفيع مهتز يتجاوز الزاوية قليلًا، بعرض ثابت على الشاشة
   const PEN_VS = `attribute vec3 a,b,q;uniform mat4 V;uniform vec3 c,h;uniform vec2 R;uniform float s,px,over,ring;varying float t;
     float r(float n){return fract(sin(n*12.9898+s*78.233)*43758.5453)*2.-1.;}
-    void main(){vec4 A=V*vec4(c+a*h,1.),B=V*vec4(c+b*h,1.);vec2 p=A.xy/A.w*R,e=B.xy/B.w*R,d=e-p,o;float z=q.x,w=px*.36,l=length(d);t=q.x;
-      if(ring>0.){float g=z*6.7+q.z;o=vec2(cos(g),sin(g));p+=o*(ring*R.y*(1.01+.05*sin(g*2.+r(q.z))*r(q.z+1.))/A.w+q.y*w);gl_Position=vec4(p/R,A.z/A.w-.002,1.);return;}
+    void main(){vec4 A=V*vec4(c+a*h,1.),B=V*vec4(c+b*h,1.);vec2 p=A.xy/A.w*R,e=B.xy/B.w*R,d=e-p,o;float z=q.x,w=px*.3,l=length(d);t=q.x;
+      if(ring>0.){float g=z*6.7+q.z;o=vec2(cos(g),sin(g));p+=o*(ring*R.y*(1.+.012*sin(g*2.+r(q.z)))/A.w+q.y*w);gl_Position=vec4(p/R,A.z/A.w-.002,1.);return;}
       d=l>.01?d/l:vec2(1.,0.);float k=min(1.,l/(px*16.));o=vec2(-d.y,d.x);
-      p=mix(p-d*over*px*k*(.55+.45*r(q.z)),e+d*over*px*k*(.55+.45*r(q.z+3.)),z);
-      p+=o*(q.y*w*step(px,l)+px*k*(mix(r(q.z+5.),r(q.z+6.),z)*.9+sin(z*3.14)*r(q.z+7.)*.9));
+      p=mix(p-d*over*px*k*(.75+.25*r(q.z)),e+d*over*px*k*(.75+.25*r(q.z+3.)),z);
+      p+=o*(q.y*w*step(px,l)+px*k*(mix(r(q.z+5.),r(q.z+6.),z)*.28));
       gl_Position=vec4(p/R,mix(A.z/A.w,B.z/B.w,z)-.003,1.);}`;
   const PEN_FS = `precision highp float;varying float t;uniform float ink;
-    void main(){float g=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453),f=ink*(.62+.38*g);gl_FragColor=vec4(vec3(.09,.075,.07)*f,f);}`;
+    void main(){float g=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453),f=ink*(.8+.2*g);gl_FragColor=vec4(vec3(.13,.115,.11)*f,f);}`;
   // اللمسة الأخيرة: إزاحة بسيطة بين الأحمر والأزرق، ونويز ملون
   const POST_VS = `attribute vec2 v;varying vec2 u;void main(){u=v*.5+.5;gl_Position=vec4(v,0.,1.);}`;
   const POST_FS = `precision highp float;varying vec2 u;uniform sampler2D S;uniform vec2 R;uniform float px,shift;
     vec3 n(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
     void main(){vec2 d=vec2(shift*px,shift*px*.35)/R;vec4 r=texture2D(S,u-d),g=texture2D(S,u),b=texture2D(S,u+d);float a=(r.a+g.a+b.a)/3.;
-      vec3 k=n(floor(gl_FragCoord.xy/(px*.75)))-.5;gl_FragColor=vec4(clamp(vec3(r.r,g.g,b.b)+k*.24*a,0.,1.),a);}`;
+      vec3 k=n(floor(gl_FragCoord.xy/(px*.75)))-.5;gl_FragColor=vec4(clamp(vec3(r.r,g.g,b.b)+k*.13*a,0.,1.),a);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const program = (vs, fs, names, at) => {
     const o = gl.createProgram();
@@ -88,7 +90,7 @@ function villa(canvas, inner) {
     gl.linkProgram(o);
     return { o, ok: gl.getProgramParameter(o, gl.LINK_STATUS), u: Object.fromEntries(names.map(u => [u, gl.getUniformLocation(o, u)])) };
   };
-  const main = program(VS, FS, ['V', 'c', 'h', 'C', 'H', 'T', 'L', 'k', 'mode'], ['p', 'n']);
+  const main = program(VS, FS, ['V', 'c', 'h', 'C', 'H', 'T', 'L', 'k', 'mode', 'px', 'fade'], ['p', 'n']);
   const pen = program(PEN_VS, PEN_FS, ['V', 'c', 'h', 'R', 's', 'px', 'over', 'ring', 'ink'], [, , 'a', 'b', 'q']);
   const post = program(POST_VS, POST_FS, ['S', 'R', 'px', 'shift'], [, , , , , 'v']);
   if (!main.ok || !pen.ok || !post.ok) { canvas.remove(); return null; }
@@ -139,8 +141,8 @@ function villa(canvas, inner) {
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
 
   /* solid: كتل الفيلا، cut: القص، core: رقم المجموعة السوداء، rise: ارتفاعها (رقم، أو دالة لكل كتلة)، open: النوافذ، tree(n): ظهور الشجرة، mat: المواد، zone: ألوان الزوننق، sun: زاوية الشمس، day: ظهور مسارها،
-     split: انفصال الكتل، beat: نبضة اهتزاز القلم، rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
-  return ({ solid, cut, core = 0, rise = cut, open, tree, mat, zone = 0, sun, day = 0, split = 1, beat = 0, rot, up, flat = 0, half, ty }) => {
+     split: انفصال الكتل، rot/up: الكاميرا، flat: تقليل المنظور، half: نصف الارتفاع الظاهر، ty: مركز النظر */
+  return ({ solid, cut, core = 0, rise = cut, open, tree, mat, zone = 0, sun, day = 0, split = 1, rot, up, flat = 0, half, ty }) => {
     const dpr = Math.min(devicePixelRatio || 1, canvas.clientWidth > 250 ? 2 : 3), W = Math.round(canvas.clientWidth * dpr), Hh = Math.round(canvas.clientHeight * dpr);
     if (!W || !Hh) return;
     if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
@@ -163,35 +165,50 @@ function villa(canvas, inner) {
 
     gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(main.o); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
-    gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.C, C); gl.uniform3fv(U.H, H); gl.uniform4fv(U.T, T); gl.uniform3f(U.L, ...world(sky(sun)));
+    gl.uniformMatrix4fv(U.V, false, V); gl.uniform3fv(U.C, C); gl.uniform3fv(U.H, H); gl.uniform4fv(U.T, T); gl.uniform3f(U.L, ...world(sky(sun))); gl.uniform1f(U.px, dpr); gl.uniform1f(U.fade, 1);
     gl.depthMask(false); gl.uniform3f(U.c, 0, -.004, 0); gl.uniform3f(U.h, 2, .001, 2); gl.uniform1f(U.mode, 1); gl.drawArrays(gl.TRIANGLES, 12, 6); gl.depthMask(true);
     mass.forEach((b, n) => { if (b[4] > .001 && (!n || cut < .99)) shape(b, tint(ZONES[n] ? WHITE.map((v, q) => mix(v, ZONES[n][q], zone)) : WHITE, SOLID[n][6])); });
     dark.forEach(b => { if (b[4] > .0004) shape(b, INK); });
     if (open * (1 - cut) > .01) glass.forEach((b, n) => shape(squash(b, open * (1 - cut)), tint(INK, GLASS[n][6] || NIGHT)));
     trees.forEach(([x, y, z, r]) => {
       if (r < .002) return;
-      shape([x, y / 2, z, .013, y / 2, .013], tint(INK, WOOD));
-      shape([x, y, z, r, r, r], tint(WHITE, LEAF), { ball: true });
+      shape([x, y / 2, z, .007, y / 2, .007], tint(INK, WOOD));
+      gl.uniform1f(U.fade, .5); shape([x, y, z, r, r, r], tint(WHITE, LEAF), { ball: true }); gl.uniform1f(U.fade, 1);
     });
     // مسار الشمس: نقاط وقرص
     if (day > .01) {
       const dot = (a, r, k) => shape([...world(sky(a)).map(q => q * 1.22), r, r, r], k, { ball: true, flat: true });
-      for (let n = 0; n <= 20; n++) dot(.2 + n / 20 * 2.74, .013 * day, [.05, .05, .05]);
-      dot(sun, .075 * day, WHITE);
+      for (let n = 0; n <= 20; n++) dot(.2 + n / 20 * 2.74, .008 * day, [.1, .1, .1]);
+      dot(sun, .05 * day, WHITE);
     }
     // خطوط السكتش
-    const small = canvas.clientWidth <= 250 && canvas.clientHeight <= 150, wob = beat * .013;
+    const small = canvas.clientWidth <= 250 && canvas.clientHeight <= 150;
     gl.useProgram(pen.o); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-    gl.uniformMatrix4fv(pen.u.V, false, V); gl.uniform2f(pen.u.R, W / 2, Hh / 2); gl.uniform1f(pen.u.px, dpr * (small ? .8 : 1.15)); gl.uniform1f(pen.u.over, small ? 5 : 8);
-    mass.forEach((b, n) => { const k = n ? split * (1 - cut) : 1; if (k > .02 && b[4] > .001) sketch(b, n * .71 + wob, (n >= SLATS ? .3 : n >= SLATS - FENCE.length ? .4 : .75) * k); }); // السور والشرائح أخف
-    gl.uniform1f(pen.u.over, small ? 3 : 4);
-    dark.forEach((b, n) => { if (b[4] > .0004) sketch(b, n * .37 + wob, .35); });
-    trees.forEach(([x, y, z, r], n) => { if (r > .01) sketch([x, y, z, 0, 0, 0], n * .53 + wob, .75, r * f); });
+    gl.uniformMatrix4fv(pen.u.V, false, V); gl.uniform2f(pen.u.R, W / 2, Hh / 2); gl.uniform1f(pen.u.px, dpr * (small ? .75 : 1)); gl.uniform1f(pen.u.over, small ? 3 : 5.5);
+    mass.forEach((b, n) => { const k = n ? split * (1 - cut) : 1; if (n === SLATS - FENCE.length) gl.uniform1f(pen.u.over, 1); if (k > .02 && b[4] > .001) sketch(b, n * .71, (n >= SLATS ? .28 : n >= SLATS - FENCE.length ? .32 : .85) * k); }); // السور والشرائح أخف
+    // تفاصيل دقيقة: حافة السطح وإطارات النوافذ
+    gl.uniform1f(pen.u.over, 0);
+    const fine = split * (1 - cut);
+    if (fine > .02) mass.forEach((b, n) => { if (n && n < SLATS - FENCE.length && b[3] > .06 && b[5] > .06 && b[4] > .01) sketch([b[0], b[1] + b[4], b[2], b[3] - .025, 0, b[5] - .025], n, .2 * fine); });
+    const pane = open * (1 - cut);
+    if (pane > .5) glass.forEach((b, n) => { const g = squash(b, pane), wide = b[3] > b[5]; sketch(g, n, .5); sketch([g[0], g[1], g[2], wide ? g[3] / 3 : g[3], g[4], wide ? g[5] : g[5] / 3], n + 40, .3); });
+    gl.uniform1f(pen.u.over, small ? 2 : 3);
+    dark.forEach((b, n) => { if (b[4] > .0004) sketch(b, n * .37, .35); });
+    // محاور الأعمدة: خطوط تمتد خارج المبنى وتنتهي بدوائر
+    if (core === 0 && cores.length > 1 && cut > .02) {
+      const axis = (x0, y0, x1, y1, n) => {
+        const a = box([x0, y0, .4, 0, 0, 0]), b = box([x1, y1, .4, 0, 0, 0]);
+        sketch([(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2, (b[0] - a[0]) / 2, 0, (b[2] - a[2]) / 2], n, .12 * cut);
+        sketch([a[0], a[1], a[2], 0, 0, 0], n, .7 * cut, .05 * f);
+      };
+      GX.forEach((x, n) => axis(x, -6.4, x, 21.5, n)); GY.forEach((y, n) => axis(-5.8, y, 17.5, y, n + 9));
+    }
+    trees.forEach(([x, y, z, r], n) => { if (r > .01) sketch([x, y, z, 0, 0, 0], n * .53, .6, r * f); });
     gl.depthMask(true); gl.enable(gl.CULL_FACE);
     // الإزاحة والنويز فوق الصورة كاملة
     gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, W, Hh, 0);
     gl.useProgram(post.o); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    gl.uniform2f(post.u.R, W, Hh); gl.uniform1f(post.u.px, dpr); gl.uniform1f(post.u.shift, small ? .4 : .6);
+    gl.uniform2f(post.u.R, W, Hh); gl.uniform1f(post.u.px, dpr); gl.uniform1f(post.u.shift, small ? .3 : .45);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
@@ -236,10 +253,10 @@ function startModel(canvas, visible, still) {
     const zone = to[0] === HOUSE ? 1 - ease(clamp((t - to[1] - ZONED) / .32)) : 0, up = to[0] === HOUSE && from[0] === PLAN;
     render({
       solid: up ? HOUSE.map((b, n) => n ? raise(b, e) : b) : SOLID.map((_, b) => from[0][b].map((v, q) => mix(v, to[0][b][q], e))),
-      cut: pop(now, BONES), ...(plan && { core: 1, rise: up ? lift(e) : clamp(plan * 3 - 2) }), split: built, beat: still ? 0 : Math.floor(time * 5), zone, open: to[0] === HOUSE ? 1 - zone : clamp(built * 4 - 3), mat: pop(now, RENDER), day,
+      cut: pop(now, BONES), ...(plan && { core: 1, rise: up ? lift(e) : clamp(plan * 3 - 2) }), split: built, zone, open: to[0] === HOUSE ? 1 - zone : clamp(built * 4 - 3), mat: pop(now, RENDER), day,
       tree: n => pop(now - n * .05, [GREEN[0], GREEN[1] - n * .05]),
       sun: mix(NOON, .2 + clamp((now - SUN[0] - .3) / (SUN[1] - SUN[0] - .4)) * 2.74, day),
-      rot: .6 + time / TURN * 2 * Math.PI, up: mix(.47, 1, plan), half: 1.454, ty: mix(.42, .2, plan), // في المخطط ننظر من أعلى
+      rot: .6 + time / TURN * 2 * Math.PI, flat: .85, up: mix(.56, 1, plan), half: 1.454, ty: mix(.42, .2, plan), // في المخطط ننظر من أعلى
     });
   };
   // من يفضّل تقليل الحركة يرى المبنى ثابتًا
@@ -252,21 +269,20 @@ function startModel(canvas, visible, still) {
 function startServices(canvas, visible, still) {
   const render = villa(canvas, [WALLS]);
   if (!render) return () => {};
-  const REST = { cube: 0, cut: 0, trees: 0, mat: 0, flat: 0, half: 1.16, ty: .34 }, CUBE = [0, .5, 0, .5, .5, .5];
+  const REST = { cube: 0, cut: 0, trees: 0, mat: 0, flat: .85, half: 1.2, ty: .34 }, CUBE = [0, .5, 0, .5, .5, .5];
   // turn: زاوية يقف عندها المجسم، وبدونها يدور
   const POSES = {
-    design: { up: .47 }, plans: { up: 1.5, cut: 1, turn: 0, flat: 1, half: 1, ty: 0 }, elev: { up: .03, turn: Math.PI, flat: 1, half: .9 },
-    land: { up: .5, trees: 1 }, viz: { up: .36, trees: 1, mat: 1 },
+    design: { up: .56 }, plans: { up: 1.5, cut: 1, turn: 0, flat: 1, half: 1, ty: 0 }, elev: { up: .03, turn: Math.PI, flat: 1, half: .9 },
+    land: { up: .56, trees: 1 }, viz: { up: .5, trees: 1, mat: 1 },
   };
-  let to = { ...REST, ...POSES.design }, now = { ...to }, rot = .6, clock = 0;
+  let to = { ...REST, ...POSES.design }, now = { ...to }, rot = .6;
   const draw = () => render({
-    solid: HOUSE.map(b => b.map((v, q) => mix(v, CUBE[q], now.cube))), cut: now.cut * (1 - now.cube), rise: clamp(now.cut * 25) * (1 - now.cube), split: 1 - now.cube, beat: Math.floor(clock * 5), open: clamp(1 - now.cube * 8), mat: now.mat,
+    solid: HOUSE.map(b => b.map((v, q) => mix(v, CUBE[q], now.cube))), cut: now.cut * (1 - now.cube), rise: clamp(now.cut * 25) * (1 - now.cube), split: 1 - now.cube, open: clamp(1 - now.cube * 8), mat: now.mat,
     tree: n => clamp(now.trees * 1.6 - n * .055), sun: NOON, rot, up: now.up, flat: now.flat, half: now.half, ty: now.ty,
   });
   if (still) addEventListener('resize', draw);
   else animate(visible, dt => {
     const e = 1 - Math.exp(-dt * 4.2);
-    clock += dt;
     for (const q in REST) now[q] = mix(now[q], to[q], e);
     now.up = mix(now.up, to.up, e);
     if (to.turn === undefined) rot += dt * .22;
