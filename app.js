@@ -217,11 +217,17 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   $('#servList').innerHTML = SERVICES.map(([t, d]) => `<li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>${t}</li>`).join('');
 
   // التواصل
+  // الأيقونة تصير رابطًا حين يُكتب حسابها في CONTACT أعلى الملف
   const { whatsapp, email, phone, instagram } = CONTACT;
-  const link = (href, t) => `<a class="btn" href="${href}"><bdi>${t}</bdi></a>`;
-  $('#contactLinks').innerHTML = [whatsapp && link(`https://wa.me/${whatsapp}`, 'واتساب'), phone && link(`tel:${phone}`, phone),
-    email && link(`mailto:${email}`, email), instagram && link(`https://instagram.com/${instagram}`, '@' + instagram)].filter(Boolean).join('')
-    || '<span class="todo">واتساب / إيميل</span>';
+  $('#contactLinks').innerHTML = [
+    ['انستقرام', instagram && `https://instagram.com/${instagram}`, 'M10 4H22A6 6 0 0 1 28 10V22A6 6 0 0 1 22 28H10A6 6 0 0 1 4 22V10A6 6 0 0 1 10 4M10.5 16a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M22.6 9.4h.01'],
+    ['واتساب', whatsapp && `https://wa.me/${whatsapp}`, 'M4 28 5.7 21.9A12 12 0 1 1 10.1 26.3zM11.6 10.2C10.4 11 10.3 12.7 11.2 14.6A12 12 0 0 0 17.4 20.8C19.3 21.7 21 21.6 21.8 20.4L22 18.9 18.9 17.3 17.5 18.8A9 9 0 0 1 13.2 14.5L14.7 13.1 13.1 10z'],
+    ['إيميل', email && `mailto:${email}`, 'M3 7H29V25H3zM3 7.5 16 18 29 7.5'],
+    phone && ['اتصال', `tel:${phone}`, 'M9 4 13 11 10.5 13.5A16 16 0 0 0 18.5 21.5L21 19 28 23V26A2 2 0 0 1 26 28A22 22 0 0 1 4 6A2 2 0 0 1 6 4z'],
+  ].filter(Boolean).map(([t, href, d]) => {
+    const tag = href ? 'a' : 'span';
+    return `<${tag}${href ? ` href="${href}" target="_blank" rel="noopener"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>${t}</${tag}>`;
+  }).join('');
 
   // صفحة المشروع
   const dlg = $('#dlg');
@@ -287,6 +293,9 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   });
   addEventListener('hashchange', route);
   route();
+
+  // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
+  startModel($('#model'), () => !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
   // المقدمة: نص ثانية تنفتح فتحة الشعار، ثانية لقطات تذوب في بعضها، ثم يسودّ الشعار وينكشف الموقع. لمسة تتخطاها.
   const intro = $('#intro');
