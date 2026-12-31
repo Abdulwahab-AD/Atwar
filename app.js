@@ -126,7 +126,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
       const el = document.getElementById(a.hash.slice(1));
       if (el.offsetParent !== null && el.getBoundingClientRect().top < innerHeight * .4) now = a.hash;
     }
-    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = '#contact';
+    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = home && location.hash === '#services' ? '#services' : '#contact';
     if (!home && now !== '#contact') now = '#work';
     marks.forEach(a => a.hash === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
@@ -253,4 +253,41 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   };
   addEventListener('hashchange', route);
   route();
+
+  // المقدمة: نص ثانية تنفتح فتحة الشعار، ثانية لقطات سريعة، ثم يسودّ الشعار وينكشف الموقع. لمسة تتخطاها.
+  const intro = $('#intro');
+  if (location.hash && location.hash !== '#home') intro.remove();
+  else {
+    const FRAMES = 9, TINTS = ['#dfa23f', '#5b95c0', '#c9964a', '#8d9583', '#4f9140'], win = intro.firstChild, sheet = new Image();
+    history.scrollRestoration = 'manual';
+    scrollTo({ top: 0, behavior: 'instant' });
+    let done = false, timer;
+    const end = () => {
+      if (done) return;
+      done = true;
+      clearInterval(timer);
+      win.style.background = '#000';
+      intro.classList.add('open', 'end');
+      setTimeout(() => intro.remove(), 500);
+    };
+    const start = () => {
+      if (done || intro.classList.contains('open')) return;
+      const r = $('.hero h1 svg').getBoundingClientRect();
+      Object.assign(win.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+      win.offsetWidth;
+      intro.classList.add('open');
+      let k = 0;
+      // من يفضّل تقليل الحركة يرى لقطة واحدة ثابتة
+      if (!calm) setTimeout(() => { timer = setInterval(() => {
+        k = (k + 1) % FRAMES;
+        win.style.backgroundPositionY = `${k / (FRAMES - 1) * 100}%`;
+        win.style.backgroundColor = TINTS[k % TINTS.length];
+      }, 120); }, 420);
+      setTimeout(end, 1550);
+    };
+    sheet.src = 'img/intro.jpg';
+    sheet.decode().then(start, end);
+    setTimeout(() => { if (!intro.classList.contains('open')) end(); }, 2500);
+    intro.addEventListener('pointerdown', end);
+  }
 }

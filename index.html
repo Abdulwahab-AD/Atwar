@@ -11,8 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="img/intro.jpg">
 </head>
 <body>
+<!-- المقدمة: ثانيتان، ثم تُحذف -->
+<div id="intro" aria-hidden="true"><i></i></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo" viewBox="0 0 1432 342"><path d="M0 0h51v342H0zM75 8h301L75 324zM91 342 381 28v314zM395 342V22l1005 320zM440 8h992v324z"/></symbol>
@@ -25,9 +28,8 @@
 
 <!-- القائمة الوحيدة: شريط تحت الشعار يثبت أعلى الشاشة عند النزول -->
 <nav class="top" id="top" aria-label="أقسام الموقع">
-  <a href="#work">الأعمال</a>
   <a href="#home" class="mark" aria-label="أطوار ستوديو، الصفحة الرئيسية"><svg><use href="#logo"/></svg></a>
-  <a href="#contact">تواصل</a>
+  <a href="#work">الأعمال</a><a href="#services">الخدمات</a><a href="#contact">تواصل</a>
 </nav>
 
 <main id="homeView">
