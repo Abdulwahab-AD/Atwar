@@ -1,6 +1,7 @@
 'use strict';
-/* صوت الموقع، مولّد كله هنا بلا ملفات: افتتاحية سينمائية قصيرة، ثم جوقة هادئة بصدى واسع لا تتكرر.
-   score(ctx, out) يبني المقطوعة ويرجع دالة تجدول مدة منها. setupSound(button) يربطها بالصفحة. */
+/* صوت الموقع، مولّد كله هنا بلا ملفات: افتتاحية سينمائية تنفتح بعدها جوقة، ثم يتلاشى كل شيء وينتهي.
+   score(ctx, out) يجدول المقطوعة كاملة. setupSound(button) يربطها بالصفحة. */
+const HOLD = 5.5, LENGTH = 13; // متى يبدأ التلاشي، ومتى ينتهي الصوت (ثوانٍ من الضغطة)
 const score = (ctx, out) => {
   const hz = n => 440 * 2 ** ((n - 69) / 12), rate = ctx.sampleRate;
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -50,49 +51,50 @@ const score = (ctx, out) => {
     [38, 50, 57].forEach(x => sing(x, hit - .2, 9, .2, 1.4));
   };
 
-  // تآلفات بطيئة على مقام ري
-  const CHORDS = [[50, 57, 62, 64], [46, 53, 62, 65], [48, 55, 62, 64], [43, 55, 58, 62], [50, 57, 60, 65]];
-  let at = ctx.currentTime + .08, k = 0;
-  return until => {
-    if (!k) { open(at); at += 3.4; }
-    // إذا تأخر المتصفح (صفحة مخفية مثلًا) نكمل من الآن
-    at = Math.max(at, ctx.currentTime + .05);
-    while (at < until) {
-      const c = CHORDS[k % CHORDS.length];
-      c.forEach((n, i) => sing(n, at + i * .35, 14, i ? .085 : .12));
-      const low = both(0), e = at + 13;
-      low.gain.setValueAtTime(0, at); low.gain.linearRampToValueAtTime(.1, at + 4); low.gain.setValueAtTime(.1, e - 4); low.gain.linearRampToValueAtTime(0, e);
-      osc('sine', hz(c[0] - 12), at, e, low); osc('triangle', hz(c[0]), at, e, gain(.25, low));
-      if (k) for (let i = 0; i < 2; i++) bell(c[1 + Math.floor(Math.random() * 3)] + 12, at + 2 + i * 4.5 + Math.random() * 2, .03);
-      at += 10; k++;
-    }
-  };
+  const t = ctx.currentTime + .08;
+  open(t);
+  [50, 57, 62, 64].forEach((n, i) => sing(n, t + 3.2 + i * .35, 11, i ? .085 : .12, 2.5));
+  bell(74, t + 5, .03);
+  bell(69, t + 7.5, .025);
+  out.gain.setValueAtTime(out.gain.value, t + HOLD);
+  out.gain.setTargetAtTime(0, t + HOLD, 1.6);
 };
 
 const setupSound = button => {
   const AC = window.AudioContext || window.webkitAudioContext, KEY = 'atwar-sound';
   if (!AC) { button.remove(); return { on: () => false }; }
-  let ctx, master, write, off = false;
+  let ctx, timer, off = false, heard = false;
   try { off = localStorage.getItem(KEY) === 'off'; } catch {}
-  const show = () => { const on = !off && ctx?.state === 'running'; button.classList.toggle('on', on); button.setAttribute('aria-pressed', on); };
-  const gone = () => ['pointerup', 'touchend', 'click', 'keydown'].forEach(e => removeEventListener(e, first, true));
-  const play = () => {
-    if (off) return;
-    if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.gain.value = .55; master.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running') begin(); show(); }; }
-    ctx.resume().catch(() => {});
-    if (ctx.state === 'running') begin();
-  };
-  const begin = () => { gone(); if (!write) { write = score(ctx, master); write(ctx.currentTime + 12); setInterval(() => { if (ctx.state === 'running') write(ctx.currentTime + 12); }, 2000); } };
-  // المتصفح يمنع الصوت قبل أول لمسة، فتبدأ الافتتاحية معها. on() للمقدمة: هل سيُسمع صوت؟
-  function first(e) { if (!e.target.closest?.('#snd')) play(); }
-  ['pointerup', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, first, true));
-  button.onclick = () => {
-    off = button.classList.contains('on');
-    try { localStorage.setItem(KEY, off ? 'off' : 'on'); } catch {}
-    if (!off) { play(); master.gain.setTargetAtTime(.55, ctx.currentTime, .3); } else { master.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { if (off) ctx.suspend(); }, 700); }
+  // الزر يظهر أثناء الصوت ليُكتم، أو إذا كان مكتومًا ليُشغّل
+  const show = () => { button.hidden = heard && !off && !ctx; button.classList.toggle('on', !off); button.setAttribute('aria-pressed', !off); };
+  const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
+  const stop = () => { clearTimeout(timer); ctx?.close().catch(() => {}); ctx = null; show(); };
+  const begin = () => {
+    if (heard && timer || ctx.state !== 'running') return;
+    heard = true;
+    EVENTS.forEach(e => removeEventListener(e, first, true));
+    const out = ctx.createGain();
+    out.gain.value = .55;
+    out.connect(ctx.destination);
+    score(ctx, out);
+    timer = setTimeout(stop, LENGTH * 1000);
     show();
   };
-  document.addEventListener('visibilitychange', () => { if (ctx && write && !off) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
+  const play = () => {
+    if (!ctx) { ctx = new AC(); timer = 0; ctx.onstatechange = () => { if (ctx) begin(); }; }
+    ctx.resume().catch(() => {});
+    begin();
+  };
+  // المتصفح يمنع الصوت قبل أول لمسة، فتبدأ الافتتاحية معها. on() للمقدمة: هل سيُسمع صوت؟
+  function first(e) { if (!off && !e.target.closest?.('#snd')) play(); }
+  EVENTS.forEach(e => addEventListener(e, first, true));
+  button.onclick = () => {
+    off = !off;
+    try { localStorage.setItem(KEY, off ? 'off' : 'on'); } catch {}
+    if (off) stop(); else play();
+    show();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) stop(); });
   show();
   return { on: () => !off };
 };
