@@ -290,9 +290,9 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    // في img/intro.jpg سبع عشرة لقطة، ولكل ظهور لون عشوائي
+    // في img/intro.jpg ثماني عشرة لقطة، ولكل ظهور لون عشوائي
     const win = intro.firstElementChild, sheet = new Image();
-    win.innerHTML = '<b></b>'.repeat(17);
+    win.innerHTML = '<b></b>'.repeat(18);
     const cells = [...win.children];
     let cell, ink, top = 0, old;
     const show = () => {
