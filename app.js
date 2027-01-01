@@ -407,7 +407,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
-  // المقدمة: يُرسم الشعار كسكتش رصاص من اليسار لليمين، وتتبدل داخله اللقطات عشوائيًا ببطء إلى أن يضغط الزائر. الضغطة تبدأ الصوت، ومعه يسودّ الشعار وينكشف الموقع.
+  // المقدمة: شاشة سوداء لا يظهر من الشعار فيها إلا خطه الأيسر، موارب كباب يوشك أن يُفتح، وتتبدل فيه اللقطات ببطء. الضغطة تبدأ صوت الخط، ومعه يُرسم الشعار منه إلى اليمين، ثم يسودّ وينكشف الموقع.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
@@ -452,6 +452,9 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     };
     // السكتش: سواد فوق الشعار تشقّه رسومات (مخطط، لاندسكيب، واجهة) تتكاثر حتى تمتلئ فتظهر اللقطات، وخطوط الحدود تُسحب معه وتتجاوز الزوايا
     const sketch = () => {
+      // ما كان ظاهرًا من الشعار يبقى ظاهرًا
+      const ajar = 1 - (parseFloat(getComputedStyle(win).clipPath.split(' ')[1]) || 100) / 100;
+      intro.classList.add('draw');
       const r = win.getBoundingClientRect(), u = r.width / 1432, m = 26, w = r.width + m * 2, h = r.height + m * 2, dpr = Math.min(devicePixelRatio, 2);
       const layer = () => {
         const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -463,6 +466,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       };
       const dark = layer(), pen = layer(), line = (g, x0, y0, x1, y1, bend = 0) => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2 + bend, x1, y1); g.stroke(); };
       dark.fillRect(0, 0, w, h);
+      dark.clearRect(0, 0, m + r.width * ajar, h);
       dark.globalCompositeOperation = 'destination-out';
       // يتقاسم العرضَ 3 إلى 5 رسومات عشوائية، فيها الثلاثة دائمًا ولا يتجاور نوعان متشابهان. الأيسر يسبق، وs مرحلة الرسم من 0 إلى 1
       const W = r.width, H = r.height, cuts = [], int = (a, b) => Math.floor(rnd(a, b + 1));
@@ -562,7 +566,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       let n = 0, t0, live = [];
       const step = t => {
         if (done || !dark.canvas.isConnected) return;
-        const p = Math.min(1, (t - (t0 ??= t)) / 1500);
+        const p = Math.min(1, (t - (t0 ??= t)) / 1800);
         for (; n < cuts.length && (cuts[n].at <= p || p === 1); n++) {
           const e = cuts[n];
           if (e.shape) flood(e.shape); else live.push(e);
@@ -584,28 +588,28 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
         // يصفو الداخل وتبقى الخطوط خفيفة
         dark.canvas.classList.add('clear');
         pen.canvas.classList.add('soft');
+        setTimeout(end, 250);
       };
       requestAnimationFrame(step);
     };
     const start = () => {
       if (done) return;
       fit();
-      addEventListener('resize', () => { if (!done) { fit(); intro.querySelectorAll('canvas').forEach(c => c.remove()); } });
+      addEventListener('resize', () => { if (done) return; if (intro.classList.contains('draw')) end(); else fit(); });
       win.offsetWidth;
       intro.classList.add('open');
       intro.focus({ preventScroll: true });
-      // من يفضّل تقليل الحركة يرى لقطة واحدة ثابتة
-      if (!calm) sketch();
+      // من يفضّل تقليل الحركة يرى لقطة واحدة ثابتة، ويدخل مباشرة
       if (!calm) timer = setInterval(show, 1100);
     };
     const enter = e => {
       if (entered || e.type === 'keydown' && (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey)) return;
       entered = true;
       intro.classList.add('enter');
-      // الستارة تنفتح مع بداية الصوت، وبلا صوت مباشرة
-      if (!sound.on()) return end();
-      // إن تأخر الصوت أكثر من ثانية لا ننتظره
-      Promise.race([sound.start, new Promise(go => setTimeout(go, 1000))]).then(end);
+      if (calm || !intro.classList.contains('open')) return end();
+      if (!sound.on()) return sketch();
+      // الرسم يبدأ مع صوت الخط، وإن تأخر الصوت أكثر من ثانية لا ننتظره
+      Promise.race([sound.start, new Promise(go => setTimeout(go, 1000))]).then(sketch);
     };
     sheet.src = 'img/intro.jpg';
     sheet.decode().then(start, end);

@@ -2,7 +2,7 @@
 /* صوت الموقع، مولّد كله هنا بلا ملفات: خط رصاص واحد بطيء مع فتح الموقع، وخدشة رصاص قصيرة مع كل ضغطة.
    setupSound(button) يربطه بالصفحة. */
 const LINE = 2; // طول خط المقدمة بالثواني
-const LEVEL = { line: .1, tap: .085 }; // مستويات الأصوات
+const LEVEL = { line: .032, tap: .085 }; // مستويات الأصوات
 // خدشة رصاص على ورق: ضجيج محبّب، نبرته تتبع سرعة اليد
 const paper = ctx => {
   if (!ctx.paper) {
@@ -20,16 +20,16 @@ const scratch = (ctx, to, t, dur, vol, pitch, pan = 0) => {
   src.connect(tone); tone.connect(body); body.connect(env); env.connect(side); side.connect(to);
   src.start(t, Math.random() * .9); src.stop(t + dur + .02);
 };
-// خط واحد بطيء من اليسار لليمين: يلامس القلم الورق، يمشي بضغط يتموج قليلًا، ثم يرتفع
+// خط واحد بطيء من اليسار لليمين: نبرة واحدة هادئة تدخل وتخرج بنعومة
 const drawLine = (ctx, to, t) => {
   const src = ctx.createBufferSource(), body = ctx.createBiquadFilter(), tone = ctx.createBiquadFilter(), env = ctx.createGain(), side = ctx.createStereoPanner(), steps = 16;
   src.buffer = paper(ctx); src.loop = true; src.playbackRate.value = .8;
   body.type = 'highpass'; body.frequency.value = 700; tone.type = 'bandpass'; tone.Q.value = .8;
-  tone.frequency.setValueAtTime(1500, t); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(LEVEL.line * .8, t + .06);
+  tone.frequency.setValueAtTime(1500, t); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(LEVEL.line * .8, t + .2);
   for (let i = 1; i < steps; i++) {
     const at = t + LINE * i / steps, u = i / steps;
-    tone.frequency.linearRampToValueAtTime(1900 + 500 * Math.sin(u * Math.PI) + Math.random() * 300, at);
-    env.gain.linearRampToValueAtTime(LEVEL.line * (.75 + Math.random() * .25) * Math.min(1, (1 - u) * 4), at);
+    tone.frequency.linearRampToValueAtTime(1700 + 200 * Math.sin(u * Math.PI), at);
+    env.gain.linearRampToValueAtTime(LEVEL.line * (.9 + Math.random() * .1) * Math.min(1, (1 - u) * 2.5), at);
   }
   env.gain.linearRampToValueAtTime(0, t + LINE);
   side.pan.setValueAtTime(-.35, t); side.pan.linearRampToValueAtTime(.35, t + LINE);
