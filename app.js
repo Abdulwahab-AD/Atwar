@@ -52,7 +52,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   face.insertAdjacentHTML('beforeend', '<span class="info"></span>');
   $('#down').onclick = () => { trip++; glide(deck.firstElementChild); };
   // والرسمة أعمدة تنزلق عكس بعضها حتى تكتمل
-  const COLS = 12, STRIPS = [[0, 21], [21, 38], [38, 47.5], [47.5, 62], [62, 83], [83, 100]];
+  const COLS = 12, STRIPS = [[0, 21], [21, 38], [38, 47.5], [47.5, 63], [63, 83], [83, 100]];
   let shown;
   const present = p => {
     if (shown === p) return;
@@ -290,9 +290,9 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    // في img/intro.jpg ثماني عشرة لقطة، ولكل ظهور لون عشوائي
+    // في img/intro.jpg تسع عشرة لقطة، ولكل ظهور لون عشوائي
     const win = intro.firstElementChild, sheet = new Image();
-    win.innerHTML = '<b></b>'.repeat(18);
+    win.innerHTML = '<b></b>'.repeat(19);
     const cells = [...win.children];
     let cell, ink, top = 0, old;
     const show = () => {
