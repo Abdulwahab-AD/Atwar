@@ -91,7 +91,7 @@ figcaption{display:flex;justify-content:space-between;gap:12px;font-weight:300;f
 /* لوحة يملأ مخططها العرض: جدولها أضيق، والاسم فوق المخطط */
 .wide .row{inset:22.72% auto auto 6.7%;width:11.2%;height:2.1%}.wide .say{left:26.3%;right:auto;top:19%}
 /* لوحة يُكتب اسم فراغها فوق جدولها */
-.side .row{inset:21.2% auto auto 5.1%;width:12%;height:2.544%}.side .say{left:5.7%;right:auto;top:11%;font-size:clamp(10px,1.5cqw,22px)}
+.side .row{inset:21.2% auto auto 5.1%;width:12%;height:2.544%}.tight .row{top:19.64%;height:2.323%}.side .say{left:5.7%;right:auto;top:11%;font-size:clamp(10px,1.5cqw,22px)}
 .say>*{display:block;font-weight:400}.say bdi{font-size:.8em;font-weight:300;direction:ltr;text-align:left}.told .say{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* الجدران تُسحب، ثم تتبعها الخطوط */
