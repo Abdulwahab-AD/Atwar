@@ -407,7 +407,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
-  // المقدمة: شاشة سوداء لا يظهر من الشعار فيها إلا خطه الأيسر، موارب كباب يوشك أن يُفتح، وتتبدل فيه اللقطات ببطء. الضغطة تبدأ صوت الخط، ومعه يُرسم الشعار منه إلى اليمين، ثم يسودّ وينكشف الموقع.
+  // المقدمة: شاشة سوداء لا يظهر من الشعار فيها إلا خطه الأيسر، موارب كباب يوشك أن يُفتح، وتتبدل فيه اللقطات ببطء. الضغطة تبدأ صوت ورقة تنفتح، ومعه يُرسم الشعار منه إلى اليمين، ثم يسودّ وينكشف الموقع.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
@@ -608,7 +608,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       intro.classList.add('enter');
       if (calm || !intro.classList.contains('open')) return end();
       if (!sound.on()) return sketch();
-      // الرسم يبدأ مع صوت الخط، وإن تأخر الصوت أكثر من ثانية لا ننتظره
+      // الرسم يبدأ مع صوت الورقة، وإن تأخر الصوت أكثر من ثانية لا ننتظره
       Promise.race([sound.start, new Promise(go => setTimeout(go, 1000))]).then(sketch);
     };
     sheet.src = 'img/intro.jpg';
