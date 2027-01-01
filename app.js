@@ -393,6 +393,17 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     });
   }
 
+  setupSound($('#snd'));
+  // إلى أن يجهز الفيديو
+  let soon;
+  $('#tape').onclick = e => {
+    const b = e.currentTarget;
+    b.lastChild.textContent = 'قريبًا';
+    b.classList.add('soon');
+    clearTimeout(soon);
+    soon = setTimeout(() => b.classList.remove('soon'), 2000);
+  };
+
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 

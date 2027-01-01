@@ -58,6 +58,11 @@ figcaption{display:flex;justify-content:space-between;gap:12px;font-weight:300;f
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 14px;margin-top:20px}
 .card{color:inherit;text-decoration:none}.card h3{margin-top:8px;font-size:14px}.card p{font-size:12px;line-height:1.6;opacity:.75}
+/* زر الفيديو المؤقت أعلى اليمين، وزر الصوت أسفل اليسار */
+#tape,#snd{display:flex;align-items:center;gap:8px;min-width:44px;min-height:44px;border:0;padding:0 11px;background:none;color:#fff;font-size:12px}
+#tape{position:absolute;z-index:3;top:4px;right:max(8px,calc(3vw - 11px))}#snd{position:fixed;z-index:4;left:max(4px,calc(3vw - 11px));bottom:4px;mix-blend-mode:difference}
+#tape svg,#snd svg{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;height:auto;aspect-ratio:auto}#tape svg{width:26px}#snd svg{width:22px}
+#tape span{opacity:0;transition:opacity .4s}#tape.soon span{opacity:1}#snd .w,#snd.on .x{display:none}#snd.on .w{display:inline}#snd[aria-pressed=true]{background:none;color:#fff}
 /* عرض الفيلا: صفحات A3 كما هي، وبياض اللوحات رمادي الموقع */
 .deck{display:grid;gap:clamp(10px,2vw,28px);max-width:1500px;margin:auto}
 .pg{display:block;position:relative;width:100%;min-height:0;padding:0;border:0;border-radius:0;background:none;aspect-ratio:2400/1697;cursor:zoom-in;overflow:hidden}
