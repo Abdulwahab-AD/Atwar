@@ -466,7 +466,9 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       entered = true;
       intro.classList.add('enter');
       // ننتظر الضربة في الافتتاحية، وبلا صوت ندخل مباشرة
-      setTimeout(end, sound.on() ? 1150 : 0);
+      if (!sound.on()) return end();
+      // إن تأخر الصوت أكثر من ثانية لا ننتظره
+      Promise.race([sound.start, new Promise(go => setTimeout(go, 1000))]).then(() => setTimeout(end, 1150));
     };
     sheet.src = 'img/intro.jpg';
     sheet.decode().then(start, end);
