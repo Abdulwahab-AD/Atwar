@@ -25,7 +25,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 #intro b.in{opacity:1;filter:none}
 #intro i::after{content:"";z-index:9999;background:#000;transition:opacity .28s}#intro.end i::after{opacity:1}
 #intro.open i{clip-path:inset(0)}
-#intro canvas{position:absolute;pointer-events:none;transition:opacity .8s}#intro .clear{opacity:0}#intro .soft{opacity:.55}#intro.end canvas{opacity:0;transition:opacity .18s}
+#intro canvas{position:absolute;pointer-events:none;transition:opacity .8s}#intro .clear{opacity:0}#intro .soft{opacity:.4}#intro.end canvas{opacity:0;transition:opacity .18s}
 #intro.end{background:transparent;pointer-events:none;transition:background .45s}
 #intro.end i{transform:none;transition:transform .45s cubic-bezier(.3,0,.1,1)}
 .hero{position:relative;height:calc(100svh - 48px);min-height:360px;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:24px 16px}

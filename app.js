@@ -469,23 +469,23 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       // الحدود: كل ضلع يبدأ حين يصل القلم إليه، ويُسحب مرتين
       const P = [[0, 0, 51, 0], [0, 342, 51, 342], [0, 342, 0, 0], [51, 0, 51, 342], [75, 8, 376, 8], [75, 324, 75, 8], [75, 324, 376, 8], [91, 342, 381, 28], [91, 342, 381, 342], [381, 28, 381, 342], [395, 22, 1400, 342], [395, 342, 395, 22], [395, 342, 1400, 342], [440, 8, 1432, 8], [440, 8, 1432, 332], [1432, 8, 1432, 332]];
       const edges = P.flatMap(([x0, y0, x1, y1]) => [0, 1].map(k => {
-        const L = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / L, b = (y1 - y0) / L, over = rnd(4, 13), j = () => rnd(-.7, .7), at = Math.min(x0, x1) / 1432 * .62 + k * .05;
+        const L = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / L, b = (y1 - y0) / L, over = rnd(2, 7), j = () => rnd(-.4, .4), at = Math.min(x0, x1) / 1432 * .62 + k * .05;
         return { at, for: .1 + L / 1432 * .28, k, p: [m + x0 * u - a * over + j(), m + y0 * u - b * over + j(), m + x1 * u + a * over + j(), m + y1 * u + b * over + j()] };
       }));
       let n = 0, t0;
       const step = t => {
         if (done || !dark.canvas.isConnected) return;
         const p = Math.min(1, (t - (t0 ??= t)) / 1700), q = Math.min(1, p / .94);
-        for (; n < hatch * q; n++) for (let i = 0; i < 5; i++) {
-          const x = m + n * gap + rnd(-1.6, 1.6), up = rnd(-3, 5), down = rnd(-3, 5);
-          dark.globalAlpha = rnd(.35, .95); dark.lineWidth = rnd(.5, 1.5);
+        for (; n < (hatch + 34) * q; n++) for (let i = 0; i < 12; i++) {
+          const x = m + (n - Math.random() * 34) * gap + rnd(-1.6, 1.6), up = rnd(-3, 5), down = rnd(-3, 5);
+          dark.globalAlpha = rnd(.05, .2); dark.lineWidth = rnd(1, 3.6);
           line(dark, x - lean, m + r.height + down, x, m - up, rnd(-1, 1));
         }
         pen.clearRect(0, 0, w, h);
         for (const e of edges) {
           const v = Math.min(1, Math.max(0, (p - e.at) / e.for)), [x0, y0, x1, y1] = e.p;
           if (!v) continue;
-          pen.strokeStyle = `rgba(232,226,214,${e.k ? .28 : .5})`; pen.lineWidth = e.k ? .6 : .9;
+          pen.strokeStyle = `rgba(232,226,214,${e.k ? .1 : .24})`; pen.lineWidth = e.k ? .5 : .7;
           line(pen, x0, y0, x0 + (x1 - x0) * v, y0 + (y1 - y0) * v);
         }
         if (p < 1) return requestAnimationFrame(step);
