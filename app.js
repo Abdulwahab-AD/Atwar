@@ -407,7 +407,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
-  // المقدمة: تنفتح فتحة الشعار وتتبدل داخلها اللقطات عشوائيًا ببطء إلى أن يضغط الزائر. الضغطة تبدأ الصوت، ومعه يسودّ الشعار وينكشف الموقع.
+  // المقدمة: يُرسم الشعار كسكتش رصاص من اليسار لليمين، وتتبدل داخله اللقطات عشوائيًا ببطء إلى أن يضغط الزائر. الضغطة تبدأ الصوت، ومعه يسودّ الشعار وينكشف الموقع.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
@@ -435,7 +435,6 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       if (done) return;
       done = true;
       clearInterval(timer);
-      removeEventListener('resize', fit);
       removeEventListener('keydown', enter);
       intro.classList.add('open', 'end');
       // الستارة تنفتح من خلف الشعار
@@ -451,14 +450,60 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       const r = $('.hero h1 svg').getBoundingClientRect();
       Object.assign(win.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     };
+    // السكتش: سواد فوق الشعار يمسحه تهشير الرصاص فتظهر اللقطات، وخطوط الحدود تُسحب معه وتتجاوز الزوايا
+    const sketch = () => {
+      const r = win.getBoundingClientRect(), u = r.width / 1432, m = 26, w = r.width + m * 2, h = r.height + m * 2, dpr = Math.min(devicePixelRatio, 2);
+      const layer = () => {
+        const c = document.createElement('canvas'), g = c.getContext('2d');
+        c.width = w * dpr; c.height = h * dpr;
+        Object.assign(c.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: w + 'px', height: h + 'px' });
+        g.scale(dpr, dpr); g.lineCap = 'round';
+        intro.append(c);
+        return g;
+      };
+      const dark = layer(), pen = layer(), line = (g, x0, y0, x1, y1, bend = 0) => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2 + bend, x1, y1); g.stroke(); };
+      dark.fillRect(0, 0, w, h);
+      dark.globalCompositeOperation = 'destination-out';
+      // التهشير: خطوط مائلة متلاصقة ذهابًا وإيابًا
+      const gap = 2.6, lean = r.height * .42, hatch = Math.ceil((r.width + lean) / gap);
+      // الحدود: كل ضلع يبدأ حين يصل القلم إليه، ويُسحب مرتين
+      const P = [[0, 0, 51, 0], [0, 342, 51, 342], [0, 342, 0, 0], [51, 0, 51, 342], [75, 8, 376, 8], [75, 324, 75, 8], [75, 324, 376, 8], [91, 342, 381, 28], [91, 342, 381, 342], [381, 28, 381, 342], [395, 22, 1400, 342], [395, 342, 395, 22], [395, 342, 1400, 342], [440, 8, 1432, 8], [440, 8, 1432, 332], [1432, 8, 1432, 332]];
+      const edges = P.flatMap(([x0, y0, x1, y1]) => [0, 1].map(k => {
+        const L = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / L, b = (y1 - y0) / L, over = rnd(4, 13), j = () => rnd(-.7, .7), at = Math.min(x0, x1) / 1432 * .62 + k * .05;
+        return { at, for: .1 + L / 1432 * .28, k, p: [m + x0 * u - a * over + j(), m + y0 * u - b * over + j(), m + x1 * u + a * over + j(), m + y1 * u + b * over + j()] };
+      }));
+      let n = 0, t0;
+      const step = t => {
+        if (done || !dark.canvas.isConnected) return;
+        const p = Math.min(1, (t - (t0 ??= t)) / 1700), q = Math.min(1, p / .94);
+        for (; n < hatch * q; n++) for (let i = 0; i < 5; i++) {
+          const x = m + n * gap + rnd(-1.6, 1.6), up = rnd(-3, 5), down = rnd(-3, 5);
+          dark.globalAlpha = rnd(.35, .95); dark.lineWidth = rnd(.5, 1.5);
+          line(dark, x - lean, m + r.height + down, x, m - up, rnd(-1, 1));
+        }
+        pen.clearRect(0, 0, w, h);
+        for (const e of edges) {
+          const v = Math.min(1, Math.max(0, (p - e.at) / e.for)), [x0, y0, x1, y1] = e.p;
+          if (!v) continue;
+          pen.strokeStyle = `rgba(232,226,214,${e.k ? .28 : .5})`; pen.lineWidth = e.k ? .6 : .9;
+          line(pen, x0, y0, x0 + (x1 - x0) * v, y0 + (y1 - y0) * v);
+        }
+        if (p < 1) return requestAnimationFrame(step);
+        // يصفو الداخل وتبقى الخطوط خفيفة
+        dark.canvas.classList.add('clear');
+        pen.canvas.classList.add('soft');
+      };
+      requestAnimationFrame(step);
+    };
     const start = () => {
       if (done) return;
       fit();
-      addEventListener('resize', fit);
+      addEventListener('resize', () => { if (!done) { fit(); intro.querySelectorAll('canvas').forEach(c => c.remove()); } });
       win.offsetWidth;
       intro.classList.add('open');
       intro.focus({ preventScroll: true });
       // من يفضّل تقليل الحركة يرى لقطة واحدة ثابتة
+      if (!calm) sketch();
       if (!calm) timer = setInterval(show, 1100);
     };
     const enter = e => {

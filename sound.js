@@ -1,9 +1,9 @@
 'use strict';
-/* صوت الموقع، مولّد كله هنا بلا ملفات: افتتاحية سينمائية من ثانية واحدة (هواء، ضربة ناعمة، جوقة).
+/* صوت الموقع، مولّد كله هنا بلا ملفات: افتتاحية سينمائية من ثانيتين (هواء، ضربة ناعمة، جوقة).
    ومعها توقيع بقلم رصاص يكاد لا يُسمع، وخدشة رصاص قصيرة مع كل ضغطة.
    score(ctx, out) يجدول المقطوعة كاملة. setupSound(button) يربطها بالصفحة. */
-const HOLD = .7, GONE = 1.1, LENGTH = 1.9; // بالثواني من الضغطة: يبدأ تلاشي السينمائي، يختفي، وينتهي التوقيع
-const LEVEL = { film: .19, sign: .05, tap: .085 }; // مستويات الأصوات
+const HOLD = 1.1, GONE = 2, LENGTH = 2.3; // بالثواني من الضغطة: يبدأ تلاشي السينمائي، يختفي، وينتهي كل شيء
+const LEVEL = { film: .11, sign: .05, tap: .085 }; // مستويات الأصوات
 // خدشة رصاص على ورق: ضجيج محبّب، نبرته تتبع سرعة اليد
 const scratch = (ctx, to, t, dur, vol, pitch, pan = 0) => {
   if (!ctx.paper) {
@@ -18,7 +18,7 @@ const scratch = (ctx, to, t, dur, vol, pitch, pan = 0) => {
   src.connect(tone); tone.connect(body); body.connect(env); env.connect(side); side.connect(to);
   src.start(t, Math.random() * .9); src.stop(t + dur + .02);
 };
-// توقيع: حروف سريعة من اليمين لليسار، ثم سحبة تحتها ونقطة أخيرة بعد أن يهدأ السينمائي
+// توقيع: حروف سريعة من اليمين لليسار، ثم سحبة تحتها ونقطة أخيرة
 const sign = (ctx, to, t) => {
   [[0, .15, 2600], [.18, .09, 3600], [.3, .12, 3100], [.45, .07, 4000], [.55, .17, 2900], [.84, .46, 2300], [1.4, .035, 3400]]
     .forEach(([at, dur, pitch], i) => scratch(ctx, to, t + at, dur, LEVEL.sign * (i === 5 ? .8 : 1), pitch, .35 - .7 * Math.min(1, at / 1.1)));
@@ -57,14 +57,14 @@ const score = (ctx, out) => {
   };
   // الافتتاحية: هواء يتصاعد، ثم ضربة عميقة مع الجوقة
   const open = t => {
-    const hit = t + .35, n = ctx.createBufferSource(), air = ctx.createGain(), sweep = filter('lowpass', 120, .8, air);
+    const hit = t + .6, n = ctx.createBufferSource(), air = ctx.createGain(), sweep = filter('lowpass', 120, .8, air);
     n.buffer = noise; n.connect(sweep); air.connect(dry); air.connect(wet); n.start(t); n.stop(t + 4);
-    sweep.frequency.setValueAtTime(120, t); sweep.frequency.exponentialRampToValueAtTime(700, hit); sweep.frequency.exponentialRampToValueAtTime(90, hit + .7);
-    air.gain.setValueAtTime(0, t); air.gain.linearRampToValueAtTime(.09, hit); air.gain.exponentialRampToValueAtTime(.0005, hit + .8);
+    sweep.frequency.setValueAtTime(120, t); sweep.frequency.exponentialRampToValueAtTime(700, hit); sweep.frequency.exponentialRampToValueAtTime(90, hit + 1.1);
+    air.gain.setValueAtTime(0, t); air.gain.linearRampToValueAtTime(.09, hit); air.gain.exponentialRampToValueAtTime(.0005, hit + 1.3);
     const boom = both(0), o = osc('sine', 92, hit, hit + 5, boom), h = osc('triangle', 184, hit, hit + 3, gain(.12, boom));
     for (const [x, f] of [[o, 92], [h, 184]]) { x.frequency.setValueAtTime(f, hit); x.frequency.exponentialRampToValueAtTime(f * .42, hit + .7); }
     boom.gain.setValueAtTime(0, hit); boom.gain.linearRampToValueAtTime(.42, hit + .06); boom.gain.exponentialRampToValueAtTime(.0005, hit + 4.5);
-    [38, 50, 57].forEach(x => sing(x, t, 1.6, .15, .4));
+    [38, 50, 57].forEach(x => sing(x, t, 2.4, .15, .8));
   };
 
   const t = ctx.currentTime + .08;
