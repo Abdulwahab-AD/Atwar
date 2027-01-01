@@ -2,40 +2,38 @@
 /* صوت الموقع، مولّد كله هنا بلا ملفات: خط رصاص واحد بطيء مع فتح الموقع، وخدشة رصاص قصيرة مع كل ضغطة.
    setupSound(button) يربطه بالصفحة. */
 const LINE = 2; // طول خط المقدمة بالثواني
-const LEVEL = { line: .032, tap: .085 }; // مستويات الأصوات
-// خدشة رصاص على ورق: ضجيج محبّب، نبرته تتبع سرعة اليد
-const paper = ctx => {
-  if (!ctx.paper) {
-    const n = ctx.sampleRate, d = (ctx.paper = ctx.createBuffer(1, n, n)).getChannelData(0);
-    for (let i = 0, g = 1, next = 0; i < n; i++) { if (i >= next) { g = .25 + .75 * Math.random() ** 2; next = i + n * (.0015 + Math.random() * .004); } d[i] = (Math.random() * 2 - 1) * g; }
+const LEVEL = { line: .04, tap: .045 }; // أعلى ذروة لكل صوت
+// رصاص على ورق: ليس ضجيجًا متصلًا، بل حبيبات صغيرة متفرقة، كل منها سنّ القلم يرتطم بنسيج الورق فيرنّ لحظة ويخمد.
+// grains عددها في الثانية عند أقصى سرعة لليد، وtouch قوة لمسة القلم الأولى
+const pencil = (ctx, dur, grains, touch) => {
+  const rate = ctx.sampleRate, n = Math.ceil(rate * (dur + .05)), buffer = ctx.createBuffer(1, n, rate), d = buffer.getChannelData(0), TAU = Math.PI * 2;
+  const ring = (at, f, decay, amp) => { const from = Math.floor(at * rate), len = Math.min(n - from, Math.ceil(decay * 6 * rate)), ph = Math.random() * TAU; for (let k = 0; k < len; k++) { const t = k / rate; d[from + k] += amp * Math.min(1, k / 6) * Math.exp(-t / decay) * Math.sin(ph + TAU * f * t); } };
+  // الورقة والطاولة تحتها تعطي اللمسة جسمًا خافتًا
+  if (touch) { ring(.004, 320, .009, touch); ring(.004, 1400, .002, touch * .7); }
+  let press = 1;
+  for (let t = .012; t < dur;) {
+    const u = t / dur, hand = Math.min(1, u * 7, (1 - u) * 3.5);
+    press += (.75 + Math.random() * .5 - press) * .04;
+    const hit = Math.random() ** 2.6 * press * hand;
+    ring(t, 1300 + Math.random() * 2600, .0005 + Math.random() * .0011, hit);
+    if (Math.random() < .12) ring(t, 420 + Math.random() * 380, .004, hit * .5);
+    t += -Math.log(1 - Math.random()) / (grains * (.45 + .55 * hand));
   }
-  return ctx.paper;
+  let top = 0;
+  for (const v of d) top = Math.max(top, Math.abs(v));
+  for (let k = 0; k < n; k++) d[k] /= top || 1;
+  return buffer;
 };
-const scratch = (ctx, to, t, dur, vol, pitch, pan = 0) => {
-  const src = ctx.createBufferSource(), tone = ctx.createBiquadFilter(), body = ctx.createBiquadFilter(), env = ctx.createGain(), side = ctx.createStereoPanner();
-  src.buffer = paper(ctx); src.loop = true;
-  tone.type = 'bandpass'; tone.Q.value = .9; body.type = 'highpass'; body.frequency.value = 900; side.pan.value = pan;
-  tone.frequency.setValueAtTime(pitch * .7, t); tone.frequency.linearRampToValueAtTime(pitch, t + dur * .45); tone.frequency.linearRampToValueAtTime(pitch * .6, t + dur);
-  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(vol, t + Math.min(.008, dur / 4)); env.gain.linearRampToValueAtTime(vol * .7, t + dur * .6); env.gain.linearRampToValueAtTime(0, t + dur);
-  src.connect(tone); tone.connect(body); body.connect(env); env.connect(side); side.connect(to);
-  src.start(t, Math.random() * .9); src.stop(t + dur + .02);
+const scratch = (ctx, to, t, buffer, vol, from, till) => {
+  const src = ctx.createBufferSource(), soft = ctx.createBiquadFilter(), env = ctx.createGain(), side = ctx.createStereoPanner();
+  src.buffer = buffer; soft.type = 'lowpass'; soft.frequency.value = 4200; soft.Q.value = .5; env.gain.value = vol;
+  side.pan.setValueAtTime(from, t); side.pan.linearRampToValueAtTime(till, t + buffer.duration);
+  src.connect(soft); soft.connect(env); env.connect(side); side.connect(to);
+  src.start(t);
 };
-// خط واحد بطيء من اليسار لليمين: نبرة واحدة هادئة تدخل وتخرج بنعومة
-const drawLine = (ctx, to, t) => {
-  const src = ctx.createBufferSource(), body = ctx.createBiquadFilter(), tone = ctx.createBiquadFilter(), env = ctx.createGain(), side = ctx.createStereoPanner(), steps = 16;
-  src.buffer = paper(ctx); src.loop = true; src.playbackRate.value = .8;
-  body.type = 'highpass'; body.frequency.value = 700; tone.type = 'bandpass'; tone.Q.value = .8;
-  tone.frequency.setValueAtTime(1500, t); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(LEVEL.line * .8, t + .2);
-  for (let i = 1; i < steps; i++) {
-    const at = t + LINE * i / steps, u = i / steps;
-    tone.frequency.linearRampToValueAtTime(1700 + 200 * Math.sin(u * Math.PI), at);
-    env.gain.linearRampToValueAtTime(LEVEL.line * (.9 + Math.random() * .1) * Math.min(1, (1 - u) * 2.5), at);
-  }
-  env.gain.linearRampToValueAtTime(0, t + LINE);
-  side.pan.setValueAtTime(-.35, t); side.pan.linearRampToValueAtTime(.35, t + LINE);
-  src.connect(body); body.connect(tone); tone.connect(env); env.connect(side); side.connect(to);
-  src.start(t); src.stop(t + LINE + .02);
-};
+// خط واحد بطيء مع رسم الشعار من اليسار لليمين، وخدشة قصيرة للضغطات
+const drawLine = (ctx, to, t) => scratch(ctx, to, t, pencil(ctx, LINE, 260, .5), LEVEL.line, -.35, .35);
+const tick = (ctx, to, t) => { const pan = Math.random() * .4 - .2; scratch(ctx, to, t, pencil(ctx, .06 + Math.random() * .045, 700, .35), LEVEL.tap * (.8 + Math.random() * .4), pan, pan); };
 
 const setupSound = button => {
   const AC = window.AudioContext || window.webkitAudioContext, KEY = 'atwar-sound';
@@ -67,8 +65,7 @@ const setupSound = button => {
     ctx ??= new AC();
     ctx.resume().then(() => {
       if (!ctx) return;
-      const t = ctx.currentTime + .005, dur = .06 + Math.random() * .045;
-      scratch(ctx, ctx.destination, t, dur, LEVEL.tap * (.8 + Math.random() * .4), 2600 + Math.random() * 1400, Math.random() * .4 - .2);
+      tick(ctx, ctx.destination, ctx.currentTime + .005);
       rest(1500);
     }, () => {});
   };
