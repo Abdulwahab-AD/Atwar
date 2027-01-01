@@ -97,8 +97,8 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // الكاميرا تتحرك في اللقطات الظاهرة فقط
   const cam = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
 
-  // الأصفر يتنقل ببطء بين الفراغات عشوائيًا ويسمّيها. كل الأشكال 12 نقطة ليتحوّل بعضها إلى بعض
-  const outline = pts => Array.from({ length: 12 }, (_, i) => pts[Math.floor(i * pts.length / 12)]).map(([x, y]) => `${(x / 24).toFixed(2)}% ${(y / 16.97).toFixed(2)}%`).join();
+  // الأصفر يتنقل ببطء بين الفراغات عشوائيًا ويسمّيها. كل الأشكال 16 نقطة ليتحوّل بعضها إلى بعض
+  const outline = pts => Array.from({ length: 16 }, (_, i) => pts[Math.floor(i * pts.length / 16)]).map(([x, y]) => `${(x / 24).toFixed(2)}% ${(y / 16.97).toFixed(2)}%`).join();
   const explain = pg => {
     const { names, areas } = shown.rooms[pg.dataset.p], list = areas || shown.rooms[pg.dataset.p], say = pg.querySelector('.say');
     // الاسم المتكرر في أكثر من فيلا يظهر مرة في كل دورة، في موضع عشوائي من مواضعه
@@ -290,9 +290,9 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    // في img/intro.jpg اثنتا عشرة لقطة، ولكل ظهور لون عشوائي
+    // في img/intro.jpg أربع عشرة لقطة، ولكل ظهور لون عشوائي
     const win = intro.firstElementChild, sheet = new Image();
-    win.innerHTML = '<b></b>'.repeat(12);
+    win.innerHTML = '<b></b>'.repeat(14);
     const cells = [...win.children];
     let cell, ink, top = 0, old;
     const show = () => {
