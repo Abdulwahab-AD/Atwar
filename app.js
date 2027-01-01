@@ -153,10 +153,21 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
 
   // عرض الفيلا
   let moving;
+  // كل مرور على صورة يدخلها بانزلاق سريع لليمين، ويُعاد إذا خرجت من الشاشة ورجعت
+  const pass = CINEMA && !calm && new IntersectionObserver(list => list.forEach(e => {
+    if (!e.isIntersecting) e.target.classList.remove('pass');
+    else if (e.intersectionRatio > .12) e.target.classList.add('pass');
+  }), { threshold: [0, .13] });
+  const slide = el => { if (pass) { el.classList.add('slide'); pass.observe(el); } };
   // الغلاف: كل سطر من معلوماته شريحة من الصورة نفسها (من أعلى ٪، إلى ٪) تظهر بعد التي قبلها
   const face = $('#face');
+  // والرسمة أعمدة تنزلق عكس بعضها حتى تكتمل
+  const COLS = 12;
+  $('#face .art').innerHTML = Array.from({ length: COLS }, (_, i) =>
+    `<img src="img/deck/1.webp" alt="${i ? '' : 'غلاف عرض فيلا الفناء'}" style="clip-path:inset(0 ${(100 - (i + 1) * 100 / COLS - (i < COLS - 1 ? .05 : 0)).toFixed(2)}% 0 ${(i * 100 / COLS).toFixed(2)}%);--y:${i % 2 ? 101 : -101}%;--d:${(.5 + i * .05).toFixed(2)}s">`).join('');
+  $('#down').onclick = () => { trip++; glide(deck.firstElementChild); };
   face.insertAdjacentHTML('beforeend', `<span class="info">${[[0, 21], [21, 38], [38, 47.5], [47.5, 62], [62, 83], [83, 100]].map(([a, b], i) =>
-    `<img src="img/deck/1t.webp" alt="" style="clip-path:inset(${a}% 0 ${100 - b}%);--d:${(.5 + i * .17).toFixed(2)}s">`).join('')}</span>`);
+    `<img src="img/deck/1t.webp" alt="" style="clip-path:inset(${a}% 0 ${100 - b}%);--d:${(1.05 + i * .13).toFixed(2)}s">`).join('')}</span>`);
   const deck = $('#deck'), zoom = $('#zoom');
   deck.insertAdjacentHTML('beforeend', DECK.map(([n, t]) => {
     const floor = ROOMS[n], img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697" loading="lazy">`;
@@ -187,7 +198,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     }), { threshold: .4 });
     // الكاميرا تتحرك في اللقطات الظاهرة فقط
     const cam = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
-    deck.querySelectorAll('.film').forEach(p => cam.observe(p));
+    deck.querySelectorAll('.film').forEach(p => { cam.observe(p); slide(p); });
     deck.querySelectorAll('.floor').forEach(p => { p.classList.add('wait'); pen.observe(p); });
   }
 
@@ -335,14 +346,9 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     if (zoom.open) zoom.close();
     // داخل الصفحة نفسها ننزل بنعومة، وعند تبدّل الصفحة ننتقل مباشرة
     if (id === 'villa' && !calm && (was !== $('#homeView').hidden || jump)) {
-      // الغلاف يملأ الشاشة ثانيتين ونصف، ثم ينزل إلى اللقطات. لمسة الزائر توقف النزول
       face.classList.remove('play');
       face.offsetWidth;
       face.classList.add('play');
-      const mine = trip;
-      Promise.all([...face.querySelectorAll('img')].map(m => m.decode().catch(() => {}))).then(() => setTimeout(() => {
-        if (mine === trip && scrollY < 20 && !document.hidden) glide(deck.firstElementChild);
-      }, 2500));
     }
     if (id) glide(id === 'villa' || id === 'home' ? null : document.getElementById(id), jump || was !== $('#homeView').hidden);
   };
@@ -379,10 +385,10 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
 
   // ظهور الأقسام عند الوصول إليها
   if (CINEMA && !calm) {
+    document.querySelectorAll('.card').forEach((el, i) => { el.style.setProperty('--d', i % 3 * .07 + 's'); slide(el); });
     const eye = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); eye.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.card,#types,#services h2,.servs,#contact h2,#contactLinks').forEach(el => {
+    document.querySelectorAll('#types,#services h2,.servs,#contact h2,#contactLinks').forEach(el => {
       el.classList.add('rise');
-      if (el.matches('.card')) el.style.setProperty('--d', [...el.parentNode.children].indexOf(el) % 3 * .14 + 's');
       eye.observe(el);
     });
   }
