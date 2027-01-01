@@ -27,7 +27,7 @@ const score = (ctx, out) => {
     const end = t + dur, env = both(0), g = env.gain, mouth = gain(1, env), pan = ctx.createStereoPanner();
     g.setValueAtTime(0, t); g.linearRampToValueAtTime(vol, t + fade); g.setValueAtTime(vol, end - fade); g.linearRampToValueAtTime(0, end);
     pan.pan.value = Math.random() * 1.2 - .6;
-    for (const [f, q, v] of [[380, 4, 1], [820, 6, .5], [2500, 8, .05]]) { const b = filter('bandpass', f, q, gain(v, mouth)); pan.connect(b); }
+    for (const [f, q, v] of [[380, 4, 1], [820, 6, .5], [2500, 8, .015]]) { const b = filter('bandpass', f, q, gain(v, mouth)); pan.connect(b); }
     pan.connect(filter('lowpass', hz(note) * 1.6, .5, gain(.5, mouth)));
     const vib = ctx.createOscillator(), depth = ctx.createGain();
     vib.frequency.value = 4.3 + Math.random() * .8; depth.gain.value = 5; vib.connect(depth); vib.start(t); vib.stop(end);
@@ -43,19 +43,19 @@ const score = (ctx, out) => {
   const open = t => {
     const hit = t + 1.5, n = ctx.createBufferSource(), air = ctx.createGain(), sweep = filter('lowpass', 120, .8, air);
     n.buffer = noise; n.connect(sweep); air.connect(dry); air.connect(wet); n.start(t); n.stop(t + 4);
-    sweep.frequency.setValueAtTime(120, t); sweep.frequency.exponentialRampToValueAtTime(1500, hit); sweep.frequency.exponentialRampToValueAtTime(90, hit + 1.6);
-    air.gain.setValueAtTime(0, t); air.gain.linearRampToValueAtTime(.16, hit); air.gain.exponentialRampToValueAtTime(.0005, hit + 2);
-    const boom = both(0), o = osc('sine', 92, hit, hit + 5, boom), h = osc('triangle', 184, hit, hit + 3, gain(.22, boom));
+    sweep.frequency.setValueAtTime(120, t); sweep.frequency.exponentialRampToValueAtTime(700, hit); sweep.frequency.exponentialRampToValueAtTime(90, hit + 1.6);
+    air.gain.setValueAtTime(0, t); air.gain.linearRampToValueAtTime(.09, hit); air.gain.exponentialRampToValueAtTime(.0005, hit + 2);
+    const boom = both(0), o = osc('sine', 92, hit, hit + 5, boom), h = osc('triangle', 184, hit, hit + 3, gain(.12, boom));
     for (const [x, f] of [[o, 92], [h, 184]]) { x.frequency.setValueAtTime(f, hit); x.frequency.exponentialRampToValueAtTime(f * .42, hit + .7); }
-    boom.gain.setValueAtTime(0, hit); boom.gain.linearRampToValueAtTime(.75, hit + .015); boom.gain.exponentialRampToValueAtTime(.0005, hit + 4.5);
-    [38, 50, 57].forEach(x => sing(x, hit - .2, 9, .2, 1.4));
+    boom.gain.setValueAtTime(0, hit); boom.gain.linearRampToValueAtTime(.42, hit + .09); boom.gain.exponentialRampToValueAtTime(.0005, hit + 4.5);
+    [38, 50, 57].forEach(x => sing(x, hit - .2, 9, .15, 2.2));
   };
 
   const t = ctx.currentTime + .08;
   open(t);
   [50, 57, 62, 64].forEach((n, i) => sing(n, t + 3.2 + i * .35, 11, i ? .085 : .12, 2.5));
-  bell(74, t + 5, .03);
-  bell(69, t + 7.5, .025);
+  bell(74, t + 5, .014);
+  bell(69, t + 7.5, .012);
   out.gain.setValueAtTime(out.gain.value, t + HOLD);
   out.gain.setTargetAtTime(0, t + HOLD, 1.6);
 };
@@ -74,7 +74,7 @@ const setupSound = button => {
     heard = true;
     EVENTS.forEach(e => removeEventListener(e, first, true));
     const out = ctx.createGain();
-    out.gain.value = .55;
+    out.gain.value = .34; // مستوى الصوت كله
     out.connect(ctx.destination);
     score(ctx, out);
     timer = setTimeout(stop, LENGTH * 1000);
