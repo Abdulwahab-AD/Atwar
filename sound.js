@@ -71,7 +71,7 @@ const score = (ctx, out) => {
 
 const setupSound = button => {
   const AC = window.AudioContext || window.webkitAudioContext, KEY = 'atwar-sound';
-  if (!AC) return button.remove();
+  if (!AC) { button.remove(); return { on: () => false }; }
   let ctx, master, write, off = false;
   try { off = localStorage.getItem(KEY) === 'off'; } catch {}
   const show = () => { const on = !off && ctx?.state === 'running'; button.classList.toggle('on', on); button.setAttribute('aria-pressed', on); };
@@ -83,7 +83,7 @@ const setupSound = button => {
     if (ctx.state === 'running') begin();
   };
   const begin = () => { gone(); if (!write) { write = score(ctx, master); write(ctx.currentTime + 12); setInterval(() => { if (ctx.state === 'running') write(ctx.currentTime + 12); }, 2000); } };
-  // المتصفح يمنع الصوت قبل أول لمسة: نجرّب فورًا، وإلا تبدأ الافتتاحية مع أول لمسة
+  // المتصفح يمنع الصوت قبل أول لمسة، فتبدأ الافتتاحية معها. on() للمقدمة: هل سيُسمع صوت؟
   function first(e) { if (!e.target.closest?.('#snd')) play(); }
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, first, true));
   button.onclick = () => {
@@ -93,6 +93,6 @@ const setupSound = button => {
     show();
   };
   document.addEventListener('visibilitychange', () => { if (ctx && write && !off) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
-  play();
   show();
+  return { on: () => !off };
 };

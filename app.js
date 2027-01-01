@@ -393,7 +393,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     });
   }
 
-  setupSound($('#snd'));
+  const sound = setupSound($('#snd'));
   // إلى أن يجهز الفيديو
   let soon;
   $('#tape').onclick = e => {
@@ -407,23 +407,36 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
-  // المقدمة: نص ثانية تنفتح فتحة الشعار، ثانية لقطات تذوب في بعضها، ثم يسودّ الشعار وينكشف الموقع. لمسة تتخطاها.
+  // المقدمة: تنفتح فتحة الشعار وتتبدل داخلها اللقطات عشوائيًا ببطء إلى أن يضغط الزائر. الضغطة تبدأ الصوت، ومع ضربته يسودّ الشعار وينكشف الموقع.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    // رقم اللقطة في img/intro.jpg ولونها
-    const FRAMES = [[0, '#dfa23f'], [1, '#5b95c0'], [3, '#8d9583'], [5, '#c9964a'], [7, '#5b95c0'], [8, '#4f9140']], win = intro.firstChild, sheet = new Image();
-    win.innerHTML = FRAMES.map(([f, c]) => `<b style="background-color:${c};background-position-y:${f / 8 * 100}%"></b>`).join('');
-    win.firstChild.style.transition = 'none';
-    win.firstChild.className = 'in';
+    // في img/intro.jpg تسع لقطات، ولكل ظهور لون عشوائي
+    const win = intro.firstElementChild, sheet = new Image();
+    win.innerHTML = '<b></b>'.repeat(9);
+    const cells = [...win.children];
+    let cell, ink, top = 0, old;
+    const show = () => {
+      const next = any(cells.filter(c => c !== cell && c !== old)), was = cell;
+      ink = any(INKS.filter(c => c !== ink));
+      Object.assign(next.style, { backgroundColor: ink, backgroundPositionY: cells.indexOf(next) / 8 * 100 + '%', zIndex: ++top });
+      next.className = 'in';
+      old = was;
+      cell = next;
+      // السابقة تختفي بعد أن تغطيها الجديدة
+      if (was) setTimeout(() => { if (was !== cell) was.className = ''; }, 800);
+    };
+    show();
     history.scrollRestoration = 'manual';
     scrollTo({ top: 0, behavior: 'instant' });
     if (CINEMA && !calm) document.documentElement.classList.add('curtain');
-    let done = false, timer;
+    let done = false, entered = false, timer;
     const end = () => {
       if (done) return;
       done = true;
       clearInterval(timer);
+      removeEventListener('resize', fit);
+      removeEventListener('keydown', enter);
       intro.classList.add('open', 'end');
       // الستارة تنفتح من خلف الشعار
       const root = document.documentElement.classList;
@@ -434,20 +447,31 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       }
       setTimeout(() => intro.remove(), 500);
     };
-    const start = () => {
-      if (done || intro.classList.contains('open')) return;
+    const fit = () => {
       const r = $('.hero h1 svg').getBoundingClientRect();
       Object.assign(win.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    };
+    const start = () => {
+      if (done) return;
+      fit();
+      addEventListener('resize', fit);
       win.offsetWidth;
       intro.classList.add('open');
-      let k = 0;
+      intro.focus({ preventScroll: true });
       // من يفضّل تقليل الحركة يرى لقطة واحدة ثابتة
-      if (!calm) setTimeout(() => { timer = setInterval(() => { if (++k < FRAMES.length) win.children[k].className = 'in'; }, 200); }, 260);
-      setTimeout(end, 1550);
+      if (!calm) timer = setInterval(show, 1100);
+    };
+    const enter = e => {
+      if (entered || e.type === 'keydown' && (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey)) return;
+      entered = true;
+      intro.classList.add('enter');
+      // ننتظر الضربة في الافتتاحية، وبلا صوت ندخل مباشرة
+      setTimeout(end, sound.on() ? 1150 : 0);
     };
     sheet.src = 'img/intro.jpg';
     sheet.decode().then(start, end);
-    setTimeout(() => { if (!intro.classList.contains('open')) end(); }, 2500);
-    intro.addEventListener('pointerdown', end);
+    setTimeout(() => { if (!intro.classList.contains('open')) end(); }, 4500);
+    intro.addEventListener('click', enter);
+    addEventListener('keydown', enter);
   }
 }
