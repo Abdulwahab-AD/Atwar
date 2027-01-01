@@ -51,7 +51,6 @@
 #down .tip{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{translate:0 4px}}
 dialog[open]{animation:show .9s var(--cam)}dialog::backdrop{background:#000e}
 @keyframes show{from{opacity:0;translate:0 18px}}
-dialog .stage img{animation:settle 5s var(--cam) both}
 @keyframes settle{from{scale:1.09}to{scale:1}}
 
-@media(prefers-reduced-motion:reduce){#down *,.film .ph img,.ph::after,.shot img,.hero .cover::after,dialog[open],dialog .stage img,#cut{animation:none}.shot>div,.opening .hero::before,.opening .hero::after{transition:none}#cut{display:none}.hero{--s:0!important}}
+@media(prefers-reduced-motion:reduce){#down *,.film .ph img,.ph::after,.shot img,.hero .cover::after,dialog[open],#cut{animation:none}.shot>div,.opening .hero::before,.opening .hero::after{transition:none}#cut{display:none}.hero{--s:0!important}}

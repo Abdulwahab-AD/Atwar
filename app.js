@@ -13,8 +13,11 @@ const SERVICES = [
   ['land', 'لاندسكيب', 'M2 28H30M12 28V13M12 21 16 17.5M12 4a7 7 0 0 0-3 13.3M12 4a7 7 0 0 1 4.6 12.2M8.9 17.3Q12 18.4 15 17.3M24 28V22M24 14a4 4 0 1 0 0 8a4 4 0 1 0 0-8'],
   ['viz', 'إظهار معماري', 'M3 5H29V27H3zM3 22 11 13.5 18 21M15.5 18.3 20 14 29 22.5M21 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
 ];
-// تصنيفات المشاريع كما تظهر فوق الصور
-const TYPES = ['سكني', 'تجاري', 'مساجد', 'لاندسكيب'];
+// المشاريع بترتيب ظهورها: اسم الصفحة، الاسم، النوع، ولقطاته في img التي تتبدل في الرئيسية.
+// النوع من: سكني، تجاري، مساجد، لاندسكيب. التصفية تظهر وحدها حين يصير في القائمة أكثر من نوع.
+const PROJECTS = [
+  { id: 'villa', name: 'فيلا الفناء', type: 'سكني', shots: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'] },
+];
 
 // عرض الفيلا من ملف ATWAR_architecture_drawings_A3_v79.pdf صفحة صفحة بلا لوحات الواجهات والموقع العام، والأدوار من الأرضي إلى السطح (img/deck/<رقم الصفحة>).
 // صفحات الصور: الصورة، وفوقها t كتابة الصفحة، والغلاف كذلك (1 و1t). واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران، c الرسم
@@ -68,66 +71,9 @@ const ROOMS = {
   ],
 };
 
-// كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
-// الأنواع: t خشب، w ماء. المسقط والواجهة في صفحة المشروع يُرسمان من هذه الأرقام.
-const PROJECTS = [
-  { id: 'mosque', color: 'terra', name: 'مسجد الحي', type: 'مساجد', place: 'الرياض',
-    boxes: [[4, 0, 0, 22, 20, 8], [7, 2, 8, 16, 12, 2.5], [10, 4, 10.5, 9, 7, 2], [0, 20, 0, 9, 5, 8],
-      [9, 20, 0, 12, 2, 6, 't'], [9, 20, 6, 12, 5, 2], [21, 20, 0, 3, 5, 8], [24, 20, 0, 4, 4, 22], [28, 14, 0, 8, 9, 6.5]] },
-  { id: 'retreat', color: 'blue', name: 'استراحة العلا', type: 'سكني', place: 'العلا',
-    boxes: [[4, 0, 0, 14, 6, 3.5], [0, 6, 0, 16, 6, 4], [16, 6, 0, 10, 6, 4, 't'], [26, 6, 0, 7, 7, 3.6],
-      [11, 5, 4, 18, 10, .8], [5, 16, 0, 20, 8, .1, 'w']] },
-  { id: 'office', color: 'yellow', name: 'مبنى مكاتب', type: 'تجاري', place: 'الرياض',
-    boxes: [[2, 2, 0, 16, 16, 4.5, 't'], [0, 0, 4.5, 20, 20, .8], [.6, .6, 5.3, 18.8, 18.8, 3.3, 't'], [0, 0, 8.6, 20, 20, .8],
-      [.6, .6, 9.4, 18.8, 18.8, 3.3, 't'], [0, 0, 12.7, 20, 20, .8], [3, 0, 13.5, 17, 17, 7]] },
-  { id: 'houses', color: 'terra', name: 'تاون هاوس', type: 'سكني', place: 'جدة',
-    boxes: [0, 1, 2].flatMap(i => { const x = i * 9, y = 8 - i * 4; return [
-      [x, y, 0, 9, 16, 7.5], [x + 1, y + 1, 7.5, 6, 9, 3], [x + 2, y + 16, 3.5, 5, 2.2, 3.6, 't'], [x, y + 20, 0, 5, .6, 1.4]]; }) },
-  { id: 'library', color: 'green', name: 'حديقة عامة', type: 'لاندسكيب', place: 'الأحساء',
-    tree: [21, 17], boxes: [[0, 0, 0, 34, 9, 5.5], [0, 9, 0, 7, 19, 5.5], [7, 9, 0, 1.2, 19, 3.6, 't'], [8.2, 9, 0, 17.6, 1.2, 3.6, 't'],
-      [25.8, 9, 0, 1.2, 19, 3.6, 't'], [27, 9, 0, 7, 19, 5.5], [10, 19, 0, 8, 6, .1, 'w'], [0, 28, 0, 11, 6, 4.5], [23, 28, 0, 11, 6, 4.5]] },
-];
-
 /* ========== الأدوات ========== */
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const n = v => +v.toFixed(2);
-
-function bounds(boxes) {
-  const lo = i => Math.min(...boxes.map(b => b[i])), hi = i => Math.max(...boxes.map(b => b[i] + b[i + 3]));
-  return { x1: lo(0), y1: lo(1), x2: hi(0), y2: hi(1), z2: hi(2) };
-}
-/* المسقط والواجهة من الكتل نفسها */
-const rect = (x, y, w, h, a) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${a}/>`;
-function planSvg(m) {
-  const B = m.bb ||= bounds(m.boxes), low = m.boxes.filter(b => b[2] === 0), up = m.boxes.filter(b => b[2] > 0);
-  let s = '';
-  for (const [x, y, , w, d, , t] of low) {
-    if (t === 'w') s += rect(x, y, w, d, 'fill="var(--tm)" stroke="currentColor" stroke-width=".1"');
-    else if (Math.min(w, d) < 2.5 && t !== 't') s += rect(x, y, w, d, 'fill="currentColor"');
-    else if (t === 't') {
-      s += rect(x, y, w, d, 'fill="var(--pc)" stroke="currentColor" stroke-width=".1"');
-      if (w >= d) for (let i = .3; i < w; i += .8) s += rect(x + i, y + d - .6, .2, .6, 'fill="var(--tm)"');
-      if (d > w || d > 5) for (let i = .3; i < d; i += .8) s += rect(x + w - .6, y + i, .6, .2, 'fill="var(--tm)"');
-    } else s += rect(x + .25, y + .25, w - .5, d - .5, 'fill="var(--pc)" stroke="currentColor" stroke-width=".5"');
-  }
-  for (const [x, y, , w, d] of up) s += rect(x, y, w, d, 'fill="none" stroke="currentColor" stroke-width=".09" stroke-dasharray=".5 .4"');
-  if (m.tree) s += `<circle cx="${m.tree[0]}" cy="${m.tree[1]}" r="3.4" fill="var(--tm)" stroke="currentColor" stroke-width=".1"/><circle cx="${m.tree[0]}" cy="${m.tree[1]}" r=".35" fill="currentColor"/>`;
-  return `<svg viewBox="${B.x1 - 2} ${B.y1 - 2} ${B.x2 - B.x1 + 4} ${B.y2 - B.y1 + 4}" role="img" aria-label="مسقط ${m.name}">${s}</svg>`;
-}
-function elevSvg(m) {
-  const B = m.bb ||= bounds(m.boxes);
-  let s = '';
-  for (const [x, , z, w, , h, t] of [...m.boxes].filter(b => b[6] !== 'w').sort((a, b) => a[1] + a[4] - b[1] - b[4])) {
-    s += rect(x, -z - h, w, h, 'fill="var(--pc)" stroke="currentColor" stroke-width=".14"');
-    if (t === 't') for (let i = .3; i < w - .1; i += .7) s += rect(x + i, -z - h, .22, h, 'fill="var(--tm)"');
-    else for (let j = 2.4; j < h - .8; j += 2.4) s += `<path d="M${x} ${n(-z - h + j)}h${w}" stroke="currentColor" stroke-width=".06"/>`;
-  }
-  s += `<path d="M${B.x1 - 3} 0H${B.x2 + 3}" stroke="currentColor" stroke-width=".3"/><path d="M${B.x1 - 3} ${-B.z2}H${B.x2 + 3}" stroke="currentColor" stroke-width=".07" stroke-dasharray="1.6 .5 .3 .5"/>`;
-  return `<svg viewBox="${B.x1 - 3} ${-B.z2 - 1.5} ${B.x2 - B.x1 + 6} ${B.z2 + 2.5}" role="img" aria-label="الواجهة الأمامية، ${m.name}">${s}</svg>`;
-}
-
-const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" alt="${m.name}، تصوّر خارجي" width="1650" height="1240"></div>`;
 
 const CINEMA = true; // الطابع السينمائي، وشكله في cinema.css
 
@@ -229,9 +175,12 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   setInterval(guide, 250);
 
   // الأعمال وتصنيفها
-  $('#grid').innerHTML = [{ id: 'villa', name: 'فيلا الفناء', type: 'سكني' }, ...PROJECTS].map(m =>
+  $('#grid').innerHTML = PROJECTS.map(m =>
     `<a class="card" href="#${m.id}" data-type="${m.type}"><div class="stage shot" data-id="${m.id}"></div><h3>${m.name}</h3><p>${m.type}</p></a>`).join('');
-  $('#types').innerHTML = ['الكل', ...TYPES].map((t, i) => `<button aria-pressed="${!i}">${t}${i ? '' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13L9.7 8.3v5.2l-3.4-1.8V8.3z"/></svg>'}</button>`).join('');
+  $('#grid').classList.toggle('solo', PROJECTS.length === 1);
+  const types = [...new Set(PROJECTS.map(p => p.type))];
+  $('#types').hidden = types.length < 2;
+  $('#types').innerHTML = ['الكل', ...types].map((t, i) => `<button aria-pressed="${!i}">${t}${i ? '' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13L9.7 8.3v5.2l-3.4-1.8V8.3z"/></svg>'}</button>`).join('');
   $('#types').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -239,13 +188,11 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     document.querySelectorAll('.card').forEach(c => { c.hidden = b !== b.parentNode.firstChild && c.dataset.type !== b.textContent; });
   };
 
-  // لقطات الرئيسية: حبر أسود على لون من ألوان الطابع، تتبدل اللقطة ولونها عشوائيًا. الغلاف من كل الأعمال، والفيلا من صورها،
-  // والمشروع المتخيّل له صورة واحدة فتتبدل زاوية قصّها. صفحات المشاريع تبقى ملوّنة وثابتة.
+  // لقطات الرئيسية: حبر أسود على لون من ألوان الطابع، تتبدل اللقطة ولونها عشوائيًا. الغلاف من كل الأعمال، وكل مشروع من لقطاته
   const INKS = ['#c9473f', '#5b95c0', '#4f9140', '#dfa23f', '#8d9583', '#c9964a'];
-  const VSHOTS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i);
   const rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
   const shots = [...document.querySelectorAll('.shot')].map(el => ({ el, now: '', busy: false,
-    pool: el.id === 'cover' ? [...VSHOTS, ...PROJECTS.map(p => p.id)] : el.dataset.id === 'villa' ? VSHOTS : [el.dataset.id] }));
+    pool: el.id === 'cover' ? PROJECTS.flatMap(p => p.shots) : PROJECTS.find(p => p.id === el.dataset.id).shots }));
   const onScreen = f => { const r = f.el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight; };
   const swap = async f => {
     if (f.busy) return;
@@ -267,7 +214,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   shots.forEach(swap);
   moving = false; // لا تتبدل الصور ولا يدور المجسم أثناء النزول
   const tick = () => {
-    if (!moving && !document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
+    if (!moving && !document.hidden && !$('#homeView').hidden) {
       const seen = shots.filter(onScreen);
       if (seen.length) swap(any(seen));
     }
@@ -277,7 +224,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
 
   // الخدمات: المجسم يتحول حسب الخدمة، ويتنقل وحده إلى أن يختار الزائر
   $('#servList').innerHTML = SERVICES.map(([, t, d], i) => `<button data-serv="${i}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${t}</span></button>`).join('');
-  const inView = el => { const r = el.getBoundingClientRect(); return !document.hidden && !$('#dlg').open && r.height > 0 && r.bottom > 48 && r.top < innerHeight; };
+  const inView = el => { const r = el.getBoundingClientRect(); return !document.hidden && r.height > 0 && r.bottom > 48 && r.top < innerHeight; };
   const servSeen = () => inView($('#servList')) || inView($('#services h2')), pose = startServices($('#servModel'), () => !moving && servSeen(), calm);
   let serv = 0;
   const showServ = i => {
@@ -305,32 +252,14 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     return `<${tag}${href ? ` href="${href}" target="_blank" rel="noopener"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>${t}</${tag}>`;
   }).join('');
 
-  // صفحة المشروع
-  const dlg = $('#dlg');
-  const open = i => {
-    const m = PROJECTS[i], N = PROJECTS.length;
-    dlg.className = m.color;
-    dlg.innerHTML = `<div class="bar"><h2 id="dTitle">${m.name}</h2><button data-go="${(i + N - 1) % N}">السابق</button><button data-go="${(i + 1) % N}">التالي</button><button data-x>إغلاق</button></div>
-      ${stageHtml(m)}
-      <p class="kind">${m.type}، ${m.place}</p>
-      <div class="draw"><figure>${planSvg(m)}<figcaption>المخطط</figcaption></figure><figure>${elevSvg(m)}<figcaption>الواجهة</figcaption></figure></div>`;
-    if (!dlg.open) dlg.showModal();
-    dlg.scrollTop = 0;
-  };
-  dlg.addEventListener('click', e => {
-    const go = e.target.dataset.go;
-    if (go) location.hash = PROJECTS[go].id;
-    else if (e.target === dlg || 'x' in e.target.dataset) dlg.close();
-  });
-  dlg.addEventListener('close', () => { if (PROJECTS.some(p => '#' + p.id === location.hash)) history.replaceState(null, '', '#work'); });
-  // الصفحات: الرئيسية، والفيلا (#villa و #plans)، وصفحات التصوّرات
+  // الصفحات: الرئيسية، والفيلا (#villa و #plans)
   let trip = 0, first = true; // كل انتقال جديد يلغي الذي قبله
   const route = () => {
     trip++;
     moving = false;
     const jump = first, was = $('#homeView').hidden;
     first = false;
-    const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
+    const id = location.hash.slice(1), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
     if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = $('#home').hidden = onVilla; }
     if (CINEMA && !jump && was !== $('#homeView').hidden) {
@@ -341,8 +270,6 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       document.body.append(cut);
     }
     track();
-    if (i >= 0) return open(i);
-    if (dlg.open) dlg.close();
     if (zoom.open) zoom.close();
     // داخل الصفحة نفسها ننزل بنعومة، وعند تبدّل الصفحة ننتقل مباشرة
     if (id === 'villa' && !calm && (was !== $('#homeView').hidden || jump)) {
@@ -405,21 +332,21 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   };
 
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
-  startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
+  startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
   // المقدمة: شاشة سوداء لا يظهر من الشعار فيها إلا خطه الأيسر، موارب كباب يوشك أن يُفتح، وتتبدل فيه اللقطات ببطء. الضغطة تبدأ صوت ورقة تنفتح، ومعه يُرسم الشعار منه إلى اليمين، ثم يسودّ وينكشف الموقع.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    // في img/intro.jpg تسع لقطات، ولكل ظهور لون عشوائي
+    // في img/intro.jpg ثماني لقطات، ولكل ظهور لون عشوائي
     const win = intro.firstElementChild, sheet = new Image();
-    win.innerHTML = '<b></b>'.repeat(9);
+    win.innerHTML = '<b></b>'.repeat(8);
     const cells = [...win.children];
     let cell, ink, top = 0, old;
     const show = () => {
       const next = any(cells.filter(c => c !== cell && c !== old)), was = cell;
       ink = any(INKS.filter(c => c !== ink));
-      Object.assign(next.style, { backgroundColor: ink, backgroundPositionY: cells.indexOf(next) / 8 * 100 + '%', zIndex: ++top });
+      Object.assign(next.style, { backgroundColor: ink, backgroundPositionY: cells.indexOf(next) / 7 * 100 + '%', zIndex: ++top });
       next.className = 'in';
       old = was;
       cell = next;
