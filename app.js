@@ -17,9 +17,9 @@ const SERVICES = [
 const TYPES = ['سكني', 'تجاري', 'مساجد', 'لاندسكيب'];
 
 // عرض الفيلا من ملف ATWAR_architecture_drawings_A3_v79.pdf صفحة صفحة بلا لوحات الواجهات والموقع العام، والأدوار من الأرضي إلى السطح (img/deck/<رقم الصفحة>).
-// صفحات الصور: الصورة، وفوقها t كتابة الصفحة. واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران، c الرسم
+// صفحات الصور: الصورة، وفوقها t كتابة الصفحة، والغلاف كذلك (1 و1t). واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران، c الرسم
 const DECK = [
-  [1, 'غلاف فيلا الفناء'], [2, 'الواجهة الأمامية'], [3, 'الواجهة من الشارع بدون السور'], [4, 'تفاصيل المدخل'], [5, 'الفناء المفتوح'], [6, 'منظور الزاوية'], [7, 'الشرائح الخشبية'], [8, 'الواجهة الخلفية'], [9, 'مدخل المواقف'],
+  [2, 'الواجهة الأمامية'], [3, 'الواجهة من الشارع بدون السور'], [4, 'تفاصيل المدخل'], [5, 'الفناء المفتوح'], [6, 'منظور الزاوية'], [7, 'الشرائح الخشبية'], [8, 'الواجهة الخلفية'], [9, 'مدخل المواقف'],
   [12, 'مخطط الدور الأرضي'], [11, 'مخطط الدور الأول'], [10, 'مخطط السطح']];
 // غرف المخططات على اللوحة (2400 × 1697): الاسم، المقاس، ثم نقاط الحدود. الترتيب نفسه في جدول اللوحة
 const ROOMS = {
@@ -153,12 +153,16 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
 
   // عرض الفيلا
   let moving;
-  const deck = $('#villa'), zoom = $('#zoom');
+  // الغلاف: كل سطر من معلوماته شريحة من الصورة نفسها (من أعلى ٪، إلى ٪) تظهر بعد التي قبلها
+  const face = $('#face');
+  face.insertAdjacentHTML('beforeend', `<span class="info">${[[0, 21], [21, 38], [38, 47.5], [47.5, 62], [62, 83], [83, 100]].map(([a, b], i) =>
+    `<img src="img/deck/1t.webp" alt="" style="clip-path:inset(${a}% 0 ${100 - b}%);--d:${(.5 + i * .17).toFixed(2)}s">`).join('')}</span>`);
+  const deck = $('#deck'), zoom = $('#zoom');
   deck.insertAdjacentHTML('beforeend', DECK.map(([n, t]) => {
-    const floor = ROOMS[n], img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697"${n > 2 ? ' loading="lazy"' : ''}>`;
-    const inside = n === 1 ? img('1', t) : !floor ? `<span class="ph">${img(n + '', t)}</span>${img(n + 't', '')}` :
+    const floor = ROOMS[n], img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697" loading="lazy">`;
+    const inside = !floor ? `<span class="ph">${img(n + '', t)}</span>${img(n + 't', '')}` :
       `<i class="lit"></i><i class="row"></i>${img(n + 'a', t)}${img(n + 'b', '')}${img(n + 'c', '')}<span class="say"><b></b><bdi></bdi></span>`;
-    return `<button class="pg ${floor ? 'floor' : n > 1 ? 'film' : ''}"${floor ? ` data-p="${n}"` : ''}${n === 12 ? ' id="plans"' : ''}>${inside}</button>`;
+    return `<button class="pg ${floor ? 'floor' : 'film'}"${floor ? ` data-p="${n}"` : ''}${n === 12 ? ' id="plans"' : ''}>${inside}</button>`;
   }).join(''));
   // ضغطة تكبّر اللوحة، وضغطة ترجعها
   deck.onclick = e => {
@@ -181,7 +185,10 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       await Promise.all([...e.target.querySelectorAll('img')].map(m => m.decode().catch(() => {})));
       e.target.classList.add('drawn');
     }), { threshold: .4 });
-    deck.querySelectorAll('.film,.floor').forEach(p => { p.classList.add('wait'); pen.observe(p); });
+    // الكاميرا تتحرك في اللقطات الظاهرة فقط
+    const cam = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
+    deck.querySelectorAll('.film').forEach(p => cam.observe(p));
+    deck.querySelectorAll('.floor').forEach(p => { p.classList.add('wait'); pen.observe(p); });
   }
 
   // الأصفر يتنقل ببطء بين الفراغات عشوائيًا ويسمّيها. كل الأشكال 12 نقطة ليتحوّل بعضها إلى بعض
@@ -327,6 +334,16 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     if (dlg.open) dlg.close();
     if (zoom.open) zoom.close();
     // داخل الصفحة نفسها ننزل بنعومة، وعند تبدّل الصفحة ننتقل مباشرة
+    if (id === 'villa' && !calm && (was !== $('#homeView').hidden || jump)) {
+      // الغلاف يملأ الشاشة ثانيتين ونصف، ثم ينزل إلى اللقطات. لمسة الزائر توقف النزول
+      face.classList.remove('play');
+      face.offsetWidth;
+      face.classList.add('play');
+      const mine = trip;
+      Promise.all([...face.querySelectorAll('img')].map(m => m.decode().catch(() => {}))).then(() => setTimeout(() => {
+        if (mine === trip && scrollY < 20 && !document.hidden) glide(deck.firstElementChild);
+      }, 2500));
+    }
     if (id) glide(id === 'villa' || id === 'home' ? null : document.getElementById(id), jump || was !== $('#homeView').hidden);
   };
   // نزول ناعم إلى القسم (أو أعلى الصفحة). لمسة الزائر توقفه
