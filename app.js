@@ -450,7 +450,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       const r = $('.hero h1 svg').getBoundingClientRect();
       Object.assign(win.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     };
-    // السكتش: سواد فوق الشعار تشقّه جدران مخطط ينقسم وينقسم حتى يمتلئ فتظهر اللقطات، وخطوط الحدود تُسحب معه وتتجاوز الزوايا
+    // السكتش: سواد فوق الشعار تشقّه رسومات (مخطط، لاندسكيب، واجهة) تتكاثر حتى تمتلئ فتظهر اللقطات، وخطوط الحدود تُسحب معه وتتجاوز الزوايا
     const sketch = () => {
       const r = win.getBoundingClientRect(), u = r.width / 1432, m = 26, w = r.width + m * 2, h = r.height + m * 2, dpr = Math.min(devicePixelRatio, 2);
       const layer = () => {
@@ -464,28 +464,94 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       const dark = layer(), pen = layer(), line = (g, x0, y0, x1, y1, bend = 0) => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2 + bend, x1, y1); g.stroke(); };
       dark.fillRect(0, 0, w, h);
       dark.globalCompositeOperation = 'destination-out';
-      // المخطط: كل فراغ يقسمه جدار (وفي الكبار فتحة باب وقوسها)، والأصغر يُملأ. الأيسر يسبق
-      const cuts = [];
-      const split = (x, y, w, h, d) => {
-        const at = (x + w / 2) / r.width * .42 + d * .048, tall = w > h * rnd(.8, 1.25), side = tall ? w : h;
-        if (side < 5 || d > 11) return cuts.push({ at: at + rnd(0, .05), room: [m + x, m + y, w, h] });
-        const c = side * rnd(.34, .66), len = tall ? h : w, door = len > 16 ? Math.min(9, len * .22) : 0, gap = rnd(.15, .7) * (len - door);
-        cuts.push({ at, d, tall, x: m + x + (tall ? c : 0), y: m + y + (tall ? 0 : c), len, door, gap, v: 0 });
-        if (tall) { split(x, y, c, h, d + 1); split(x + c, y, w - c, h, d + 1); } else { split(x, y, w, c, d + 1); split(x, y + c, w, h - c, d + 1); }
+      // يتقاسم العرضَ 3 إلى 5 رسومات عشوائية، فيها الثلاثة دائمًا ولا يتجاور نوعان متشابهان. الأيسر يسبق، وs مرحلة الرسم من 0 إلى 1
+      const W = r.width, H = r.height, cuts = [], int = (a, b) => Math.floor(rnd(a, b + 1));
+      const when = (x, s) => x / W * .4 + s * .5;
+      const ink = (s, pts, wide = .8, alpha = .65) => cuts.push({ at: when((pts[0][0] + pts.at(-1)[0]) / 2, s), pts: pts.map(([x, y]) => [m + x, m + y]), wide, alpha, v: 0 });
+      const fill = (x, s, shape) => cuts.push({ at: when(x, s) + rnd(0, .06), shape });
+      const arc = (x, y, rad, from = 0, to = Math.PI * 2, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = from + (to - from) * i / n; return [x + Math.cos(t) * rad, y + Math.sin(t) * rad]; });
+      const KINDS = {
+        // غرف تنقسم، بأبواب وأدراج وأعمدة وجدران مائلة
+        plan(X, V) {
+          const split = (x, y, w, h, d) => {
+            const s = d * .085, tall = w > h * rnd(.6, 1.6), side = tall ? w : h, len = tall ? h : w;
+            if (Math.max(w, h) < 6 || Math.min(w, h) < 2.5 || d > 10) return fill(x + w / 2, Math.min(.95, s), [x, y, w, h]);
+            const on = (c, t) => tall ? [x + c, y + t] : [x + t, y + c];
+            if (d > 1 && d < 5 && len > 9 && side > 14 && Math.random() < .16) for (let c = 2.5; c < side; c += 2.5) ink(s, [on(c, 0), on(c, len)], .6, .5);
+            else if (d > 0 && d < 4 && side > 18 && Math.random() < .14) ink(s, [[x, y + h], [x + w, y]], .8, .6);
+            else if (d > 0 && d < 4 && Math.min(w, h) > 16 && Math.random() < .14) ink(s, arc(x + w / 2, y + h / 2, Math.min(w, h) * .36), .8, .6);
+            const c = side * rnd(.24, .76), door = len > 15 ? Math.min(9, len * .22) : 0, gap = rnd(.1, .75) * (len - door), wide = Math.max(.6, 1.8 - d * .2), alpha = d < 4 ? .9 : .65;
+            ink(s, [on(c, 0), on(c, door ? gap : len)], wide, alpha);
+            if (door) { ink(s + .04, [on(c, gap + door), on(c, len)], wide, alpha); ink(s + .06, arc(...on(c, gap), door, 0, Math.PI / 2, 6), .6, .5); }
+            if (tall) { split(x, y, c, h, d + 1); split(x + c, y, w - c, h, d + 1); } else { split(x, y, w, c, d + 1); split(x, y + c, w, h - c, d + 1); }
+          };
+          split(X, 0, V, H, 0);
+        },
+        // خطوط كنتور تتضاعف، ممر متعرج، وأشجار من الأعلى
+        land(X, V) {
+          const f = rnd(.03, .06), q = rnd(0, 6), amp = H * rnd(.08, .16), lean = rnd(-.25, .25);
+          const wave = (y, k = 1) => Array.from({ length: 19 }, (_, i) => { const x = V * i / 18; return [X + x, y + lean * (x - V / 2) + k * amp * (Math.sin(x * f + q + y * .02) + .4 * Math.sin(x * f * 2.3 + q))]; });
+          for (let n = 3, k = 0; k < 4; k++, n *= 2) for (let i = 0; i < n; i++) ink(k * .17 + rnd(0, .05), wave(H * (i + .5) / n * 1.3 - H * .15), 1 - k * .1, .7 - k * .08);
+          const path = H * rnd(.3, .7);
+          ink(.02, wave(path, 1.6), 1.5, .9); ink(.05, wave(path + 6, 1.6), 1.5, .9);
+          for (let i = Math.ceil(V * H / 700); i--;) {
+            const rad = Math.min(rnd(3.5, H * .16), V / 2 - 1), x = X + rnd(rad, V - rad), y = rnd(rad, H - rad), s = rnd(.1, .45), rays = int(5, 8), turn = rnd(0, 3);
+            ink(s, arc(x, y, rad), .9, .85);
+            for (let t = 0; t < rays; t++) { const g = turn + t / rays * Math.PI * 2; ink(s + .07, [[x, y], [x + Math.cos(g) * rad, y + Math.sin(g) * rad]], .6, .6); }
+          }
+          for (let i = Math.ceil(V * H / 14); i--;) { const x = X + rnd(0, V); fill(x, rnd(.45, .95), { x, y: rnd(0, H), rad: rnd(2.5, 5) }); }
+        },
+        // كتل بارتفاعات مختلفة فوق خط الأرض: أدوار، نوافذ أو كواسر شمس، ونخل بينها
+        face(X, V) {
+          const ground = H * .93;
+          ink(0, [[X, ground], [X + V, ground]], 1.6, .9);
+          for (let x = X; x < X + V - 3;) {
+            const w = Math.min(X + V - x, rnd(.35, 1) * H), top = H * rnd(.08, .5), floors = Math.max(1, Math.round((ground - top) / (H * rnd(.2, .32)))), fh = (ground - top) / floors;
+            ink(.03, [[x, ground], [x, top], [x + w, top], [x + w, ground]], 1.5, .9);
+            for (let k = 0; k < floors; k++) {
+              const y = top + k * fh, type = int(0, 2), n = Math.max(1, Math.round(w / (type === 1 ? 3 : rnd(8, 15)))), b = w / n;
+              if (k) ink(.14 + k * .03, [[x, y], [x + w, y]], 1, .8);
+              for (let i = 0; i < n; i++) {
+                const l = x + i * b, s = rnd(.25, .5);
+                if (type === 1) ink(s, [[l, y + 1], [l, y + fh - 1]], .7, .65);
+                else if (type === 0 || i % 2) {
+                  const x0 = l + b * .2, x1 = l + b * .8, y0 = y + fh * .24, y1 = y + fh * (k === floors - 1 ? 1 : .8);
+                  ink(s, [[x0, y1], [x0, y0], [x1, y0], [x1, y1], [x0, y1]], .8, .75);
+                  ink(s + .1, [[(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]], .6, .6);
+                }
+              }
+            }
+            if (Math.random() < .6) {
+              const px = x + rnd(.1, .9) * w, py = H * rnd(.25, .5);
+              ink(.12, [[px, ground], [px + 1, py]], 1.1, .85);
+              for (let t = 0; t < 7; t++) { const g = Math.PI * (1.08 + t * .14), L = H * .13; ink(.2, [[px + 1, py], [px + 1 + Math.cos(g) * L * .6, py + Math.sin(g) * L * .6], [px + 1 + Math.cos(g) * L, py + Math.sin(g) * L * .5 + 2]], .7, .8); }
+            }
+            x += w;
+          }
+          for (let x = 0; x < V; x += 3) for (let y = 0; y < H; y += H / 6) fill(X + x, rnd(.5, .95), [X + x, y, Math.min(3, V - x), H / 6]);
+        },
       };
-      split(0, 0, r.width, r.height, 0);
+      const names = Object.keys(KINDS).sort(() => Math.random() - .5);
+      for (let i = int(0, 2); i--;) names.push(any(Object.keys(KINDS).filter(k => k !== names.at(-1))));
+      const share = names.map(() => rnd(.7, 1.3)), all = share.reduce((a, b) => a + b);
+      names.reduce((x, k, i) => { const w = W * share[i] / all; KINDS[k](x, w); return x + w; }, 0);
       cuts.sort((a, b) => a.at - b.at);
-      // يشق من الجدار ما بين v0 و v1 متخطيًا فتحة الباب
-      const wall = (e, v0, v1) => {
-        dark.globalAlpha = e.d < 4 ? .9 : .65; dark.lineWidth = Math.max(.6, 1.7 - e.d * .18);
-        const part = (a, b) => { if (b > a) e.tall ? line(dark, e.x, e.y + a, e.x, e.y + b) : line(dark, e.x + a, e.y, e.x + b, e.y); };
-        const a = v0 * e.len, b = v1 * e.len;
-        part(a, Math.min(b, e.gap)); part(Math.max(a, e.gap + e.door), b);
-        if (v1 === 1 && e.door) {
-          dark.globalAlpha = .3; dark.lineWidth = .6; dark.beginPath();
-          e.tall ? dark.arc(e.x, e.y + e.gap, e.door, 0, Math.PI / 2) : dark.arc(e.x + e.gap, e.y, e.door, 0, Math.PI / 2);
-          dark.stroke();
+      // يرسم من الخط ما بين v0 و v1 من طوله
+      const trace = (e, v0, v1) => {
+        const P = e.pts, L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), sum = L.reduce((a, b) => a + b), a = v0 * sum, b = v1 * sum;
+        dark.globalAlpha = e.alpha; dark.lineWidth = e.wide; dark.beginPath();
+        for (let i = 0, d = 0, pen = false; i < L.length; d += L[i++]) {
+          const f = Math.max(0, (a - d) / L[i]), t = Math.min(1, (b - d) / L[i]), on = k => [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k];
+          if (!(t > f)) continue;
+          if (!pen) { dark.moveTo(...on(f)); pen = true; }
+          dark.lineTo(...on(t));
         }
+        dark.stroke();
+      };
+      const flood = z => {
+        dark.globalAlpha = rnd(.5, .95);
+        if (Array.isArray(z)) return dark.fillRect(m + z[0], m + z[1], z[2], z[3]);
+        dark.beginPath(); dark.arc(m + z.x, m + z.y, z.rad, 0, Math.PI * 2); dark.fill();
       };
       // الحدود: كل ضلع يبدأ حين يصل القلم إليه، ويُسحب مرتين
       const P = [[0, 0, 51, 0], [0, 342, 51, 342], [0, 342, 0, 0], [51, 0, 51, 342], [75, 8, 376, 8], [75, 324, 75, 8], [75, 324, 376, 8], [91, 342, 381, 28], [91, 342, 381, 342], [381, 28, 381, 342], [395, 22, 1400, 342], [395, 342, 395, 22], [395, 342, 1400, 342], [440, 8, 1432, 8], [440, 8, 1432, 332], [1432, 8, 1432, 332]];
@@ -496,14 +562,14 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       let n = 0, t0, live = [];
       const step = t => {
         if (done || !dark.canvas.isConnected) return;
-        const p = Math.min(1, (t - (t0 ??= t)) / 1300);
+        const p = Math.min(1, (t - (t0 ??= t)) / 1500);
         for (; n < cuts.length && (cuts[n].at <= p || p === 1); n++) {
           const e = cuts[n];
-          if (e.room) { dark.globalAlpha = rnd(.55, .95); dark.fillRect(...e.room); } else live.push(e);
+          if (e.shape) flood(e.shape); else live.push(e);
         }
         live = live.filter(e => {
           const v = p === 1 ? 1 : Math.min(1, (p - e.at) / .09);
-          if (v > e.v) wall(e, e.v, v);
+          if (v > e.v) trace(e, e.v, v);
           e.v = v;
           return v < 1;
         });
