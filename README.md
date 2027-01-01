@@ -3,5 +3,5 @@
 موقع بورتفوليو ثابت، بلا خطوة بناء. افتح `index.html` مباشرة أو شغّل `python3 -m http.server`.
 
 - صوت الموقع في `sound.js`، وتسجيلاته (رخصة CC0) مضمّنة فيه.
-- المحتوى كله في أعلى `app.js`: بيانات التواصل، الخدمات. المشاريع في `projects.js`: لكل مشروع لقطاته وصفحات عرضه ومخططاته، وصوره في مجلده (`img/deck`، `img/muhaidib`، `img/rawas`، `img/carshow`، `img/hadear`).
+- المحتوى كله في أعلى `app.js`: بيانات التواصل، الخدمات. المشاريع في `projects.js`: لكل مشروع لقطاته وصفحات عرضه ومخططاته، وصوره في مجلده (`img/deck`، `img/muhaidib`، `img/rawas`، `img/rawas-building`، `img/carshow`، `img/hadear`).
 - لقطات المقدمة الثماني في `img/intro.jpg` تحت بعضها.
