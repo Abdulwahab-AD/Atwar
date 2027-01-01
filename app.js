@@ -114,6 +114,8 @@ function elevSvg(m) {
 
 const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" alt="${m.name}، تصوّر خارجي" width="1650" height="1240"></div>`;
 
+const CINEMA = true; // الطابع السينمائي، وشكله في cinema.css
+
 /* ========== بناء الصفحة ========== */
 {
   // الشريط: يظهر الشعار الصغير فيه بعد أن يثبت، ويعلّم القسم الحالي
@@ -121,6 +123,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   const track = () => {
     const home = !$('#homeView').hidden;
     bar.classList.toggle('on', !home || $('#home').getBoundingClientRect().bottom < 1);
+    if (CINEMA && home) $('#home').style.setProperty('--s', Math.min(1, scrollY / innerHeight).toFixed(3));
     let now = '';
     for (const a of marks) {
       const el = document.getElementById(a.hash.slice(1));
@@ -201,7 +204,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     lay.offsetWidth; // يثبّت البداية قبل التلاشي
     lay.classList.add('in');
     f.now = src;
-    setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : 900);
+    setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : CINEMA ? 1650 : 900);
   };
   shots.forEach(swap);
   let moving = false; // لا تتبدل الصور ولا يدور المجسم أثناء النزول
@@ -210,7 +213,7 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
       const seen = shots.filter(onScreen);
       if (seen.length) swap(any(seen));
     }
-    setTimeout(tick, rnd(1800, 3600));
+    setTimeout(tick, CINEMA ? onScreen(shots[0]) ? rnd(5000, 6500) : rnd(2400, 3800) : rnd(1800, 3600));
   };
   setTimeout(tick, 2500);
 
@@ -272,6 +275,13 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     const id = location.hash.slice(1), i = PROJECTS.findIndex(p => p.id === id), onVilla = id === 'villa' || id === 'plans';
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
     if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = $('#home').hidden = onVilla; }
+    if (CINEMA && !jump && was !== $('#homeView').hidden) {
+      $('#cut')?.remove();
+      const cut = document.createElement('div');
+      cut.id = 'cut';
+      cut.onanimationend = () => cut.remove();
+      document.body.append(cut);
+    }
     track();
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
@@ -309,6 +319,16 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
   addEventListener('hashchange', route);
   route();
 
+  // ظهور الأقسام عند الوصول إليها
+  if (CINEMA && !calm) {
+    const eye = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); eye.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.card,#types,#services h2,.servs,#contact h2,#contactLinks,.villa>*,.gal-h,.gal,#plans .head,.plan').forEach(el => {
+      el.classList.add('rise');
+      if (el.matches('.card')) el.style.setProperty('--d', [...el.parentNode.children].indexOf(el) % 3 * .14 + 's');
+      eye.observe(el);
+    });
+  }
+
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
@@ -323,12 +343,20 @@ const stageHtml = m => `<div class="stage"><img src="img/${m.img || m.id}.jpg" a
     win.firstChild.className = 'in';
     history.scrollRestoration = 'manual';
     scrollTo({ top: 0, behavior: 'instant' });
+    if (CINEMA && !calm) document.documentElement.classList.add('curtain');
     let done = false, timer;
     const end = () => {
       if (done) return;
       done = true;
       clearInterval(timer);
       intro.classList.add('open', 'end');
+      // الستارة تنفتح من خلف الشعار
+      const root = document.documentElement.classList;
+      if (root.contains('curtain')) {
+        root.add('opening');
+        setTimeout(() => root.remove('curtain'), 150);
+        setTimeout(() => root.remove('opening'), 1950);
+      }
       setTimeout(() => intro.remove(), 500);
     };
     const start = () => {
