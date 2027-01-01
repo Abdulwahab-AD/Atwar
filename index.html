@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>أطوار ستوديو</title>
-<meta name="claude:search" content="Arabic architecture studio website with a cinematic feel: a black logo intro, tinted project shots, a small rotating 3D model and the soft sound of a sheet of paper opening over a faint tone on the first tap, with faint pencil scratches on later taps. The work section holds one project so far, a courtyard villa, followed by services and contact. The villa opens as a presentation: an animated cover, moving renders and floor plans where a yellow highlight names the rooms.">
+<meta name="claude:search" content="Arabic architecture studio website with a cinematic feel: a black logo intro, tinted project shots, a small rotating 3D model and the soft sound of a sheet of paper opening over a faint tone on the first tap, with faint pencil scratches on later taps. The work section holds three projects that can be filtered by type: a courtyard villa, the Al-Muhaidib villas and the Rawas tower, followed by services and contact. Each project opens as a presentation: an animated cover and moving renders, and for the villas floor plans where a yellow highlight names the rooms.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="أطوار ستوديو للعمارة: تصميم معماري، مخططات، واجهات وأسوار، أفنية ومواقع، وإظهار معماري.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5b2aa' d='M0 0h32v32H0z'/%3E%3Cpath fill='%231d1613' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
@@ -51,9 +51,9 @@
 </section>
 </main>
 
-<main id="villaView" hidden>
-<section id="villa" aria-label="عرض فيلا الفناء">
-  <h1 class="sr">فيلا الفناء</h1>
+<main id="showView" hidden>
+<section id="show">
+  <h1 class="sr"></h1>
   <div id="face"><span class="art"></span>
     <button id="down" aria-label="انزل إلى اللقطات"><svg viewBox="0 0 24 34" aria-hidden="true"><rect x="3" y="1" width="18" height="32" rx="3.5"/><path d="M10 4h4"/><path class="go" d="M12 10v13M7.5 18.5 12 23l4.5-4.5"/></svg><span>slide down</span><svg class="tip" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button></div>
   <div class="deck" id="deck"></div>
@@ -74,6 +74,7 @@
 <script src="plans.js"></script>
 <script src="model.js"></script>
 <script src="sound.js"></script>
+<script src="projects.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

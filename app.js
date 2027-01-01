@@ -1,5 +1,5 @@
 'use strict';
-/* ========== محتوى الموقع: عدّل من هنا ========== */
+/* ========== محتوى الموقع: عدّل من هنا، والمشاريع في projects.js ========== */
 
 // اكتب بيانات التواصل لتظهر في أسفل الموقع. الفارغ لا يظهر.
 // whatsapp برمز الدولة بلا أصفار أو علامة +، مثل 9665XXXXXXXX
@@ -13,64 +13,6 @@ const SERVICES = [
   ['land', 'لاندسكيب', 'M2 28H30M12 28V13M12 21 16 17.5M12 4a7 7 0 0 0-3 13.3M12 4a7 7 0 0 1 4.6 12.2M8.9 17.3Q12 18.4 15 17.3M24 28V22M24 14a4 4 0 1 0 0 8a4 4 0 1 0 0-8'],
   ['viz', 'إظهار معماري', 'M3 5H29V27H3zM3 22 11 13.5 18 21M15.5 18.3 20 14 29 22.5M21 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
 ];
-// المشاريع بترتيب ظهورها: اسم الصفحة، الاسم، النوع، ولقطاته في img التي تتبدل في الرئيسية.
-// النوع من: سكني، تجاري، مساجد، لاندسكيب. التصفية تظهر وحدها حين يصير في القائمة أكثر من نوع.
-const PROJECTS = [
-  { id: 'villa', name: 'فيلا الفناء', type: 'سكني', shots: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'] },
-];
-
-// عرض الفيلا من ملف ATWAR_architecture_drawings_A3_v79.pdf صفحة صفحة بلا لوحات الواجهات والموقع العام، والأدوار من الأرضي إلى السطح (img/deck/<رقم الصفحة>).
-// صفحات الصور: الصورة، وفوقها t كتابة الصفحة، والغلاف كذلك (1 و1t). واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران، c الرسم
-const DECK = [
-  [2, 'الواجهة الأمامية'], [3, 'الواجهة من الشارع بدون السور'], [4, 'تفاصيل المدخل'], [5, 'الفناء المفتوح'], [6, 'منظور الزاوية'], [7, 'الشرائح الخشبية'], [8, 'الواجهة الخلفية'], [9, 'مدخل المواقف'],
-  [12, 'مخطط الدور الأرضي'], [11, 'مخطط الدور الأول'], [10, 'مخطط السطح']];
-// غرف المخططات على اللوحة (2400 × 1697): الاسم، المقاس، ثم نقاط الحدود. الترتيب نفسه في جدول اللوحة
-const ROOMS = {
-  10: [
-    ['الدرج', '3.7 × 4.9', [[940, 633], [1069, 633], [1069, 802], [940, 802]]],
-    ['المصعد', '1.8 × 1.8', [[940, 871], [1003, 871], [1003, 932], [940, 932]]],
-    ['فناء مفتوح', '', [[858, 637], [930, 637], [930, 928], [858, 928]]],
-    ['تراس السطح', '', [[929, 470], [1166, 470], [1166, 514], [1294, 514], [1294, 425], [1496, 425], [1496, 1150], [1298, 1150], [1298, 873], [1074, 873], [1074, 625], [929, 625]]],
-    ['سطح منخفض', '', [[940, 941], [1065, 941], [1065, 1139], [940, 1139]]],
-  ],
-  11: [
-    ['غرفة نوم 1', '4 × 4.5', [[1225, 514], [1362, 514], [1362, 668], [1225, 668]]],
-    ['غرفة نوم 2', '4.2 × 4.2', [[1003, 470], [1148, 470], [1148, 613], [1003, 613]]],
-    ['غرفة نوم 3', '5 × 4', [[1368, 987], [1542, 987], [1542, 1124], [1368, 1124]]],
-    ['غرفة النوم الرئيسية', '5 × 5.5', [[1368, 426], [1542, 426], [1542, 618], [1368, 618]]],
-    ['غرفة ملابس', '5 × 4.05', [[1368, 624], [1542, 624], [1542, 763], [1432, 763], [1432, 716], [1368, 716]]],
-    ['غرفة ملابس', '1.8 × 3.55', [[1368, 857], [1432, 857], [1432, 978], [1368, 978]]],
-    ['حمّام', '3 × 4', [[1439, 772], [1542, 772], [1542, 908], [1439, 908]]],
-    ['حمّام', '3 × 1.8', [[1439, 917], [1542, 917], [1542, 978], [1439, 978]]],
-    ['حمّام', '1.8 × 2.5', [[1157, 470], [1216, 470], [1216, 554], [1157, 554]]],
-    ['صالة العائلة', '6.5 × 5', [[1137, 677], [1364, 677], [1364, 849], [1137, 849]]],
-    ['غسيل', '1.8 × 3', [[1003, 926], [1065, 926], [1065, 1029], [1003, 1029]]],
-    ['مستودع', '3.6 × 2.55', [[1003, 1038], [1126, 1038], [1126, 1124], [1003, 1124]]],
-    ['الدرج', '3.7 × 4.9', [[1003, 620], [1131, 620], [1131, 791], [1003, 791]]],
-    ['المصعد', '1.8 × 1.8', [[1003, 857], [1065, 857], [1065, 919], [1003, 919]]],
-    ['فناء مفتوح', '', [[919, 624], [992, 624], [992, 915], [919, 915]]],
-  ],
-  12: [
-    ['المدخل الأمامي', '', [[1265, 369], [1350, 369], [1350, 514], [1265, 514]]],
-    ['بهو المدخل', '2.2 × 3.9', [[1275, 525], [1352, 525], [1352, 659], [1275, 659]]],
-    ['المجلس', '5 × 7', [[1358, 435], [1532, 435], [1532, 679], [1358, 679]]],
-    ['غرفة الطعام', '5.8 × 4.2', [[918, 479], [1119, 479], [1119, 624], [918, 624]]],
-    ['دورة مياه', '1.9 × 1.6', [[1127, 624], [1191, 624], [1191, 679], [1127, 679]]],
-    ['مغاسل', '2 × 1.6', [[1193, 624], [1268, 624], [1268, 679], [1193, 679]]],
-    ['المعيشة والمطبخ المفتوح', '9.7 × 5', [[1127, 688], [1464, 688], [1464, 862], [1127, 862]]],
-    ['الدرج', '3.7 × 4.9', [[991, 633], [1119, 633], [1119, 802], [991, 802]]],
-    ['المصعد', '1.8 × 1.8', [[991, 868], [1053, 868], [1053, 928], [991, 928]]],
-    ['فناء مفتوح', '', [[914, 635], [980, 635], [980, 928], [914, 928]]],
-    ['مطبخ الخدمة', '6 × 5.75', [[905, 939], [1116, 939], [1116, 1137], [905, 1137]]],
-    ['مستودع', '6.18 × 2', [[901, 1148], [1116, 1148], [1116, 1214], [901, 1214]]],
-    ['غرفة معيشة', '5 × 4.2', [[1358, 970], [1532, 970], [1532, 1115], [1358, 1115]]],
-    ['بهو جانبي', '3 × 2.7', [[1358, 871], [1464, 871], [1464, 961], [1358, 961]]],
-    ['دورة مياه', '1.8 × 1.7', [[1472, 811], [1533, 811], [1533, 871], [1472, 871]]],
-    ['مغاسل', '1.8 × 2.4', [[1472, 877], [1533, 877], [1533, 961], [1472, 961]]],
-    ['المواقف', '6 × 6', [[1125, 1016], [1343, 1016], [1343, 1216], [1125, 1216]]],
-  ],
-};
-
 /* ========== الأدوات ========== */
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +39,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   addEventListener('scroll', track, { passive: true });
   addEventListener('resize', track);
 
-  // عرض الفيلا
+  // عرض المشروع: غلاف ولقطات ومخططات، والصفحة نفسها لكل مشروع
   let moving;
   // كل مرور على صورة يدخلها بانزلاق سريع لليمين، ويُعاد إذا خرجت من الشاشة ورجعت
   const pass = CINEMA && !calm && new IntersectionObserver(list => list.forEach(e => {
@@ -106,21 +48,32 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   }), { threshold: [0, .13] });
   const slide = el => { if (pass) { el.classList.add('slide'); pass.observe(el); } };
   // الغلاف: كل سطر من معلوماته شريحة من الصورة نفسها (من أعلى ٪، إلى ٪) تظهر بعد التي قبلها
-  const face = $('#face');
-  // والرسمة أعمدة تنزلق عكس بعضها حتى تكتمل
-  const COLS = 12;
-  $('#face .art').innerHTML = Array.from({ length: COLS }, (_, i) =>
-    `<img src="img/deck/1.webp" alt="${i ? '' : 'غلاف عرض فيلا الفناء'}" style="clip-path:inset(0 ${(100 - (i + 1) * 100 / COLS - (i < COLS - 1 ? .05 : 0)).toFixed(2)}% 0 ${(i * 100 / COLS).toFixed(2)}%);--y:${i % 2 ? 101 : -101}%;--d:${(.5 + i * .05).toFixed(2)}s">`).join('');
+  const face = $('#face'), deck = $('#deck'), zoom = $('#zoom');
+  face.insertAdjacentHTML('beforeend', '<span class="info"></span>');
   $('#down').onclick = () => { trip++; glide(deck.firstElementChild); };
-  face.insertAdjacentHTML('beforeend', `<span class="info">${[[0, 21], [21, 38], [38, 47.5], [47.5, 62], [62, 83], [83, 100]].map(([a, b], i) =>
-    `<img src="img/deck/1t.webp" alt="" style="clip-path:inset(${a}% 0 ${100 - b}%);--d:${(1.05 + i * .13).toFixed(2)}s">`).join('')}</span>`);
-  const deck = $('#deck'), zoom = $('#zoom');
-  deck.insertAdjacentHTML('beforeend', DECK.map(([n, t]) => {
-    const floor = ROOMS[n], img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697" loading="lazy">`;
-    const inside = !floor ? `<span class="ph">${img(n + '', t)}</span>${img(n + 't', '')}` :
-      `<i class="lit"></i><i class="row"></i>${img(n + 'a', t)}${img(n + 'b', '')}${img(n + 'c', '')}<span class="say"><b></b><bdi></bdi></span>`;
-    return `<button class="pg ${floor ? 'floor' : 'film'}"${floor ? ` data-p="${n}"` : ''}${n === 12 ? ' id="plans"' : ''}>${inside}</button>`;
-  }).join(''));
+  // والرسمة أعمدة تنزلق عكس بعضها حتى تكتمل
+  const COLS = 12, STRIPS = [[0, 21], [21, 38], [38, 47.5], [47.5, 62], [62, 83], [83, 100]];
+  let shown;
+  const present = p => {
+    if (shown === p) return;
+    shown = p;
+    $('#show').setAttribute('aria-label', 'عرض ' + p.name);
+    $('#show h1').textContent = p.name;
+    $('#face .art').innerHTML = Array.from({ length: COLS }, (_, i) =>
+      `<img src="${p.dir}1.webp" alt="${i ? '' : 'غلاف عرض ' + p.name}" style="clip-path:inset(0 ${(100 - (i + 1) * 100 / COLS - (i < COLS - 1 ? .05 : 0)).toFixed(2)}% 0 ${(i * 100 / COLS).toFixed(2)}%);--y:${i % 2 ? 101 : -101}%;--d:${(.5 + i * .05).toFixed(2)}s">`).join('');
+    $('#face .info').innerHTML = STRIPS.map(([a, b], i) =>
+      `<img src="${p.dir}1t.webp" alt="" style="clip-path:inset(${a}% 0 ${100 - b}%);--d:${(1.05 + i * .13).toFixed(2)}s">`).join('');
+    const floors = Object.keys(p.rooms || {}), ground = p.pages.find(([n]) => p.rooms?.[n])?.[0];
+    deck.innerHTML = p.pages.map(([n, t]) => {
+      const floor = floors.includes(n + ''), img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="${p.dir}${f}.webp" alt="${alt}" width="2400" height="1697" loading="lazy">`;
+      const inside = !floor ? `<span class="ph">${img(n + '', t)}</span>${img(n + 't', '')}` :
+        `<i class="lit"></i><i class="row"></i>${img(n + 'a', t)}${img(n + 'b', '')}${img(n + 'c', '')}<span class="say"><b></b><bdi></bdi></span>`;
+      return `<button class="pg ${floor ? 'floor' : 'film'} ${p.sheet || ''}"${floor ? ` data-p="${n}"` : ''}${n === ground ? ' id="plans"' : ''}>${inside}</button>`;
+    }).join('');
+    if (calm) return;
+    deck.querySelectorAll('.film').forEach(el => { cam.observe(el); slide(el); });
+    deck.querySelectorAll('.floor').forEach(el => { el.classList.add('wait'); pen.observe(el); });
+  };
   // ضغطة تكبّر اللوحة، وضغطة ترجعها
   deck.onclick = e => {
     const pg = e.target.closest('.pg');
@@ -135,35 +88,32 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   };
   zoom.onclick = () => zoom.close();
   // كل لوحة ترسم نفسها مرة واحدة عند الوصول إليها
-  if (!calm) {
-    const pen = new IntersectionObserver(list => list.forEach(async e => {
-      if (!e.isIntersecting) return;
-      pen.unobserve(e.target);
-      await Promise.all([...e.target.querySelectorAll('img')].map(m => m.decode().catch(() => {})));
-      e.target.classList.add('drawn');
-    }), { threshold: .4 });
-    // الكاميرا تتحرك في اللقطات الظاهرة فقط
-    const cam = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
-    deck.querySelectorAll('.film').forEach(p => { cam.observe(p); slide(p); });
-    deck.querySelectorAll('.floor').forEach(p => { p.classList.add('wait'); pen.observe(p); });
-  }
+  const pen = new IntersectionObserver(list => list.forEach(async e => {
+    if (!e.isIntersecting) return;
+    pen.unobserve(e.target);
+    await Promise.all([...e.target.querySelectorAll('img')].map(m => m.decode().catch(() => {})));
+    e.target.classList.add('drawn');
+  }), { threshold: .4 });
+  // الكاميرا تتحرك في اللقطات الظاهرة فقط
+  const cam = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
 
   // الأصفر يتنقل ببطء بين الفراغات عشوائيًا ويسمّيها. كل الأشكال 12 نقطة ليتحوّل بعضها إلى بعض
   const outline = pts => Array.from({ length: 12 }, (_, i) => pts[Math.floor(i * pts.length / 12)]).map(([x, y]) => `${(x / 24).toFixed(2)}% ${(y / 16.97).toFixed(2)}%`).join();
   const explain = pg => {
-    const list = ROOMS[pg.dataset.p], say = pg.querySelector('.say');
-    if (!pg.bag?.length) pg.bag = list.map((_, i) => i).filter(i => i !== pg.now).sort(() => Math.random() - .5);
-    const i = pg.now = pg.bag.pop(), [name, size, pts] = list[i];
+    const { names, areas } = shown.rooms[pg.dataset.p], list = areas || shown.rooms[pg.dataset.p], say = pg.querySelector('.say');
+    // الاسم المتكرر في أكثر من فيلا يظهر مرة في كل دورة، في موضع عشوائي من مواضعه
+    if (!pg.bag?.length) pg.bag = (areas ? names.map((_, k) => any(list.flatMap(([no], i) => no === k + 1 ? [i] : []))) : list.map((_, i) => i)).filter(i => i !== pg.now).sort(() => Math.random() - .5);
+    const i = pg.now = pg.bag.pop(), at = list[i], [name, size, pts] = areas ? [names[at[0] - 1], '', at[1]] : at;
     pg.querySelector('.lit').style.clipPath = `polygon(${outline(pts)})`;
-    pg.style.setProperty('--row', i);
+    pg.style.setProperty('--row', areas ? at[0] - 1 : i);
     pg.classList.remove('told');
     setTimeout(() => { say.firstChild.textContent = name; say.lastChild.textContent = size && size + ' م'; pg.classList.add('lively', 'told'); }, calm || !pg.classList.contains('lively') ? 0 : 900);
   };
   const guide = () => {
-    if ($('#villaView').hidden || document.hidden || moving) return;
+    if ($('#showView').hidden || document.hidden || moving) return;
     // مخطط واحد فقط يتحرك: الأقرب إلى وسط الشاشة
     const off = pg => { const r = pg.getBoundingClientRect(); return Math.abs(r.top + r.bottom - innerHeight) / 2; };
-    const pg = [...document.querySelectorAll(zoom.open ? '#zoom [data-p]' : '#villa [data-p]')].sort((a, b) => off(a) - off(b))[0];
+    const pg = [...document.querySelectorAll(zoom.open ? '#zoom [data-p]' : '#deck [data-p]')].sort((a, b) => off(a) - off(b))[0];
     if (!pg || !zoom.open && off(pg) > innerHeight * .6 || pg.classList.contains('wait') && !pg.classList.contains('drawn')) return;
     // أول فراغ بعد أن يكتمل الرسم، ثم واحد كل ست ثوان
     const t = performance.now();
@@ -252,17 +202,19 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     return `<${tag}${href ? ` href="${href}" target="_blank" rel="noopener"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>${t}</${tag}>`;
   }).join('');
 
-  // الصفحات: الرئيسية، والفيلا (#villa و #plans)
+  // الصفحات: الرئيسية، وصفحة العرض لكل مشروع (#villa مثلًا، و#plans لمخططات أول مشروع)
   let trip = 0, first = true; // كل انتقال جديد يلغي الذي قبله
   const route = () => {
     trip++;
     moving = false;
-    const jump = first, was = $('#homeView').hidden;
+    const jump = first, was = $('#homeView').hidden, before = shown;
     first = false;
-    const id = location.hash.slice(1), onVilla = id === 'villa' || id === 'plans';
+    const id = location.hash.slice(1), project = id === 'plans' ? PROJECTS[0] : PROJECTS.find(p => p.id === id);
     // قسم التواصل مشترك، فيبقى الزائر في صفحته
-    if (id !== 'contact') { $('#villaView').hidden = !onVilla; $('#homeView').hidden = $('#home').hidden = onVilla; }
-    if (CINEMA && !jump && was !== $('#homeView').hidden) {
+    if (id !== 'contact') { $('#showView').hidden = !project; $('#homeView').hidden = $('#home').hidden = !!project; }
+    if (project) present(project);
+    const turned = was !== $('#homeView').hidden || !!project && project !== before;
+    if (CINEMA && !jump && turned) {
       $('#cut')?.remove();
       const cut = document.createElement('div');
       cut.id = 'cut';
@@ -272,12 +224,12 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     track();
     if (zoom.open) zoom.close();
     // داخل الصفحة نفسها ننزل بنعومة، وعند تبدّل الصفحة ننتقل مباشرة
-    if (id === 'villa' && !calm && (was !== $('#homeView').hidden || jump)) {
+    if (project && id !== 'plans' && !calm && (turned || jump)) {
       face.classList.remove('play');
       face.offsetWidth;
       face.classList.add('play');
     }
-    if (id) glide(id === 'villa' || id === 'home' ? null : document.getElementById(id), jump || was !== $('#homeView').hidden);
+    if (id) glide(id === project?.id || id === 'home' ? null : document.getElementById(id), jump || turned);
   };
   // نزول ناعم إلى القسم (أو أعلى الصفحة). لمسة الزائر توقفه
   const glide = (el, instant) => {
@@ -338,15 +290,15 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
-    // في img/intro.jpg ثماني لقطات، ولكل ظهور لون عشوائي
+    // في img/intro.jpg اثنتا عشرة لقطة، ولكل ظهور لون عشوائي
     const win = intro.firstElementChild, sheet = new Image();
-    win.innerHTML = '<b></b>'.repeat(8);
+    win.innerHTML = '<b></b>'.repeat(12);
     const cells = [...win.children];
     let cell, ink, top = 0, old;
     const show = () => {
       const next = any(cells.filter(c => c !== cell && c !== old)), was = cell;
       ink = any(INKS.filter(c => c !== ink));
-      Object.assign(next.style, { backgroundColor: ink, backgroundPositionY: cells.indexOf(next) / 7 * 100 + '%', zIndex: ++top });
+      Object.assign(next.style, { backgroundColor: ink, backgroundPositionY: cells.indexOf(next) / (cells.length - 1) * 100 + '%', zIndex: ++top });
       next.className = 'in';
       old = was;
       cell = next;
