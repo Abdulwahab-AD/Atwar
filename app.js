@@ -16,12 +16,57 @@ const SERVICES = [
 // تصنيفات المشاريع كما تظهر فوق الصور
 const TYPES = ['سكني', 'تجاري', 'مساجد', 'لاندسكيب'];
 
-// عرض الفيلا من ملف ATWAR_architecture_drawings_A3_v79.pdf كما هو، صفحة صفحة (img/deck/<رقم الصفحة>).
-// الصور ملف واحد. واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران أو المناسيب، c الرسم
+// عرض الفيلا من ملف ATWAR_architecture_drawings_A3_v79.pdf صفحة صفحة بلا لوحات الواجهات والموقع العام، والأدوار من الأرضي إلى السطح (img/deck/<رقم الصفحة>).
+// صفحات الصور: الصورة، وفوقها t كتابة الصفحة. واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران، c الرسم
 const DECK = [
-  ['غلاف فيلا الفناء'], ['الواجهة الأمامية'], ['الواجهة من الشارع بدون السور'], ['تفاصيل المدخل'], ['الفناء المفتوح'], ['منظور الزاوية'], ['الشرائح الخشبية'], ['الواجهة الخلفية'], ['مدخل المواقف'],
-  ['مخطط السطح', 'floor'], ['مخطط الدور الأول', 'floor'], ['مخطط الدور الأرضي', 'floor'], ['الموقع العام', 'free'],
-  ...[1, 2, 3, 4, 5, 6].map(n => [`الواجهة E0${n}`, 'elev']), ['واجهة السور E01', 'elev'], ['واجهة السور E03', 'elev'], ['تفاصيل السور', 'free'], ['واجهتا السور الأمامية والخلفية', 'free']];
+  [1, 'غلاف فيلا الفناء'], [2, 'الواجهة الأمامية'], [3, 'الواجهة من الشارع بدون السور'], [4, 'تفاصيل المدخل'], [5, 'الفناء المفتوح'], [6, 'منظور الزاوية'], [7, 'الشرائح الخشبية'], [8, 'الواجهة الخلفية'], [9, 'مدخل المواقف'],
+  [12, 'مخطط الدور الأرضي'], [11, 'مخطط الدور الأول'], [10, 'مخطط السطح']];
+// غرف المخططات على اللوحة (2400 × 1697): الاسم، المقاس، ثم نقاط الحدود. الترتيب نفسه في جدول اللوحة
+const ROOMS = {
+  10: [
+    ['الدرج', '3.7 × 4.9', [[940, 633], [1069, 633], [1069, 802], [940, 802]]],
+    ['المصعد', '1.8 × 1.8', [[940, 871], [1003, 871], [1003, 932], [940, 932]]],
+    ['فناء مفتوح', '', [[858, 637], [930, 637], [930, 928], [858, 928]]],
+    ['تراس السطح', '', [[929, 470], [1166, 470], [1166, 514], [1294, 514], [1294, 425], [1496, 425], [1496, 1150], [1298, 1150], [1298, 873], [1074, 873], [1074, 625], [929, 625]]],
+    ['سطح منخفض', '', [[940, 941], [1065, 941], [1065, 1139], [940, 1139]]],
+  ],
+  11: [
+    ['غرفة نوم 1', '4 × 4.5', [[1225, 514], [1362, 514], [1362, 668], [1225, 668]]],
+    ['غرفة نوم 2', '4.2 × 4.2', [[1003, 470], [1148, 470], [1148, 613], [1003, 613]]],
+    ['غرفة نوم 3', '5 × 4', [[1368, 987], [1542, 987], [1542, 1124], [1368, 1124]]],
+    ['غرفة النوم الرئيسية', '5 × 5.5', [[1368, 426], [1542, 426], [1542, 618], [1368, 618]]],
+    ['غرفة ملابس', '5 × 4.05', [[1368, 624], [1542, 624], [1542, 763], [1432, 763], [1432, 716], [1368, 716]]],
+    ['غرفة ملابس', '1.8 × 3.55', [[1368, 857], [1432, 857], [1432, 978], [1368, 978]]],
+    ['حمّام', '3 × 4', [[1439, 772], [1542, 772], [1542, 908], [1439, 908]]],
+    ['حمّام', '3 × 1.8', [[1439, 917], [1542, 917], [1542, 978], [1439, 978]]],
+    ['حمّام', '1.8 × 2.5', [[1157, 470], [1216, 470], [1216, 554], [1157, 554]]],
+    ['صالة العائلة', '6.5 × 5', [[1137, 677], [1364, 677], [1364, 849], [1137, 849]]],
+    ['غسيل', '1.8 × 3', [[1003, 926], [1065, 926], [1065, 1029], [1003, 1029]]],
+    ['مستودع', '3.6 × 2.55', [[1003, 1038], [1126, 1038], [1126, 1124], [1003, 1124]]],
+    ['الدرج', '3.7 × 4.9', [[1003, 620], [1131, 620], [1131, 791], [1003, 791]]],
+    ['المصعد', '1.8 × 1.8', [[1003, 857], [1065, 857], [1065, 919], [1003, 919]]],
+    ['فناء مفتوح', '', [[919, 624], [992, 624], [992, 915], [919, 915]]],
+  ],
+  12: [
+    ['المدخل الأمامي', '', [[1265, 369], [1350, 369], [1350, 514], [1265, 514]]],
+    ['بهو المدخل', '2.2 × 3.9', [[1275, 525], [1352, 525], [1352, 659], [1275, 659]]],
+    ['المجلس', '5 × 7', [[1358, 435], [1532, 435], [1532, 679], [1358, 679]]],
+    ['غرفة الطعام', '5.8 × 4.2', [[918, 479], [1119, 479], [1119, 624], [918, 624]]],
+    ['دورة مياه', '1.9 × 1.6', [[1127, 624], [1191, 624], [1191, 679], [1127, 679]]],
+    ['مغاسل', '2 × 1.6', [[1193, 624], [1268, 624], [1268, 679], [1193, 679]]],
+    ['المعيشة والمطبخ المفتوح', '9.7 × 5', [[1127, 688], [1464, 688], [1464, 862], [1127, 862]]],
+    ['الدرج', '3.7 × 4.9', [[991, 633], [1119, 633], [1119, 802], [991, 802]]],
+    ['المصعد', '1.8 × 1.8', [[991, 868], [1053, 868], [1053, 928], [991, 928]]],
+    ['فناء مفتوح', '', [[914, 635], [980, 635], [980, 928], [914, 928]]],
+    ['مطبخ الخدمة', '6 × 5.75', [[905, 939], [1116, 939], [1116, 1137], [905, 1137]]],
+    ['مستودع', '6.18 × 2', [[901, 1148], [1116, 1148], [1116, 1214], [901, 1214]]],
+    ['غرفة معيشة', '5 × 4.2', [[1358, 970], [1532, 970], [1532, 1115], [1358, 1115]]],
+    ['بهو جانبي', '3 × 2.7', [[1358, 871], [1464, 871], [1464, 961], [1358, 961]]],
+    ['دورة مياه', '1.8 × 1.7', [[1472, 811], [1533, 811], [1533, 871], [1472, 871]]],
+    ['مغاسل', '1.8 × 2.4', [[1472, 877], [1533, 877], [1533, 961], [1472, 961]]],
+    ['المواقف', '6 × 6', [[1125, 1016], [1343, 1016], [1343, 1216], [1125, 1216]]],
+  ],
+};
 
 // كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
 // الأنواع: t خشب، w ماء. المسقط والواجهة في صفحة المشروع يُرسمان من هذه الأرقام.
@@ -107,10 +152,13 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   addEventListener('resize', track);
 
   // عرض الفيلا
+  let moving;
   const deck = $('#villa'), zoom = $('#zoom');
-  deck.insertAdjacentHTML('beforeend', DECK.map(([t, kind], i) => {
-    const n = i + 1, img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697"${n > 2 ? ' loading="lazy"' : ''}>`;
-    return `<button class="pg ${kind || ''}"${n === 10 ? ' id="plans"' : ''}>${!kind ? img(n + '', t) : img(n + 'a', t) + (kind === 'free' ? '' : img(n + 'b', '')) + img(n + 'c', '')}</button>`;
+  deck.insertAdjacentHTML('beforeend', DECK.map(([n, t]) => {
+    const floor = ROOMS[n], img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697"${n > 2 ? ' loading="lazy"' : ''}>`;
+    const inside = n === 1 ? img('1', t) : !floor ? `<span class="ph">${img(n + '', t)}</span>${img(n + 't', '')}` :
+      `<i class="lit"></i><i class="row"></i>${img(n + 'a', t)}${img(n + 'b', '')}${img(n + 'c', '')}<span class="say"><b></b><bdi></bdi></span>`;
+    return `<button class="pg ${floor ? 'floor' : n > 1 ? 'film' : ''}"${floor ? ` data-p="${n}"` : ''}${n === 12 ? ' id="plans"' : ''}>${inside}</button>`;
   }).join(''));
   // ضغطة تكبّر اللوحة، وضغطة ترجعها
   deck.onclick = e => {
@@ -118,7 +166,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     if (!pg) return;
     const r = pg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, big = pg.cloneNode(true);
     big.removeAttribute('id');
-    big.className = 'pg';
+    big.classList.remove('wait', 'drawn');
     big.querySelectorAll('img').forEach(m => m.removeAttribute('loading'));
     zoom.replaceChildren(big);
     zoom.showModal();
@@ -130,11 +178,37 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     const pen = new IntersectionObserver(list => list.forEach(async e => {
       if (!e.isIntersecting) return;
       pen.unobserve(e.target);
-      await Promise.all([...e.target.children].map(m => m.decode().catch(() => {})));
+      await Promise.all([...e.target.querySelectorAll('img')].map(m => m.decode().catch(() => {})));
       e.target.classList.add('drawn');
-    }), { threshold: .45 });
-    deck.querySelectorAll('.floor,.elev,.free').forEach(p => { p.classList.add('wait'); pen.observe(p); });
+    }), { threshold: .4 });
+    deck.querySelectorAll('.film,.floor').forEach(p => { p.classList.add('wait'); pen.observe(p); });
   }
+
+  // الأصفر يتنقل ببطء بين الفراغات عشوائيًا ويسمّيها. كل الأشكال 12 نقطة ليتحوّل بعضها إلى بعض
+  const outline = pts => Array.from({ length: 12 }, (_, i) => pts[Math.floor(i * pts.length / 12)]).map(([x, y]) => `${(x / 24).toFixed(2)}% ${(y / 16.97).toFixed(2)}%`).join();
+  const explain = pg => {
+    const list = ROOMS[pg.dataset.p], say = pg.querySelector('.say');
+    if (!pg.bag?.length) pg.bag = list.map((_, i) => i).filter(i => i !== pg.now).sort(() => Math.random() - .5);
+    const i = pg.now = pg.bag.pop(), [name, size, pts] = list[i];
+    pg.querySelector('.lit').style.clipPath = `polygon(${outline(pts)})`;
+    pg.style.setProperty('--row', i);
+    pg.classList.remove('told');
+    setTimeout(() => { say.firstChild.textContent = name; say.lastChild.textContent = size && size + ' م'; pg.classList.add('lively', 'told'); }, calm || !pg.classList.contains('lively') ? 0 : 900);
+  };
+  const guide = () => {
+    if ($('#villaView').hidden || document.hidden || moving) return;
+    // مخطط واحد فقط يتحرك: الأقرب إلى وسط الشاشة
+    const off = pg => { const r = pg.getBoundingClientRect(); return Math.abs(r.top + r.bottom - innerHeight) / 2; };
+    const pg = [...document.querySelectorAll(zoom.open ? '#zoom [data-p]' : '#villa [data-p]')].sort((a, b) => off(a) - off(b))[0];
+    if (!pg || !zoom.open && off(pg) > innerHeight * .6 || pg.classList.contains('wait') && !pg.classList.contains('drawn')) return;
+    // أول فراغ بعد أن يكتمل الرسم، ثم واحد كل ست ثوان
+    const t = performance.now();
+    pg.next ??= t + (pg.classList.contains('wait') ? 3000 : 600);
+    if (t < pg.next || calm && pg.now >= 0) return;
+    pg.next = t + 6000;
+    explain(pg);
+  };
+  setInterval(guide, 250);
 
   // الأعمال وتصنيفها
   $('#grid').innerHTML = [{ id: 'villa', name: 'فيلا الفناء', type: 'سكني' }, ...PROJECTS].map(m =>
@@ -173,7 +247,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     setTimeout(() => { old.forEach(o => o.remove()); f.busy = false; }, calm ? 0 : CINEMA ? 1650 : 900);
   };
   shots.forEach(swap);
-  let moving = false; // لا تتبدل الصور ولا يدور المجسم أثناء النزول
+  moving = false; // لا تتبدل الصور ولا يدور المجسم أثناء النزول
   const tick = () => {
     if (!moving && !document.hidden && !$('#homeView').hidden && !$('#dlg').open) {
       const seen = shots.filter(onScreen);
