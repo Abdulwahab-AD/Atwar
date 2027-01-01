@@ -588,7 +588,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
         // يصفو الداخل وتبقى الخطوط خفيفة
         dark.canvas.classList.add('clear');
         pen.canvas.classList.add('soft');
-        setTimeout(end, 250);
+        setTimeout(() => { if (!done) sound.black(); end(); }, 250);
       };
       requestAnimationFrame(step);
     };
