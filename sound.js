@@ -1,8 +1,8 @@
 'use strict';
-/* صوت الموقع، مولّد كله هنا بلا ملفات: افتتاحية سينمائية تنفتح بعدها جوقة، ثم يتلاشى كل شيء وينتهي.
-   وفوقها توقيع بقلم رصاص يكاد لا يُسمع، وخدشة رصاص قصيرة مع كل ضغطة.
+/* صوت الموقع، مولّد كله هنا بلا ملفات: افتتاحية سينمائية من ثانية واحدة (هواء، ضربة ناعمة، جوقة).
+   ومعها توقيع بقلم رصاص يكاد لا يُسمع، وخدشة رصاص قصيرة مع كل ضغطة.
    score(ctx, out) يجدول المقطوعة كاملة. setupSound(button) يربطها بالصفحة. */
-const HOLD = 5.5, LENGTH = 13; // متى يبدأ التلاشي، ومتى ينتهي الصوت (ثوانٍ من الضغطة)
+const HOLD = .7, GONE = 1.1, LENGTH = 1.9; // بالثواني من الضغطة: يبدأ تلاشي السينمائي، يختفي، وينتهي التوقيع
 const LEVEL = { film: .19, sign: .05, tap: .085 }; // مستويات الأصوات
 // خدشة رصاص على ورق: ضجيج محبّب، نبرته تتبع سرعة اليد
 const scratch = (ctx, to, t, dur, vol, pitch, pan = 0) => {
@@ -18,7 +18,7 @@ const scratch = (ctx, to, t, dur, vol, pitch, pan = 0) => {
   src.connect(tone); tone.connect(body); body.connect(env); env.connect(side); side.connect(to);
   src.start(t, Math.random() * .9); src.stop(t + dur + .02);
 };
-// توقيع: حروف سريعة من اليمين لليسار، ثم سحبة تحتها ونقطة، وينتهي قبل الضربة
+// توقيع: حروف سريعة من اليمين لليسار، ثم سحبة تحتها ونقطة أخيرة بعد أن يهدأ السينمائي
 const sign = (ctx, to, t) => {
   [[0, .15, 2600], [.18, .09, 3600], [.3, .12, 3100], [.45, .07, 4000], [.55, .17, 2900], [.84, .46, 2300], [1.4, .035, 3400]]
     .forEach(([at, dur, pitch], i) => scratch(ctx, to, t + at, dur, LEVEL.sign * (i === 5 ? .8 : 1), pitch, .35 - .7 * Math.min(1, at / 1.1)));
@@ -55,32 +55,24 @@ const score = (ctx, out) => {
     vib.frequency.value = 4.3 + Math.random() * .8; depth.gain.value = 5; vib.connect(depth); vib.start(t); vib.stop(end);
     for (const c of [-9, 2, 8]) depth.connect(osc('sawtooth', hz(note), t, end, pan, c).detune);
   };
-  // نغمة زجاجية بعيدة ومتباعدة
-  const bell = (note, t, vol) => {
-    const env = ctx.createGain();
-    env.connect(wet); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(vol, t + .04); env.gain.exponentialRampToValueAtTime(.0001, t + 4);
-    osc('sine', hz(note), t, t + 4, env); osc('sine', hz(note) * 2.003, t, t + 4, gain(.18, env));
-  };
-  // الافتتاحية: هواء يتصاعد، ثم ضربة عميقة تنفتح بعدها الجوقة
+  // الافتتاحية: هواء يتصاعد، ثم ضربة عميقة مع الجوقة
   const open = t => {
-    const hit = t + 1.5, n = ctx.createBufferSource(), air = ctx.createGain(), sweep = filter('lowpass', 120, .8, air);
+    const hit = t + .35, n = ctx.createBufferSource(), air = ctx.createGain(), sweep = filter('lowpass', 120, .8, air);
     n.buffer = noise; n.connect(sweep); air.connect(dry); air.connect(wet); n.start(t); n.stop(t + 4);
-    sweep.frequency.setValueAtTime(120, t); sweep.frequency.exponentialRampToValueAtTime(700, hit); sweep.frequency.exponentialRampToValueAtTime(90, hit + 1.6);
-    air.gain.setValueAtTime(0, t); air.gain.linearRampToValueAtTime(.09, hit); air.gain.exponentialRampToValueAtTime(.0005, hit + 2);
+    sweep.frequency.setValueAtTime(120, t); sweep.frequency.exponentialRampToValueAtTime(700, hit); sweep.frequency.exponentialRampToValueAtTime(90, hit + .7);
+    air.gain.setValueAtTime(0, t); air.gain.linearRampToValueAtTime(.09, hit); air.gain.exponentialRampToValueAtTime(.0005, hit + .8);
     const boom = both(0), o = osc('sine', 92, hit, hit + 5, boom), h = osc('triangle', 184, hit, hit + 3, gain(.12, boom));
     for (const [x, f] of [[o, 92], [h, 184]]) { x.frequency.setValueAtTime(f, hit); x.frequency.exponentialRampToValueAtTime(f * .42, hit + .7); }
-    boom.gain.setValueAtTime(0, hit); boom.gain.linearRampToValueAtTime(.42, hit + .09); boom.gain.exponentialRampToValueAtTime(.0005, hit + 4.5);
-    [38, 50, 57].forEach(x => sing(x, hit - .2, 9, .15, 2.2));
+    boom.gain.setValueAtTime(0, hit); boom.gain.linearRampToValueAtTime(.42, hit + .06); boom.gain.exponentialRampToValueAtTime(.0005, hit + 4.5);
+    [38, 50, 57].forEach(x => sing(x, t, 1.6, .15, .4));
   };
 
   const t = ctx.currentTime + .08;
   open(t);
   sign(ctx, ctx.destination, t + .1);
-  [50, 57, 62, 64].forEach((n, i) => sing(n, t + 3.2 + i * .35, 11, i ? .085 : .12, 2.5));
-  bell(74, t + 5, .014);
-  bell(69, t + 7.5, .012);
   out.gain.setValueAtTime(out.gain.value, t + HOLD);
-  out.gain.setTargetAtTime(0, t + HOLD, 1.6);
+  out.gain.linearRampToValueAtTime(out.gain.value * .25, t + HOLD + (GONE - HOLD) * .5);
+  out.gain.linearRampToValueAtTime(0, t + GONE);
 };
 
 const setupSound = button => {

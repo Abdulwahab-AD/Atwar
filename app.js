@@ -407,7 +407,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // المجسم يبدأ بعد المقدمة، ويتوقف إذا خرج من الشاشة
   startModel($('#model'), () => !moving && !document.hidden && !$('#intro') && !$('#dlg').open && !$('#home').hidden && $('#home').getBoundingClientRect().bottom > 120, calm);
 
-  // المقدمة: تنفتح فتحة الشعار وتتبدل داخلها اللقطات عشوائيًا ببطء إلى أن يضغط الزائر. الضغطة تبدأ الصوت، ومع ضربته يسودّ الشعار وينكشف الموقع.
+  // المقدمة: تنفتح فتحة الشعار وتتبدل داخلها اللقطات عشوائيًا ببطء إلى أن يضغط الزائر. الضغطة تبدأ الصوت، ومعه يسودّ الشعار وينكشف الموقع.
   const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
@@ -465,10 +465,10 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       if (entered || e.type === 'keydown' && (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey)) return;
       entered = true;
       intro.classList.add('enter');
-      // ننتظر الضربة في الافتتاحية، وبلا صوت ندخل مباشرة
+      // الستارة تنفتح مع بداية الصوت، وبلا صوت مباشرة
       if (!sound.on()) return end();
       // إن تأخر الصوت أكثر من ثانية لا ننتظره
-      Promise.race([sound.start, new Promise(go => setTimeout(go, 1000))]).then(() => setTimeout(end, 1150));
+      Promise.race([sound.start, new Promise(go => setTimeout(go, 1000))]).then(end);
     };
     sheet.src = 'img/intro.jpg';
     sheet.decode().then(start, end);
