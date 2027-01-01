@@ -450,37 +450,63 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
       const r = $('.hero h1 svg').getBoundingClientRect();
       Object.assign(win.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     };
-    // السكتش: سواد فوق الشعار يمسحه تهشير الرصاص فتظهر اللقطات، وخطوط الحدود تُسحب معه وتتجاوز الزوايا
+    // السكتش: سواد فوق الشعار تشقّه جدران مخطط ينقسم وينقسم حتى يمتلئ فتظهر اللقطات، وخطوط الحدود تُسحب معه وتتجاوز الزوايا
     const sketch = () => {
       const r = win.getBoundingClientRect(), u = r.width / 1432, m = 26, w = r.width + m * 2, h = r.height + m * 2, dpr = Math.min(devicePixelRatio, 2);
       const layer = () => {
         const c = document.createElement('canvas'), g = c.getContext('2d');
         c.width = w * dpr; c.height = h * dpr;
         Object.assign(c.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: w + 'px', height: h + 'px' });
-        g.scale(dpr, dpr); g.lineCap = 'round';
+        g.scale(dpr, dpr); g.lineCap = 'butt';
         intro.append(c);
         return g;
       };
       const dark = layer(), pen = layer(), line = (g, x0, y0, x1, y1, bend = 0) => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2 + bend, x1, y1); g.stroke(); };
       dark.fillRect(0, 0, w, h);
       dark.globalCompositeOperation = 'destination-out';
-      // التهشير: خطوط مائلة متلاصقة ذهابًا وإيابًا
-      const gap = 2.6, lean = r.height * .42, hatch = Math.ceil((r.width + lean) / gap);
+      // المخطط: كل فراغ يقسمه جدار (وفي الكبار فتحة باب وقوسها)، والأصغر يُملأ. الأيسر يسبق
+      const cuts = [];
+      const split = (x, y, w, h, d) => {
+        const at = (x + w / 2) / r.width * .42 + d * .048, tall = w > h * rnd(.8, 1.25), side = tall ? w : h;
+        if (side < 5 || d > 11) return cuts.push({ at: at + rnd(0, .05), room: [m + x, m + y, w, h] });
+        const c = side * rnd(.34, .66), len = tall ? h : w, door = len > 16 ? Math.min(9, len * .22) : 0, gap = rnd(.15, .7) * (len - door);
+        cuts.push({ at, d, tall, x: m + x + (tall ? c : 0), y: m + y + (tall ? 0 : c), len, door, gap, v: 0 });
+        if (tall) { split(x, y, c, h, d + 1); split(x + c, y, w - c, h, d + 1); } else { split(x, y, w, c, d + 1); split(x, y + c, w, h - c, d + 1); }
+      };
+      split(0, 0, r.width, r.height, 0);
+      cuts.sort((a, b) => a.at - b.at);
+      // يشق من الجدار ما بين v0 و v1 متخطيًا فتحة الباب
+      const wall = (e, v0, v1) => {
+        dark.globalAlpha = e.d < 4 ? .9 : .65; dark.lineWidth = Math.max(.6, 1.7 - e.d * .18);
+        const part = (a, b) => { if (b > a) e.tall ? line(dark, e.x, e.y + a, e.x, e.y + b) : line(dark, e.x + a, e.y, e.x + b, e.y); };
+        const a = v0 * e.len, b = v1 * e.len;
+        part(a, Math.min(b, e.gap)); part(Math.max(a, e.gap + e.door), b);
+        if (v1 === 1 && e.door) {
+          dark.globalAlpha = .3; dark.lineWidth = .6; dark.beginPath();
+          e.tall ? dark.arc(e.x, e.y + e.gap, e.door, 0, Math.PI / 2) : dark.arc(e.x + e.gap, e.y, e.door, 0, Math.PI / 2);
+          dark.stroke();
+        }
+      };
       // الحدود: كل ضلع يبدأ حين يصل القلم إليه، ويُسحب مرتين
       const P = [[0, 0, 51, 0], [0, 342, 51, 342], [0, 342, 0, 0], [51, 0, 51, 342], [75, 8, 376, 8], [75, 324, 75, 8], [75, 324, 376, 8], [91, 342, 381, 28], [91, 342, 381, 342], [381, 28, 381, 342], [395, 22, 1400, 342], [395, 342, 395, 22], [395, 342, 1400, 342], [440, 8, 1432, 8], [440, 8, 1432, 332], [1432, 8, 1432, 332]];
       const edges = P.flatMap(([x0, y0, x1, y1]) => [0, 1].map(k => {
         const L = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / L, b = (y1 - y0) / L, over = rnd(2, 7), j = () => rnd(-.4, .4), at = Math.min(x0, x1) / 1432 * .62 + k * .05;
         return { at, for: .1 + L / 1432 * .28, k, p: [m + x0 * u - a * over + j(), m + y0 * u - b * over + j(), m + x1 * u + a * over + j(), m + y1 * u + b * over + j()] };
       }));
-      let n = 0, t0;
+      let n = 0, t0, live = [];
       const step = t => {
         if (done || !dark.canvas.isConnected) return;
-        const p = Math.min(1, (t - (t0 ??= t)) / 1700), q = Math.min(1, p / .94);
-        for (; n < (hatch + 34) * q; n++) for (let i = 0; i < 12; i++) {
-          const x = m + (n - Math.random() * 34) * gap + rnd(-1.6, 1.6), up = rnd(-3, 5), down = rnd(-3, 5);
-          dark.globalAlpha = rnd(.05, .2); dark.lineWidth = rnd(1, 3.6);
-          line(dark, x - lean, m + r.height + down, x, m - up, rnd(-1, 1));
+        const p = Math.min(1, (t - (t0 ??= t)) / 1300);
+        for (; n < cuts.length && (cuts[n].at <= p || p === 1); n++) {
+          const e = cuts[n];
+          if (e.room) { dark.globalAlpha = rnd(.55, .95); dark.fillRect(...e.room); } else live.push(e);
         }
+        live = live.filter(e => {
+          const v = p === 1 ? 1 : Math.min(1, (p - e.at) / .09);
+          if (v > e.v) wall(e, e.v, v);
+          e.v = v;
+          return v < 1;
+        });
         pen.clearRect(0, 0, w, h);
         for (const e of edges) {
           const v = Math.min(1, Math.max(0, (p - e.at) / e.for)), [x0, y0, x1, y1] = e.p;
