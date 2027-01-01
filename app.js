@@ -16,42 +16,12 @@ const SERVICES = [
 // تصنيفات المشاريع كما تظهر فوق الصور
 const TYPES = ['سكني', 'تجاري', 'مساجد', 'لاندسكيب'];
 
-const AREAS = [['الدور الأرضي', 290.14], ['الدور الأول', 267.47], ['دور السطح', 39.56]];
-
-const GALLERY = [
-  ['v3', 'المدخل'], ['v4', 'الفناء'], ['v5', 'الزاوية'],
-  ['v6', 'الحاجز الخشبي'], ['v7', 'الواجهة الخلفية'], ['v8', 'المواقف'],
-];
-
-// كل غرفة: الاسم، المقاس، ثم موضعها فوق الرسم (بنفس إحداثيات DRAW في plans.js)
-const PLANS = [
-  { id: 'ground', name: 'الأرضي', rooms: [
-    ['المدخل الأمامي', '', 419, 90, 496, 222], ['بهو المدخل', '2.2 × 3.9', 428, 232, 498, 354],
-    ['المجلس', '5 × 7', 504, 150, 662, 372], ['غرفة الطعام', '5.8 × 4.2', 104, 190, 286, 322],
-    ['دورة مياه', '1.9 × 1.6', 294, 322, 352, 372], ['مغاسل', '2 × 1.6', 354, 322, 422, 372],
-    ['المعيشة والمطبخ المفتوح', '9.7 × 5', 294, 380, 600, 538], ['الدرج', '3.7 × 4.9', 170, 330, 286, 484],
-    ['المصعد', '1.8 × 1.8', 170, 544, 226, 598], ['فناء مفتوح', '', 100, 332, 160, 598],
-    ['مطبخ الخدمة', '6 × 5.75', 92, 608, 284, 788], ['مستودع', '6.18 × 2', 88, 798, 284, 858],
-    ['غرفة معيشة', '5 × 4.2', 504, 636, 662, 768], ['بهو جانبي', '3 × 2.7', 504, 546, 600, 628],
-    ['دورة مياه', '1.8 × 1.7', 607, 492, 663, 546], ['مغاسل', '1.8 × 2.4', 607, 552, 663, 628],
-    ['المواقف', '6 × 6', 292, 678, 490, 860]] },
-  { id: 'first', name: 'الأول', rooms: [
-    ['غرفة نوم 1', '4 × 4.5', 382, 222, 506, 362], ['غرفة نوم 2', '4.2 × 4.2', 180, 182, 312, 312],
-    ['غرفة نوم 3', '5 × 4', 512, 652, 670, 776], ['غرفة النوم الرئيسية', '5 × 5.5', 512, 142, 670, 316],
-    ['غرفة ملابس', '5 × 4.05', 512, 322, 670, 448], ['غرفة ملابس', '1.8 × 3.55', 512, 534, 570, 644],
-    ['حمّام', '3 × 4', 576, 456, 670, 580], ['حمّام', '3 × 1.8', 576, 588, 670, 644],
-    ['حمّام', '1.8 × 2.5', 320, 182, 374, 258], ['صالة العائلة', '6.5 × 5', 302, 370, 508, 526],
-    ['غسيل', '1.8 × 3', 180, 596, 236, 690], ['مستودع', '3.6 × 2.55', 180, 698, 292, 776],
-    ['الدرج', '3.7 × 4.9', 180, 318, 296, 474], ['المصعد', '1.8 × 1.8', 180, 534, 236, 590],
-    ['فناء مفتوح', '', 104, 322, 170, 586]] },
-  { id: 'roof', name: 'السطح', rooms: [
-    ['الدرج', '3.7 × 4.9', 123, 330, 240, 484], ['المصعد', '1.8 × 1.8', 123, 546, 180, 602],
-    ['فناء مفتوح', '', 48, 334, 114, 598], ['تراس السطح', '', 113, 141, 628, 800, [[113, 182], [328, 182], [328, 222], [445, 222], [445, 141], [628, 141], [628, 800], [448, 800], [448, 548], [245, 548], [245, 323], [113, 323]]],
-    ['سطح منخفض', '', 123, 610, 236, 790]] },
-  { id: 'site', name: 'الموقع العام', rooms: [
-    ['المدخل الأمامي', '', 416, 100, 492, 186], ['السطح الرئيسي', '', 160, 147, 675, 804, [[160, 188], [375, 188], [375, 227], [492, 227], [492, 147], [675, 147], [675, 804], [494, 804], [494, 553], [295, 553], [295, 327], [160, 327]]], ['سطح الدرج', '', 160, 327, 295, 615],
-    ['فناء مفتوح', '', 90, 338, 160, 604], ['المواقف', '6 × 6', 292, 640, 494, 802], ['المدخل الخلفي', '', 496, 806, 660, 866]] },
-];
+// عرض الفيلا من ملف ATWAR_architecture_drawings_A3_v79.pdf كما هو، صفحة صفحة (img/deck/<رقم الصفحة>).
+// الصور ملف واحد. واللوحات طبقات شفافة مجموعها اللوحة الأصلية: a ثابتة (العنوان والجدول)، b الجدران أو المناسيب، c الرسم
+const DECK = [
+  ['غلاف فيلا الفناء'], ['الواجهة الأمامية'], ['الواجهة من الشارع بدون السور'], ['تفاصيل المدخل'], ['الفناء المفتوح'], ['منظور الزاوية'], ['الشرائح الخشبية'], ['الواجهة الخلفية'], ['مدخل المواقف'],
+  ['مخطط السطح', 'floor'], ['مخطط الدور الأول', 'floor'], ['مخطط الدور الأرضي', 'floor'], ['الموقع العام', 'free'],
+  ...[1, 2, 3, 4, 5, 6].map(n => [`الواجهة E0${n}`, 'elev']), ['واجهة السور E01', 'elev'], ['واجهة السور E03', 'elev'], ['تفاصيل السور', 'free'], ['واجهتا السور الأمامية والخلفية', 'free']];
 
 // كتل المشاريع بالمتر: [x, y, z, عرض, عمق, ارتفاع, نوع]
 // الأنواع: t خشب، w ماء. المسقط والواجهة في صفحة المشروع يُرسمان من هذه الأرقام.
@@ -136,39 +106,35 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   addEventListener('scroll', track, { passive: true });
   addEventListener('resize', track);
 
-  // السور
-  $('#fence').addEventListener('input', e => $('#cmp').style.setProperty('--c', e.target.value));
-
-  // المساحات
-  const total = AREAS.reduce((s, a) => s + a[1], 0);
-  $('#areas').innerHTML = AREAS.map(([k, v]) => `<div><dt>${k}</dt><dd><bdi>${v.toFixed(2)}</bdi> م²</dd><i style="width:${v / AREAS[0][1] * 100}%"></i></div>`).join('') +
-    `<div class="sum"><dt>الإجمالي</dt><dd><bdi>${total.toFixed(2)}</bdi> م²</dd></div>`;
-
-  // المعرض
-  const gal = $('#gal');
-  gal.innerHTML = GALLERY.map(([f, t]) => `<figure><div class="grain"><img src="img/${f}.jpg" alt="${t}" width="1382" height="1536" loading="lazy"></div><figcaption>${t}</figcaption></figure>`).join('');
-  const move = d => gal.scrollBy({ left: -d * (gal.firstChild.offsetWidth + 14), behavior: calm ? 'auto' : 'smooth' });
-  $('#gNext').onclick = () => move(1); $('#gPrev').onclick = () => move(-1);
-  gal.addEventListener('keydown', e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); move(d); } });
-
-  // المخططات
-  const sheet = $('#sheet'), rooms = $('#rooms');
-  const pick = i => document.querySelectorAll('#sheet button,#rooms button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
-  const showPlan = p => {
-    const d = DRAW[p.id];
-    document.querySelectorAll('#planTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id));
-    sheet.style.aspectRatio = `${d.w}/936`;
-    sheet.innerHTML = p.rooms.map(([t, , x, y, X, Y, shape], i) =>
-      `<button tabindex="-1" data-i="${i}" aria-label="${t}" style="left:${x / d.w * 100}%;top:${y / 9.36}%;width:${(X - x) / d.w * 100}%;height:${(Y - y) / 9.36}%${shape ? `;clip-path:polygon(${shape.map(([a, b]) => `${(a - x) / (X - x) * 100}% ${(b - y) / (Y - y) * 100}%`)})` : ''}">${i + 1}</button>`).join('') +
-      `<svg viewBox="0 0 ${d.w} 936" role="img" aria-label="مخطط ${p.name}"><path class="thin" d="${d.thin}"/>${d.line ? `<path class="line" d="${d.line}"/>` : ''}<path class="wall" fill-rule="evenodd" d="${d.wall}"/></svg>`;
-    rooms.innerHTML = p.rooms.map(([t, s], i) => `<li><button data-i="${i}"><b>${i + 1}</b><span>${t}</span><span>${s}</span></button></li>`).join('');
-    pick({ ground: 6, first: 9, roof: 3, site: 1 }[p.id]);
+  // عرض الفيلا
+  const deck = $('#villa'), zoom = $('#zoom');
+  deck.insertAdjacentHTML('beforeend', DECK.map(([t, kind], i) => {
+    const n = i + 1, img = (f, alt) => `<img${f.slice(-1) > '9' ? ` class="${f.slice(-1)}"` : ''} src="img/deck/${f}.webp" alt="${alt}" width="2400" height="1697"${n > 2 ? ' loading="lazy"' : ''}>`;
+    return `<button class="pg ${kind || ''}"${n === 10 ? ' id="plans"' : ''}>${!kind ? img(n + '', t) : img(n + 'a', t) + (kind === 'free' ? '' : img(n + 'b', '')) + img(n + 'c', '')}</button>`;
+  }).join(''));
+  // ضغطة تكبّر اللوحة، وضغطة ترجعها
+  deck.onclick = e => {
+    const pg = e.target.closest('.pg');
+    if (!pg) return;
+    const r = pg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, big = pg.cloneNode(true);
+    big.removeAttribute('id');
+    big.className = 'pg';
+    big.querySelectorAll('img').forEach(m => m.removeAttribute('loading'));
+    zoom.replaceChildren(big);
+    zoom.showModal();
+    zoom.scrollTo({ left: e.detail ? big.offsetWidth * fx - innerWidth / 2 : 0, top: e.detail ? big.offsetHeight * fy - innerHeight / 2 : 0, behavior: 'instant' });
   };
-  for (const box of [sheet, rooms]) for (const ev of ['pointerover', 'click', 'focusin'])
-    box.addEventListener(ev, e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });
-  $('#planTabs').innerHTML = PLANS.map(p => `<button data-id="${p.id}">${p.name}</button>`).join('');
-  $('#planTabs').onclick = e => { const p = PLANS.find(p => p.id === e.target.dataset.id); if (p) showPlan(p); };
-  showPlan(PLANS[0]);
+  zoom.onclick = () => zoom.close();
+  // كل لوحة ترسم نفسها مرة واحدة عند الوصول إليها
+  if (!calm) {
+    const pen = new IntersectionObserver(list => list.forEach(async e => {
+      if (!e.isIntersecting) return;
+      pen.unobserve(e.target);
+      await Promise.all([...e.target.children].map(m => m.decode().catch(() => {})));
+      e.target.classList.add('drawn');
+    }), { threshold: .45 });
+    deck.querySelectorAll('.floor,.elev,.free').forEach(p => { p.classList.add('wait'); pen.observe(p); });
+  }
 
   // الأعمال وتصنيفها
   $('#grid').innerHTML = [{ id: 'villa', name: 'فيلا الفناء', type: 'سكني' }, ...PROJECTS].map(m =>
@@ -285,6 +251,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
     track();
     if (i >= 0) return open(i);
     if (dlg.open) dlg.close();
+    if (zoom.open) zoom.close();
     // داخل الصفحة نفسها ننزل بنعومة، وعند تبدّل الصفحة ننتقل مباشرة
     if (id) glide(id === 'villa' || id === 'home' ? null : document.getElementById(id), jump || was !== $('#homeView').hidden);
   };
@@ -322,7 +289,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   // ظهور الأقسام عند الوصول إليها
   if (CINEMA && !calm) {
     const eye = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); eye.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.card,#types,#services h2,.servs,#contact h2,#contactLinks,.villa>*,.gal-h,.gal,#plans .head,.plan').forEach(el => {
+    document.querySelectorAll('.card,#types,#services h2,.servs,#contact h2,#contactLinks').forEach(el => {
       el.classList.add('rise');
       if (el.matches('.card')) el.style.setProperty('--d', [...el.parentNode.children].indexOf(el) % 3 * .14 + 's');
       eye.observe(el);

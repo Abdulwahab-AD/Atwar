@@ -51,33 +51,10 @@
 </main>
 
 <main id="villaView" hidden>
-<section id="villa">
-  <div class="cmp" id="cmp" style="--c:50">
-    <img src="img/v2.jpg" alt="واجهة الفيلا من الشارع بدون السور، ويظهر المدخل والنوافذ الأرضية" width="1382" height="1536">
-    <img class="over" src="img/v1.jpg" alt="الواجهة نفسها مع السور والبوابة الخشبية" width="1382" height="1536">
-    <span class="tag r">بالسور</span><span class="tag l">بلا سور</span>
-    <i aria-hidden="true"></i>
-    <input id="fence" type="range" min="0" max="100" value="50" dir="ltr" aria-label="اسحب لإظهار الواجهة خلف السور">
-  </div>
-  <div class="band villa">
-    <div>
-      <h1>فيلا الفناء</h1>
-      <p>سكني</p>
-    </div>
-    <dl id="areas"></dl>
-  </div>
-  <div class="gal-h band"><h3>الصور</h3><div><button id="gPrev" aria-label="الصورة السابقة">→</button><button id="gNext" aria-label="الصورة التالية">←</button></div></div>
-  <div class="gal" id="gal" tabindex="0" aria-label="صور الفيلا"></div>
+<section id="villa" class="deck" aria-label="عرض فيلا الفناء">
+  <h1 class="sr">فيلا الفناء</h1>
 </section>
-
-<section id="plans" class="band">
-  <div class="head"><h2>المخططات</h2><div class="tabs" id="planTabs" role="group" aria-label="الدور"></div></div>
-  <div class="plan">
-    <div class="sheet" id="sheet"></div>
-    <div><ol id="rooms"></ol></div>
-  </div>
-  <a class="btn" href="#work">كل الأعمال</a>
-</section>
+<p class="band after"><a class="btn" href="#work">كل الأعمال</a></p>
 </main>
 
 <footer class="band">
@@ -89,6 +66,7 @@
 </footer>
 
 <dialog id="dlg" aria-labelledby="dTitle"></dialog>
+<dialog id="zoom" aria-label="اللوحة مكبّرة"></dialog>
 <script src="plans.js"></script>
 <script src="model.js"></script>
 <script src="app.js"></script>
