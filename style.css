@@ -32,8 +32,8 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 .hero{position:relative;height:calc(100svh - 48px);min-height:360px;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:24px 16px}
 .hero h1{position:relative;z-index:2}.hero h1{width:min(250px,50vw)}.hero svg{width:100%;aspect-ratio:1432/342}
 .hero .word{aspect-ratio:1432/76;margin-top:10px;font-size:76px;font-weight:400;overflow:visible}
-.top{position:sticky;top:0;z-index:3;height:48px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:var(--st);border-block:1px solid;padding:0 max(3vw,8px)}
-.top.on{grid-template-columns:auto repeat(3,1fr)}.top:not(.on) .mark{display:none}
+.top{position:sticky;top:0;z-index:3;height:48px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--st);border-block:1px solid;padding:0 max(3vw,8px)}
+.top.on{grid-template-columns:auto repeat(4,1fr)}.top:not(.on) .mark{display:none}
 .top a{display:grid;align-content:center;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 var(--ink);transition:box-shadow .2s}
 .top a[aria-current]{box-shadow:inset 0 -2px 0 var(--ink)}@media(hover:hover){.top a:hover{box-shadow:inset 0 -2px 0 var(--ink)}}
 .top .mark,.top .mark:hover{box-shadow:none;padding:0 clamp(8px,2vw,32px)}.top svg{width:clamp(58px,6vw,76px);aspect-ratio:1432/342;height:auto}

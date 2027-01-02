@@ -266,7 +266,7 @@ const CINEMA = true; // الطابع السينمائي، وشكله في cinema
   if (CINEMA && !calm) {
     document.querySelectorAll('.card').forEach((el, i) => { el.style.setProperty('--d', i % 3 * .07 + 's'); slide(el); });
     const eye = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); eye.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('#types,#services h2,.servs,#contact h2,#contactLinks').forEach(el => {
+    document.querySelectorAll('#types,#services h2,.servs,#follow h2,.lead,#contact h2,#contactLinks').forEach(el => {
       el.classList.add('rise');
       eye.observe(el);
     });

@@ -1,7 +1,8 @@
 'use strict';
-/* مجسم فيلا الفناء. المحرّك (villa) يرسم حالة واحدة، ويستعمله مكانان:
+/* مجسم فيلا الفناء. المحرّك (villa) يرسم حالة واحدة، وتستعمله ثلاثة أماكن:
    startModel: المجسم الصغير تحت الشعار، يمر بأطوار المشروع وحده
-   startServices: المجسم الكبير في الخدمات، يتحول حسب الخدمة المختارة */
+   startServices: المجسم الكبير في الخدمات، يتحول حسب الخدمة المختارة
+   startFollow: مجسم الجوال في أطوار المشروع */
 // الكتل بالمتر: [x, y, z, عرض, عمق, ارتفاع, لون المادة في الإظهار]
 const STONE = [.93, .905, .855], WOOD = [.50, .38, .29], NIGHT = [.25, .28, .30], SAND = [.80, .785, .745], LEAF = [.50, .55, .43];
 // [x, y, z, عرض, عمق, ارتفاع, لون المادة]
@@ -225,24 +226,29 @@ function animate(visible, step) {
   requestAnimationFrame(tick);
 }
 
-/* خط ← مربع ← مخطط ← كتل زوننق ← مبنى ← دراسة شمس ← هيكل ← شجر ← إظهار بالمواد ← ويعيد */
-function startModel(canvas, visible, still) {
-  const render = villa(canvas, [FRAME, WALLS]);
-  if (!render) return;
+// أشكال التحول المشتركة بين مجسم الواجهة وجوال المتابعة
+const GROW = (() => {
   const same = (w, h, d) => SOLID.map(() => [0, h / 2, 0, w / 2, h / 2, d / 2]);
   const LINE = same(1.5, .035, .035), FLAT = same(1.1, .035, 1.1);
   const PLAN = HOUSE.map((b, n) => n ? squash(b, 0) : b); // الأرض وحدها، والكتل مطوية في أماكنها ثم ترتفع منها
-  // [الشكل، مدة التحول، مدة الثبات] بالثواني، ثم مواعيد الدراسات أثناء ثبات المبنى
-  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 2.4, 16.2], [FLAT, 1.3, .2]];
-  const ZONED = 2, SUN = [2.8, 6.8], BONES = [6.8, 9.4], GREEN = [9.4, 15.8], RENDER = [12, 15.8]; // الزوننق أولًا بلا نوافذ
-  const LOOP = STEPS.reduce((s, p) => s + p[1] + p[2], 0), TURN = 32;
   const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
-  const pop = (t, [a, b]) => ease(clamp((t - a) / .32)) * (1 - ease(clamp((t - b) / .32))); // دخول وخروج مفاجئ
-
   // المخطط يُرفع: الأرضي وجدرانه معًا، ثم الأول فوقه
   const FLOOR = 4.5 * K, raise = (b, e) => b[1] - b[4] > FLOOR - .01 ? squash(b, clamp(e * 2 - 1), FLOOR) : squash(b, clamp(e * 2));
   const CAP = WALLS.map(([x, y, , a, b]) => SOLID.slice(1, SLATS - FENCE.length).some(s => s[2] < 1 && x + a / 2 > s[0] && x + a / 2 < s[0] + s[3] && y + b / 2 > s[1] && y + b / 2 < s[1] + s[4]) ? 4.1 : 1.1);
   const lift = e => n => e < .5 ? Math.max(1, (CAP[n] * e * 2 + .12) / .7) : 0;
+  return { LINE, FLAT, PLAN, ease, raise, lift };
+})();
+
+/* خط ← مربع ← مخطط ← كتل زوننق ← مبنى ← دراسة شمس ← هيكل ← شجر ← إظهار بالمواد ← ويعيد */
+function startModel(canvas, visible, still) {
+  const render = villa(canvas, [FRAME, WALLS]);
+  if (!render) return;
+  const { LINE, FLAT, PLAN, ease, raise, lift } = GROW;
+  // [الشكل، مدة التحول، مدة الثبات] بالثواني، ثم مواعيد الدراسات أثناء ثبات المبنى
+  const STEPS = [[LINE, 1.2, .7], [FLAT, 1.2, .5], [PLAN, 1.3, 1.9], [HOUSE, 2.4, 16.2], [FLAT, 1.3, .2]];
+  const ZONED = 2, SUN = [2.8, 6.8], BONES = [6.8, 9.4], GREEN = [9.4, 15.8], RENDER = [12, 15.8]; // الزوننق أولًا بلا نوافذ
+  const LOOP = STEPS.reduce((s, p) => s + p[1] + p[2], 0), TURN = 32;
+  const pop = (t, [a, b]) => ease(clamp((t - a) / .32)) * (1 - ease(clamp((t - b) / .32))); // دخول وخروج مفاجئ
 
   const draw = time => {
     let t = time % LOOP, i = 0;
@@ -293,5 +299,23 @@ function startServices(canvas, visible, still) {
     to = { ...REST, ...POSES[service] };
     if (still) { now = { ...to }; rot = to.turn ?? .6; draw(); }
     else if (service === 'design') now.cube = 1; // المكعب يصير مبنى
+  };
+}
+
+/* مجسم جوال المتابعة. يعيد دالة ترسم الطور i (من 0 إلى 3) عند نسبة u منه: الفكرة، المخططات، الكتل، الإظهار */
+function startFollow(canvas) {
+  const render = villa(canvas, [WALLS]);
+  if (!render) return () => {};
+  const { LINE, FLAT, PLAN, ease, raise, lift } = GROW;
+  // الكاميرا عند بداية الطور الأول ثم نهاية كل طور: [up, rot, half, ty]
+  const VIEW = [[1.5, 0, 1.1, 0], [1.5, 0, 1.1, 0], [1.5, 0, 1, 0], [.5, 2.5, 1.1, .33], [.46, 3.9, 1.16, .36]];
+  return (i, u, turn = 0) => {
+    const e = ease(clamp(u)), grow = ease(clamp(u / .62)), on = k => i > k ? 1 : i === k ? e : 0, cam = VIEW[i].map((v, q) => mix(v, VIEW[i + 1][q], e));
+    const draw = clamp(u / .4), square = ease(clamp((u - .4) / .6));
+    const solid = i === 0 ? LINE.map((b, n) => b.map((v, q) => mix(q === 3 ? v * draw : q === 0 ? v - LINE[n][3] * (1 - draw) : v, FLAT[n][q], square)))
+      : i === 1 ? FLAT.map((b, n) => b.map((v, q) => mix(v, PLAN[n][q], e))) : i === 2 ? HOUSE.map((b, n) => n ? raise(b, grow) : b) : HOUSE;
+    const done = i > 2 ? 1 : i === 2 ? clamp((u - .66) / .34) : 0; // الزوننق أولًا، ثم النوافذ
+    render({ solid, cut: 0, rise: i === 1 ? clamp(e * 3 - 2) : i === 2 ? lift(grow) : 0, split: i < 2 ? 0 : i === 2 ? grow : 1, zone: i < 2 ? 0 : 1 - clamp(done * 3), open: clamp(done * 3 - 1.5),
+      mat: on(3), tree: n => clamp(on(3) * 1.6 - n * .055), sun: NOON, flat: .85, up: cam[0], rot: cam[1] + turn, half: cam[2], ty: cam[3] });
   };
 }
