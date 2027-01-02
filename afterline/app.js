@@ -170,6 +170,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   });
 
   // الشعار يرسم نفسه: يمشي الخط تحت الاسم، ثم يصعد وينزل سقفًا، ثم ترتفع الكتلة تحته
+  const PACE = 1.35; // بطء رسم الشعار، ومعه HIT في sound.js
   // رسم الشعار: رأس الخط برتقالي، والحروف تقوم من ورائه حين يمر بها، والمبنى ينبني مدماكًا فوق مدماك. watch تتابع رأس الخط
   const drawn = (svg, id, from, watch) => {
     const letters = WORD.match(/M[^M]+/g).reduce((all, d, i) => { if (i === 1 || i === 6) all[all.length - 1] += d; else all.push(d); return all; }, []), ROWS = 5, TOP = 4, FOOT = 152;
@@ -193,7 +194,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
       mass.setAttribute('d', d); watch?.(tip, s);
     };
     put(0);
-    return () => { if (calm) return put(9); const t0 = performance.now(), play = t => { const s = Math.max(.001, (t - t0) / 1000); put(s); if (s < 2) requestAnimationFrame(play); }; requestAnimationFrame(play); };
+    return () => { if (calm) return put(9); const t0 = performance.now(), play = t => { const s = Math.max(.001, (t - t0) / 1000 / PACE); put(s); if (s < 2) requestAnimationFrame(play); }; requestAnimationFrame(play); };
   };
   const close = drawn($('#last'), 'w2', 0);
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { close(); o.disconnect(); } }, { threshold: .6 }).observe($('#last'));
@@ -214,7 +215,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
     const split = () => {
       const H = innerHeight, r = pic.getBoundingClientRect(), seam = r.top + r.height * 171 / 180, hero = $('#home').getBoundingClientRect(), bar = parseFloat(getComputedStyle($('#home')).paddingTop), t0 = performance.now();
       const step = t => {
-        const u = clamp((t - t0) / 1000), e = u < .5 ? 8 * u ** 4 : 1 - (2 - 2 * u) ** 4 / 2, top = mix(seam, bar, e), low = mix(seam, hero.bottom - bar, e), end = mix(H, hero.bottom, e);
+        const u = clamp((t - t0) / 1350), e = u < .5 ? 8 * u ** 4 : 1 - (2 - 2 * u) ** 4 / 2, top = mix(seam, bar, e), low = mix(seam, hero.bottom - bar, e), end = mix(H, hero.bottom, e);
         intro.style.clipPath = `polygon(evenodd,0 0,100% 0,100% ${end}px,0 ${end}px,0 0,0 ${top}px,100% ${top}px,100% ${low}px,0 ${low}px,0 ${top}px)`;
         if (u < 1) requestAnimationFrame(step); else intro.remove();
       };
@@ -225,7 +226,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
       if (on || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
       on = true; e.preventDefault?.(); removeEventListener('keydown', enter);
       fit(); intro.classList.add('draw'); play();
-      setTimeout(calm ? () => intro.remove() : split, calm ? 50 : 1950);
+      setTimeout(calm ? () => intro.remove() : split, calm ? 50 : 1950 * PACE);
     };
     intro.addEventListener('click', enter); addEventListener('keydown', enter);
   }
