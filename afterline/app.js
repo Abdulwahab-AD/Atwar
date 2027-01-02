@@ -9,22 +9,23 @@ const STEPS = [
   [3, 'الأسقف', 'M2 6H30V11H2zM2 20H30V25H2zM8 11V20M24 11V20M8 25V30M24 25V30'],
   [4, 'البلوك', 'M3 6H29V26H3zM3 12.700H29M3 19.300H29M12 6V12.700M21 6V12.700M8 12.700V19.300M17 12.700V19.300M25 12.700V19.300M12 19.300V26M21 19.300V26'],
 ];
-// الشعار: أوراق رسومات فوق بعض، بسمك واحد، وعلى العليا شعار أطوار مبسّطًا. من الأسفل إلى الأعلى
-const SHEETS = [
-  'M0,143.5 86.6,193.5 173.2,143.5 173.2,150 86.6,200 0,150z',
-  'M0,131 86.6,181 173.2,131 173.2,137.5 86.6,187.5 0,137.5z',
-  'M0,118.5 86.6,168.5 173.2,118.5 173.2,125 86.6,175 0,125z',
-  'M0,106 86.6,156 173.2,106 173.2,112.5 86.6,162.5 0,112.5z',
-  'M0,93.5 86.6,143.5 173.2,93.5 173.2,100 86.6,150 0,100z',
-  'M0,81 86.6,131 173.2,81 173.2,87.5 86.6,137.5 0,87.5z',
-  'M0,68.5 86.6,118.5 173.2,68.5 173.2,75 86.6,125 0,75z',
-  'M0,56 86.6,106 173.2,56 173.2,62.5 86.6,112.5 0,62.5zM0,50 9.5,44.5 96.1,94.5 86.6,100zM17.3,40 80.5,3.5 96.1,85.5zM92.7,3.5 173.2,50 108.7,87.2z',
+// الشعار: أوراق رسومات فوق بعض تشكّل مكعبًا، والورقة السفلى مسحوبة إلى اليسار
+const PULL = 'M0,168.5 86.6,218.5 129.9,193.5 129.9,200 86.6,225 0,175zM0,162.5 38.1,140.5 124.7,190.5 86.6,212.5z'; // الجزء المسحوب
+const BASE = 'M129,194 216.5,143.5 216.5,150 129,200.5z'; // باقي الورقة السفلى
+const SHEETS = [ // ما فوقها، من الأسفل إلى الأعلى
+  'M43.3,131 129.9,181 216.5,131 216.5,137.5 129.9,187.5 43.3,137.5z',
+  'M43.3,118.5 129.9,168.5 216.5,118.5 216.5,125 129.9,175 43.3,125z',
+  'M43.3,106 129.9,156 216.5,106 216.5,112.5 129.9,162.5 43.3,112.5z',
+  'M43.3,93.5 129.9,143.5 216.5,93.5 216.5,100 129.9,150 43.3,100z',
+  'M43.3,81 129.9,131 216.5,81 216.5,87.5 129.9,137.5 43.3,87.5z',
+  'M43.3,68.5 129.9,118.5 216.5,68.5 216.5,75 129.9,125 43.3,75z',
+  'M43.3,56 129.9,106 216.5,56 216.5,62.5 129.9,112.5 43.3,62.5zM43.3,50 129.9,0 216.5,50 129.9,100z',
 ];
-const SMALL = 'M0,139 86.6,189 173.2,139 173.2,150 86.6,200 0,150zM0,119 86.6,169 173.2,119 173.2,130 86.6,180 0,130zM0,99 86.6,149 173.2,99 173.2,110 86.6,160 0,110zM0,79 86.6,129 173.2,79 173.2,90 86.6,140 0,90zM0,59 86.6,109 173.2,59 173.2,70 86.6,120 0,70zM0,50 9.5,44.5 96.1,94.5 86.6,100zM17.3,40 80.5,3.5 96.1,85.5zM92.7,3.5 173.2,50 108.7,87.2z'; // للمقاسات الصغيرة: أوراق أقل
+const SMALL = 'M0,164 86.6,214 129.9,189 129.9,200 86.6,225 0,175zM0,155 35.5,134.5 122.1,184.5 86.6,205zM129,189.5 216.5,139 216.5,150 129,200.5zM43.3,119 129.9,169 216.5,119 216.5,130 129.9,180 43.3,130zM43.3,99 129.9,149 216.5,99 216.5,110 129.9,160 43.3,110zM43.3,79 129.9,129 216.5,79 216.5,90 129.9,140 43.3,90zM43.3,59 129.9,109 216.5,59 216.5,70 129.9,120 43.3,70zM43.3,50 129.9,0 216.5,50 129.9,100z'; // للمقاسات الصغيرة: أوراق أقل
 
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
-  document.querySelectorAll('.logo').forEach(s => { s.innerHTML = `<path d="${s.classList.contains('mini') ? SMALL : SHEETS.join('')}"/>`; });
+  document.querySelectorAll('.logo').forEach(s => { s.innerHTML = `<path d="${s.classList.contains('mini') ? SMALL : PULL + BASE + SHEETS.join('')}"/>`; });
 
   // التواصل: الفارغ يبقى أيقونة بلا رابط
   const ICONS = { instagram: ['انستقرام', 'M10 4H22A6 6 0 0 1 28 10V22A6 6 0 0 1 22 28H10A6 6 0 0 1 4 22V10A6 6 0 0 1 10 4zM10.500 16a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0M23 8.900v.2'],
@@ -85,7 +86,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   });
 
   const sound = setupSound($('#snd'));
-  // المقدمة: خط وحده، والضغطة تنزّل فوقه الأوراق حتى تصير مكعبًا ثم ينفتح الموقع
+  // المقدمة: خط وحده، والضغطة تنزّل فوقه الأوراق حتى تصير مكعبًا، ثم تنسحب السفلى وينفتح الموقع
   const intro = $('#intro'), root = document.documentElement.classList;
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
@@ -93,7 +94,8 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
     intro.classList.add('open'); root.add('shut');
     const pic = intro.firstElementChild, fit = () => { const r = $('.hero h1 .logo').getBoundingClientRect(); Object.assign(pic.style, { left: r.left + 'px', top: innerHeight / 2 - r.height / 2 + 'px', width: r.width + 'px' }); };
     fit(); addEventListener('resize', fit);
-    pic.innerHTML = SHEETS.map((d, i) => `<path d="${d}" style="--d:${(i - 1) * .145}s"/>`).join('');
+    // القصّ يُبقي الورقة المسحوبة مخفية تحت المكعب حتى تخرج
+    pic.innerHTML = `<clipPath id="out"><path d="M43.3,141.5 129.9,191.5 129.9,240 -20,240 -20,121.5z"/></clipPath><g clip-path="url(#out)"><path class="pull" d="${PULL}"/></g><path class="base" d="${BASE}"/>` + SHEETS.map((d, i) => `<path class="sheet" d="${d}" style="--d:${i * .13}s"/>`).join('');
     let on = false;
     const enter = e => {
       if (on || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
@@ -105,7 +107,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
         pic.style.top = $('.hero h1 .logo').getBoundingClientRect().top + 'px';
         intro.classList.add('end'); root.add('part'); root.remove('shut');
         setTimeout(() => { intro.remove(); }, calm ? 0 : 950); setTimeout(() => root.remove('part'), 1800);
-      }, calm ? 50 : 1850);
+      }, calm ? 50 : 2050);
     };
     intro.addEventListener('click', enter); addEventListener('keydown', enter);
   }
