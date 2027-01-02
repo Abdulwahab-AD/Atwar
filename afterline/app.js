@@ -9,12 +9,24 @@ const STEPS = [
   [3, 'الأسقف', 'M2 6H30V11H2zM2 20H30V25H2zM8 11V20M24 11V20M8 25V30M24 25V30'],
   [4, 'البلوك', 'M3 6H29V26H3zM3 12.700H29M3 19.300H29M12 6V12.700M21 6V12.700M8 12.700V19.300M17 12.700V19.300M25 12.700V19.300M12 19.300V26M21 19.300V26'],
 ];
-// الشعار: حرف A، نصفه الأول خط، ونصفه الثاني كتلة فوق فتحة
-const LOGO = '<path class="l" d="M0 342 190 0h11L11 342z"/><path class="m" d="M219 0h26L432 342H312V212H219z"/>';
+// الشعار: شعار أطوار مبسّط ومفرود على الأرض بمنظور آيزومتري، ومربعه يرتفع مكعبًا
+const LOGO = '<path d="M86.6,229.5 97.9,223.0 11.3,173.0 0.0,179.5zM386.6,56.3 198.5,98.8 198.5,164.9zM393.3,47.6 310.9,0.0 198.5,64.9 198.5,91.3zM20.8,67.5 101.9,20.6 101.9,114.3zM112.8,20.6 194.0,67.5 112.8,114.3zM20.8,72.0 105.2,120.8 105.2,216.3 20.8,167.5zM109.5,120.8 194.0,72.0 194.0,167.5 109.5,216.3z"/>';
+// الشعار نفسه والمكعب بارتفاع h من 0 إلى 1. يعيد: الأرضية، والمكعب، وحدوده التي تحجب ما وراءها
+const logoAt = h => {
+  const at = (x, y, z = 0) => [(x + y) * 86.6025 - -20.78, (y - x) * 50 - z * 100 - -167.50].map(v => v.toFixed(1)).join();
+  const path = list => list.map(p => 'M' + p.map(q => at(...q)).join(' ') + 'z').join('');
+  const s = Math.max(0, h - .045);
+  return [
+    path([[[1.05, .049], [3.224, 1], [1.05, 1]], [[1.19, 0], [3.35, 0], [3.35, .951]]]),
+    path([[[0, 0, h], [.937, 0, h], [0, .937, h]], [[1, .063, h], [1, 1, h], [.063, 1, h]], [[0, 0, s], [0, .975, s], [0, .975], [0, 0]], [[.025, 1, s], [1, 1, s], [1, 1], [.025, 1]]]),
+    path([[[0, 0, h], [1, 0, h], [1, 1, h], [1, 1], [0, 1], [0, 0]]]),
+    path([[[-.24, 0], [-.11, 0], [-.11, 1], [-.24, 1]]]),
+  ];
+};
 
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
-  document.querySelectorAll('.logo,#intro svg').forEach(s => { s.innerHTML = LOGO; });
+  document.querySelectorAll('.logo').forEach(s => { s.innerHTML = LOGO; });
 
   // التواصل: الفارغ يبقى أيقونة بلا رابط
   const ICONS = { instagram: ['انستقرام', 'M10 4H22A6 6 0 0 1 28 10V22A6 6 0 0 1 22 28H10A6 6 0 0 1 4 22V10A6 6 0 0 1 10 4zM10.500 16a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0M23 8.900v.2'],
@@ -83,18 +95,27 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
     intro.classList.add('open'); root.add('shut');
     const pic = intro.firstElementChild, fit = () => { const r = $('.hero h1 .logo').getBoundingClientRect(); Object.assign(pic.style, { left: r.left + 'px', top: innerHeight / 2 - r.height / 2 + 'px', width: r.width + 'px' }); };
     fit(); addEventListener('resize', fit);
+    pic.innerHTML = `<defs><mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="393" height="230"><path fill="#fff" d="M0 0H393V230H0z"/><path fill="#000" stroke="#000" stroke-width="9"/></mask><clipPath id="wipe"><path/></clipPath></defs><path class="l"/><g clip-path="url(#wipe)"><path mask="url(#behind)"/><path/></g>`;
+    const [hide, wipe, line, floor, cube] = ['mask path+path', 'clipPath path', '.l', 'g path', 'g path+path'].map(s => pic.querySelector(s));
+    // u: كم انكشف من الشعار، h: ارتفاع المكعب
+    const put = (u, h) => { const d = logoAt(h); [floor, cube, hide, line].forEach((el, i) => el.setAttribute('d', d[i])); wipe.setAttribute('d', `M0 0H${393 * u}V230H0z`); };
+    put(0, 0);
     let on = false;
     const enter = e => {
       if (on || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
       on = true; e.preventDefault?.(); removeEventListener('keydown', enter);
       intro.classList.add('draw');
+      // ينفرد الشعار من خطه، ثم يطلع منه المكعب
+      const soft = u => { u = Math.max(0, Math.min(1, u)); return u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; }, t0 = performance.now();
+      const draw = t => { const s = (t - t0) / 1000; put(soft(s / .9), soft((s - .8) / .9)); if (s < 1.75) requestAnimationFrame(draw); };
+      if (calm) put(1, 1); else requestAnimationFrame(draw);
       setTimeout(() => {
         sound.black(); removeEventListener('resize', fit);
         pic.style.transition = 'transform .7s cubic-bezier(.5,0,.15,1),fill .5s,top .9s cubic-bezier(.5,0,.15,1)';
         pic.style.top = $('.hero h1 .logo').getBoundingClientRect().top + 'px';
         intro.classList.add('end'); root.add('part'); root.remove('shut');
         setTimeout(() => { intro.remove(); }, calm ? 0 : 950); setTimeout(() => root.remove('part'), 1800);
-      }, calm ? 50 : 1750);
+      }, calm ? 50 : 1850);
     };
     intro.addEventListener('click', enter); addEventListener('keydown', enter);
   }
