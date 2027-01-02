@@ -24,6 +24,8 @@ const LINE_END = 1740, lineAt = (drawn, built, from = 0) => {
     built > .001 ? path([[R, Y + TH / 2 - tall], [R + tall / built / DN, Y + TH / 2], [R, Y + TH / 2]]) : ''];
 };
 const MARK = lineAt(1, 1, 1040).join('');
+// قطع شعار أطوار بمقاس يطابق فيه خطه خط AFTERLINE
+const ATWAR = ['M0 0h51v342H0z', 'M75 8h301L75 324z', 'M91 342 381 28v314z', 'M440 8h992v324z', 'M395 342V22l1005 320z'];
 
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
@@ -46,15 +48,17 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   // غرفة التشطيب: جدران، بلاط، باب، نافذة، إضاءة
   const R = ['M380 110H820V370H380z', 'M380 110 0-62', 'M820 110 1200-62', 'M380 370 0 588', 'M820 370 1200 588', 'M600 0V52M570 78Q570 52 600 52T630 78z', 'M380 358H820', 'M90 560V300L250 235V442', 'M232 352V366', 'M950 185 1130 110V340L950 285z', 'M1040 148V312',
     ...[...Array(9)].map((_, i) => `M${380 + i * 55} 370 ${i * 220 - 280} 620`), ...[390, 418, 458, 514].map(y => `M${380 - (y - 370) * 1.743} ${y}H${820 + (y - 370) * 1.743}`)];
-  $('#room').innerHTML = R.map((d, i) => `<path pathLength="1" d="${d}" style="--d:${(i * .07).toFixed(2)}s"/>`).join('');
+  $('#room').innerHTML = R.map((d, i) => `<path pathLength="1" d="${d}" style="--d:${(i * .07).toFixed(2)}s"/>`).join('')
+    + '<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="600" cy="78" r="420"><stop stop-color="#ffe2c4" stop-opacity=".75"/><stop offset=".5" stop-color="#ffb27d" stop-opacity=".22"/><stop offset="1" stop-color="#ff8a4d" stop-opacity="0"/></radialGradient><path class="lit" d="M570 78H630L900 560H300z"/>';
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add('seen'); o.disconnect(); } }, { threshold: .3 }).observe($('#finishing'));
 
   // الشريط
   const marks = [...document.querySelectorAll('#top a:not(.mark)')];
   const track = () => {
     $('#top').classList.toggle('on', $('#home').getBoundingClientRect().bottom < 1);
+    $('#top').style.setProperty('--way', clamp(scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(4));
     let now = '';
-    for (const a of marks) if ($(a.hash).getBoundingClientRect().top < innerHeight * .4) now = a.hash;
+    for (const a of marks) { const r = $(a.hash).getBoundingClientRect(); if (r.top < innerHeight * .4 && r.bottom > innerHeight * .4) now = a.hash; }
     if (scrollY && innerHeight + scrollY > document.documentElement.scrollHeight - 4) now = '#contact';
     marks.forEach(a => a.hash === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
@@ -62,6 +66,10 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
 
   const seen = el => { const r = el.getBoundingClientRect(); return !document.hidden && r.bottom > 0 && r.top < innerHeight; };
   const loop = (el, step) => { let last = 0; const tick = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; if (seen(el)) step(dt); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+
+  // كم قُطع من قسم ثابت، من 0 إلى 1، ويلحق النزول بنعومة
+  const way = el => { const r = el.getBoundingClientRect(); return clamp((47 - r.top) / (r.height - innerHeight + 47)); };
+  const chase = (v, to, dt) => calm ? to : v + (to - v) * (1 - Math.exp(-dt * 7));
 
   // المبنى في الواجهة يقوم وحده ويعيد. اسم المرحلة تحته
   const hero = site($('#model')), cap = $('#cap');
@@ -75,18 +83,48 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
     hero({ T, rot });
   }); else cap.textContent = 'العظم';
 
-  // العظم: كل مرحلة تُبنى عند اختيارها وتُعلَّم بالبرتقالي
-  const part = site($('#part'));
-  let step = 0, P = 0, glow = 0, turn = -.5;
-  $('#steps').innerHTML = STEPS.map(([, n, d], i) => `<button aria-pressed="${!i}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span></button>`).join('');
+  // العظم: النزول يبنيه مرحلة مرحلة ويعلّمها بالبرتقالي، والنظر ينزل من المخطط إلى المبنى
+  const part = site($('#part')), yard = $('#structure'), n = STEPS.length;
+  $('#steps').innerHTML = STEPS.map(([, name, d]) => `<button aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${name}</span></button>`).join('');
   const picks = [...$('#steps').children];
-  picks.forEach((b, i) => { b.onclick = () => { step = i; glow = 0; picks.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); }; });
-  if (part) loop($('#part'), dt => {
-    const to = STAGES[STEPS[step][0]][1], gap = to - P;
-    P = calm ? to : P + Math.sign(gap) * Math.min(Math.abs(gap), dt * (gap < 0 ? 14 : gap > 7 ? 9 : 3.2));
-    glow = Math.min(.75, glow + dt * .8); if (!calm) turn += dt * .06;
-    part({ T: P, rot: turn, lit: STEPS[step][0], glow });
+  picks.forEach((b, i) => { b.onclick = () => scrollTo({ top: yard.offsetTop - 47 + (i + .82) / n * (yard.offsetHeight - innerHeight + 47) }); });
+  let P = 0, at = -1;
+  loop(yard, dt => {
+    P = chase(P, way(yard), dt);
+    const i = Math.min(n - 1, Math.floor(P * n)), u = P * n - i, k = STEPS[i][0], tilt = clamp(P * n / .9), e = tilt * tilt * (3 - 2 * tilt);
+    if (i !== at) { at = i; picks.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); }
+    part?.({ T: mix(STAGES[k - 1][1], STAGES[k][1], clamp(u / .8)), up: mix(1.5, .4, e), rot: mix(0, -.62, e) - P * .5, half: mix(.98, 1.03, e), ty: .3 * e,
+      lit: k, glow: .8 * clamp(u * 9) * (i < n - 1 ? clamp((1 - u) * 9) : 1) });
   });
+
+  // قبل الخط وبعده: قطع أطوار تتفرق، يبقى الخط، ثم ترتفع كتلة AFTERLINE تحته
+  const line = $('#line'), deck = line.firstElementChild, words = [...line.querySelectorAll('p>*')], soft = u => { u = clamp(u); return u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; };
+  $('#turn').innerHTML = `<g transform="translate(1042.6 -27.1) scale(.5031)">${ATWAR.map(d => `<path d="${d}"/>`).join('')}</g><path/><path/>`;
+  const bits = [...$('#turn').querySelectorAll('path')], AWAY = [[-90, 0], [-40, -60], [0, 70], [60, -60], [0, 90]];
+  let M = 0;
+  loop(line, dt => {
+    M = chase(M, way(line), dt);
+    AWAY.forEach(([x, y], i) => { const u = soft((M - .1 - i * .02) / .24); bits[i].setAttribute('transform', `translate(${x * u} ${y * u})`); bits[i].style.opacity = 1 - u; });
+    const [roof, body] = lineAt(soft((M - .12) / .3), soft((M - .62) / .22), 1040), done = clamp((M - .8) / .1);
+    bits[5].setAttribute('d', M > .12 ? roof : ''); bits[6].setAttribute('d', body);
+    bits[5].style.fill = `rgb(${[[255, 221], [77, 220], [18, 215]].map(([a, b]) => Math.round(mix(a, b, done)))})`; bits[6].style.fill = 'var(--st)';
+    deck.style.setProperty('--dark', soft((M - .44) / .2).toFixed(4));
+    const w = M < .2 ? 0 : M < .68 ? 1 : 2; words.forEach((q, i) => q.classList.toggle('now', i === w));
+  });
+
+  // الشعار يرسم نفسه: يمشي الخط تحت الاسم، ثم يصعد وينزل سقفًا، ثم ترتفع الكتلة تحته
+  const drawn = (svg, id, from) => {
+    svg.innerHTML = `<clipPath id="${id}"><rect y="-90" height="330"/></clipPath><path clip-path="url(#${id})" d="${WORD}"/>` + '<path class="l"/>'.repeat(2);
+    const wipe = svg.querySelector('rect'), bits = [...svg.querySelectorAll('.l')];
+    const put = (drawn, built) => { wipe.setAttribute('width', Math.max(0, drawn * LINE_END - 160)); lineAt(drawn, built).forEach((d, i) => bits[i].setAttribute('d', d)); };
+    put(from, 0);
+    return () => {
+      const t0 = performance.now(), play = t => { const s = (t - t0) / 1000; put(from + (1 - from) * soft(s / 1.5), soft((s - 1.1) / .8)); if (s < 2) requestAnimationFrame(play); };
+      if (calm) put(1, 1); else requestAnimationFrame(play);
+    };
+  };
+  const close = drawn($('#last'), 'w2', 0);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { close(); o.disconnect(); } }, { threshold: .6 }).observe($('#last'));
 
   const sound = setupSound($('#snd'));
   // المقدمة: بداية خط على السواد، والضغطة ترسمه تحت الاسم ثم يصير سقف مبنى ثم ينفتح الموقع
@@ -97,20 +135,13 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
     intro.classList.add('open'); root.add('shut');
     const pic = intro.firstElementChild, fit = () => { const r = $('#lockup').getBoundingClientRect(); Object.assign(pic.style, { left: r.left + 'px', top: innerHeight / 2 - r.height / 2 + 'px', width: r.width + 'px' }); };
     fit(); addEventListener('resize', fit);
-    pic.innerHTML = `<clipPath id="wipe"><rect y="-90" height="330"/></clipPath><path clip-path="url(#wipe)" d="${WORD}"/>` + '<path class="l"/>'.repeat(2);
-    const wipe = pic.querySelector('rect'), bits = [...pic.querySelectorAll('.l')];
-    const put = (drawn, built) => { wipe.setAttribute('width', Math.max(0, drawn * LINE_END - 160)); lineAt(drawn, built).forEach((d, i) => bits[i].setAttribute('d', d)); };
-    const START = .09; // ما يظهر من الخط قبل الضغط
-    put(START, 0);
+    const play = drawn(pic, 'w1', .09); // ما يظهر من الخط قبل الضغط
     let on = false;
     const enter = e => {
       if (on || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
       on = true; e.preventDefault?.(); removeEventListener('keydown', enter);
       intro.classList.add('draw');
-      // الخط يكمل تحت الاسم، ثم يصعد وينزل سقفًا، ثم ترتفع الكتلة تحته
-      const soft = u => { u = Math.max(0, Math.min(1, u)); return u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; }, t0 = performance.now();
-      const play = t => { const s = (t - t0) / 1000; put(START + (1 - START) * soft(s / 1.5), soft((s - 1.1) / .8)); if (s < 2) requestAnimationFrame(play); };
-      if (calm) put(1, 1); else requestAnimationFrame(play);
+      play();
       setTimeout(() => {
         sound.black(); removeEventListener('resize', fit);
         pic.style.transition = 'transform .7s cubic-bezier(.5,0,.15,1),fill .5s,top .9s cubic-bezier(.5,0,.15,1)';
