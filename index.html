@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أطوار ستوديو</title>
+<meta name="claude:search" content="Arabic architecture studio website with a cinematic feel: a black logo intro, tinted project shots, a small rotating 3D model and the soft sound of a sheet of paper opening over a faint tone on the first tap, with faint pencil scratches on later taps. The work section holds eleven projects that can be filtered by type: a courtyard villa, the Al-Muhaidib villas, the Rawas tower, the Rawas building, the Carshow tower in Jeddah, the Hadear retail centre, the Al Bustan complex, the Garden villa, the Rammah villa, The O House and the Rawas tower in Al-Khobar, followed by services, a phone where a tap plays a short film of a client following and approving four design phases, one triangle of the logo each, on the 3D model (an example), and contact. Each project opens as a presentation: an animated cover and moving renders, and for most of them floor plans where a yellow highlight names the rooms.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="أطوار ستوديو للعمارة: تصميم معماري، مخططات، واجهات وأسوار، أفنية ومواقع، وإظهار معماري.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5b2aa' d='M0 0h32v32H0z'/%3E%3Cpath fill='%231d1613' d='M5 7h3v18H5zM10 7h11L10 24zM12 25 22 9v16z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="follow.css">
+<link rel="preload" as="image" href="img/intro.jpg">
+</head>
+<body>
+<!-- المقدمة: تبقى إلى أن يضغط الزائر، ثم تُحذف -->
+<div id="intro" role="button" tabindex="0" aria-label="ادخل الموقع"><i></i><span>اضغط</span></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 1432 342"><path d="M0 0h51v342H0zM75 8h301L75 324zM91 342 381 28v314zM395 342V22l1005 320zM440 8h992v324z"/></symbol>
+</svg>
+
+<section class="hero" id="home">
+  <div class="cover shot" id="cover" aria-hidden="true"></div>
+  <h1><svg role="img" aria-label="أطوار ستوديو"><use href="#logo"/></svg><svg class="word" viewBox="0 0 1432 76" aria-hidden="true"><text x="0" y="68" direction="ltr" textLength="1432" lengthAdjust="spacing">ATWAR STUDIO</text></svg></h1>
+  <canvas class="model" id="model" aria-hidden="true"></canvas><p class="cap">أطوار المشروع</p>
+  <!-- مؤقت: مكان الفيديو السينمائي القادم -->
+  <button id="tape" aria-label="الفيديو، قريبًا"><svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="30" height="20" rx="2"/><rect x="6" y="5" width="20" height="9" rx="1"/><circle cx="11" cy="9.5" r="2.3"/><circle cx="21" cy="9.5" r="2.3"/><path d="M13.3 9.5h5.4M8 21l1.500-3.500h13L24 21"/></svg><span role="status"></span></button>
+</section>
+
+<!-- القائمة الوحيدة: شريط تحت الشعار يثبت أعلى الشاشة عند النزول -->
+<nav class="top" id="top" aria-label="أقسام الموقع">
+  <a href="#home" class="mark" aria-label="أطوار ستوديو، الصفحة الرئيسية"><svg><use href="#logo"/></svg></a>
+  <a href="#work">الأعمال</a><a href="#services">الخدمات</a><a href="#follow">المتابعة</a><a href="#contact">تواصل</a>
+</nav>
+
+<main id="homeView">
+<section id="work" class="band">
+  <div class="types" id="types" role="group" aria-label="نوع المشروع"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="services" class="band">
+  <h2>الخدمات</h2>
+  <div class="servs">
+    <div class="serv" id="servList"></div>
+    <canvas id="servModel" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<!-- جوال العميل: يتتبّع أطوار التصميم ويعتمدها. الضغط يشغّل فيلمًا قصيرًا. محتواه وحركته في follow.js -->
+<section id="follow" class="band">
+  <h2>أطوار المشروع</h2><p class="lead">تتبّع تصميمك من جوالك، طور بطور</p>
+  <div class="phone" id="phone" role="button" tabindex="0" aria-label="شغّل الشرح"><div class="screen">
+    <div class="state" dir="ltr"><span>7:30</span><svg viewBox="0 0 46 12" aria-hidden="true"><path d="M1 8h2v3H1zM5 6h2v5H5zM9 3.500h2V11H9zM13 1h2v10h-2zM22 1.500h19a1.500 1.500 0 0 1 1.500 1.500v6a1.500 1.500 0 0 1-1.500 1.500H22zM43.500 4.500h1.500v3h-1.500z"/></svg></div>
+    <p class="bar"><b>مشروعك</b><span>مثال توضيحي</span><b id="count"></b></p>
+    <canvas id="part" aria-hidden="true"></canvas>
+    <svg id="tri" viewBox="0 0 1432 342" aria-hidden="true"></svg>
+    <ol id="steps"></ol>
+    <p id="ok"></p>
+    <div id="big" aria-hidden="true"></div>
+    <div id="lock"><b dir="ltr">7:30</b><div class="note"><svg aria-hidden="true"><use href="#logo"/></svg><p><b>أطوار ستوديو</b><br>بدأ الطور الأول</p></div></div>
+    <span id="finger"></span>
+    <svg id="play" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/><path d="M26 21 45 32 26 43z"/></svg>
+  </div></div>
+  <div class="reel"><i></i></div><p class="tell" id="tell" aria-live="polite">اضغط الجوال</p>
+</section>
+</main>
+
+<main id="showView" hidden>
+<section id="show">
+  <h1 class="sr"></h1>
+  <div id="face"><span class="art"></span>
+    <button id="down" aria-label="انزل إلى اللقطات"><svg viewBox="0 0 24 34" aria-hidden="true"><rect x="3" y="1" width="18" height="32" rx="3.5"/><path d="M10 4h4"/><path class="go" d="M12 10v13M7.5 18.5 12 23l4.5-4.5"/></svg><span>slide down</span><svg class="tip" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button></div>
+  <div class="deck" id="deck"></div>
+</section>
+<p class="band after"><a class="btn" href="#work">كل الأعمال</a></p>
+</main>
+
+<footer class="band">
+  <div class="contact" id="contact">
+    <h2>تواصل</h2>
+    <div id="contactLinks"></div>
+  </div>
+  <p class="small">© 2026 <bdi>ATWAR STUDIO</bdi></p>
+</footer>
+
+<button id="snd" aria-label="الصوت" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15 9.5c1.3 1.4 1.3 3.6 0 5M17.5 7c2.7 2.8 2.7 7.2 0 10"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+<dialog id="zoom" aria-label="اللوحة مكبّرة"></dialog>
+<script src="plans.js"></script>
+<script src="model.js"></script>
+<script src="sound.js"></script>
+<script src="projects.js"></script>
+<script src="app.js"></script>
+<script src="follow.js"></script>
+</body>
+</html>

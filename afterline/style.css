@@ -1,0 +1,100 @@
+/* لغة موقع أطوار نفسها، بهوية مختلفة: إسمنت فاتح، أسود، وبرتقالي بخّاخ الموقع للخط وما يُنفَّذ */
+:root{--st:#dddcd7;--ink:#141414;--red:#ff4d12;--bar:clamp(16px,5svh,46px);--cam:cubic-bezier(.22,.7,.2,1)}
+*,::before,::after{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:47px;scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:var(--st);color:var(--ink);font:300 14px/1.8 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0;font-weight:400}h2{font-size:clamp(18px,1.6vw,22px);line-height:1.4;text-align:center}
+svg,canvas{display:block}svg{max-width:100%;height:auto}bdi{direction:ltr;unicode-bidi:isolate}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border-radius:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.small{font-size:12px;text-align:center;margin-top:40px}
+.logo{fill:currentColor}
+
+/* المقدمة: إن تعطّل السكربت تختفي وحدها */
+#intro{position:fixed;inset:0;z-index:10;background:#000;color:#fff;cursor:pointer;outline:0;touch-action:none;animation:gone 0s 6s forwards}
+#intro.open{animation:none}@keyframes gone{to{visibility:hidden}}
+#intro svg{position:absolute;max-width:none;overflow:visible;fill:#fff;transform-origin:0 95%}
+#intro .l{animation:breathe 3.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.45}}
+#intro.draw .l{animation:none}
+#intro span{position:absolute;inset:auto 0 max(7svh,34px);text-align:center;font-size:12px;opacity:.6;transition:opacity .3s}#intro.draw span{opacity:0}
+
+/* الواجهة: الشعار وحده */
+.hero{position:relative;height:calc(100svh - 48px);min-height:480px;overflow:hidden;text-align:center}
+.hero::before,.hero::after{content:"";position:absolute;z-index:2;inset:0 0 auto;height:var(--bar);background:#000}.hero::after{inset:auto 0 0}
+.hero{display:grid;place-content:center;justify-items:center;gap:clamp(20px,4svh,36px);padding:var(--bar) 0}
+.hero h1{display:grid;justify-items:center;font-size:13px;line-height:1.5}.hero h1 svg{width:clamp(300px,86vw,600px);fill:currentColor}.hero h1 span{margin-top:8px;font-weight:300}
+/* المجسم والمشرف واقف يتابعه */
+.scene{position:relative;width:min(100%,680px);height:clamp(250px,36vw,360px);margin:auto}.scene canvas{width:100%;height:100%}
+.scene img{position:absolute;left:73%;bottom:1%;height:21%}
+body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;background:url(img/noise.png) 0 0/190px;opacity:.13}
+
+.top{position:sticky;top:0;z-index:3;height:48px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--st);border-block:1px solid;padding:0 max(3vw,8px)}
+.top.on{grid-template-columns:auto repeat(4,1fr)}.top:not(.on) .mark{display:none}
+.top a{display:grid;align-content:center;text-decoration:none;white-space:nowrap;transition:box-shadow .2s}
+.top a[aria-current]{font-weight:400}.top.on a:not(.mark):not([aria-current]){opacity:.55}@media(hover:hover){.top a:not(.mark):hover{box-shadow:inset 0 -2px 0 var(--ink)}}
+.top::after{content:"";position:absolute;inset:auto 0 -2px;height:2px;background:var(--red);transform:scaleX(var(--way,0));transform-origin:right}
+.top .mark{padding:0 clamp(8px,2vw,32px)}.top svg{width:76px}
+
+/* قسم يثبت والنزول يحرّكه */
+.stay{position:sticky;top:47px;height:calc(100svh - 47px);min-height:420px;display:flex;flex-direction:column;overflow:hidden}
+
+/* العظم: جوال بأبعاد الآيفون، كل مقاساته بـ em فيصغر ويكبر كقطعة واحدة */
+#structure{padding:clamp(24px,4svh,48px) 16px clamp(40px,7svh,72px);text-align:center}.lead{font-size:13px;opacity:.7}
+.phone{--w:min(290px,78vw,max(244px,(100svh - 225px)*.488));position:relative;width:var(--w);aspect-ratio:.488;margin:clamp(18px,3svh,30px) auto 0;font-size:calc(var(--w)/24.2);line-height:1.7;text-align:start;cursor:pointer;border-radius:4.6em;background:var(--ink);padding:.75em;scroll-margin:58px 0 70px;-webkit-tap-highlight-color:transparent}
+.phone::before,.phone::after{content:"";position:absolute;width:.25em;background:var(--ink)}.phone::before{left:-.25em;top:9.5em;height:3em;box-shadow:0 4.300em var(--ink),0 8em var(--ink)}.phone::after{right:-.25em;top:13em;height:6em}
+.screen{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:.4em;padding:0 1.300em 2.400em;border-radius:3.900em;background:#e9e8e4;overflow:clip;user-select:none}
+.screen::before{content:"";position:absolute;z-index:7;top:.8em;left:50%;width:6.600em;height:1.900em;margin-left:-3.300em;border-radius:2em;background:#000}.screen::after{content:"";position:absolute;z-index:7;bottom:.65em;left:50%;width:8.500em;height:.3em;margin-left:-4.250em;border-radius:1em;background:#8a8a88}
+.phone b{font-weight:400}.phone p{margin:0}.phone u{font-size:.92em;text-underline-offset:.35em;text-decoration-thickness:1px}
+.state{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;height:3.500em;padding:.3em .9em 0}.state svg{width:3.600em;fill:currentColor}
+.bar{display:flex;justify-content:space-between;gap:.6em}.bar span{font-size:.84em;line-height:2;opacity:.6}.bar b:last-child{min-width:4.400em;text-align:end}
+.phone .scene{flex:none;width:auto;height:auto;aspect-ratio:1.45;margin:0 -1em}
+.done{display:flex;justify-content:space-between;align-items:baseline;position:relative;padding-bottom:.6em}.done b{font-size:1.700em;line-height:1.3;direction:ltr}
+.done::after,.done i{content:"";position:absolute;inset:auto 0 0;height:2px;background:#1414141f}.done i{z-index:1;background:var(--red);transform:scaleX(var(--pct,0));transform-origin:right}
+.report p,#log p{display:flex;justify-content:space-between}.report ul,#log ol{list-style:none;margin:0;padding:0}.report ul{min-height:5.100em}
+.report li{display:flex;gap:.65em;align-items:center;animation:rise .5s var(--cam) backwards}.report li:nth-child(2){animation-delay:.18s}.report li:nth-child(3){animation-delay:.36s;opacity:.6}.report li::before{content:"";flex:none;width:.42em;height:.42em;background:var(--ink)}.report .next::before{background:none;border:1px solid}
+#shots{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;margin-top:.3em}#shots i{aspect-ratio:1;border:1px solid #1414142e;overflow:hidden}#shots img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.25);transition:opacity .5s,transform .9s var(--cam)}#shots .in img{opacity:1;transform:none}
+@keyframes rise{from{opacity:0;transform:translateY(.8em)}}
+/* المشهد الذي يُشرح يبقى واضحًا وغيره يخفت */
+.scene,.done,.report,.photos{transition:opacity .6s}[data-see=model] :is(.report,.photos),[data-see=report] :is(.scene,.done,.photos){opacity:.18}
+#big{position:absolute;z-index:2;inset:0;background:#000;opacity:0;transform:scale(.3);transform-origin:82% 88%;transition:transform .6s var(--cam),opacity .3s}[data-see=photos] #big{opacity:1;transform:none}
+#big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);transition:opacity .6s,transform 3s linear}#big .on{opacity:1;transform:scale(1.12)}
+#big::after{content:attr(data-name);position:absolute;inset:auto 0 0;padding:3em 1.300em 2.400em;color:#fff;background:linear-gradient(#0000,#000a)}
+#log{position:absolute;z-index:3;inset:0;padding:4.300em 1.300em 0;background:#e9e8e4;transform:translateX(-102%);transition:transform .6s var(--cam)}[data-see=log] #log{transform:none}
+#log li{display:grid;grid-template-columns:5.200em 1fr;padding:.55em 0;border-top:1px solid #1414142e}#log p{padding-bottom:.5em}[data-see=log] #log li{animation:rise .5s var(--cam) calc(.35s + var(--i)*.14s) backwards}
+#lock{position:absolute;z-index:4;inset:0;padding:6em 1em 0;background:#000;color:#fff;text-align:center;visibility:hidden;opacity:0;transform:scale(1.2);transition:transform .6s var(--cam),opacity .45s,visibility 0s .6s}[data-see=lock] #lock{visibility:visible;opacity:1;transform:none;transition:opacity .4s}
+#lock>b{display:block;font-size:4.400em;font-weight:300;line-height:1.2}.note{display:flex;align-items:center;gap:1em;margin-top:2em;padding:.9em 1em;border-radius:1.600em;background:#2b2b2a;text-align:start;line-height:1.6;opacity:0;transform:translateY(-2em) scale(.9)}.note svg{width:3.600em;flex:none}.note.in{opacity:1;transform:none;transition:transform .6s var(--cam),opacity .4s}
+#finger{position:absolute;z-index:6;left:0;top:0;width:3em;height:3em;margin:-1.500em;border-radius:50%;background:#ff4d1266;border:2px solid var(--red);opacity:0;transition:translate .7s var(--cam),opacity .25s}#finger.in{opacity:1}#finger.hit{background:var(--red);scale:.7}
+#play{position:absolute;z-index:6;left:50%;top:50%;width:5.600em;height:5.600em;margin:-2.800em;fill:var(--red);transition:opacity .3s,scale .3s}#play path{fill:#fff}.phone.go #play{opacity:0;scale:.7}@media(hover:hover){.phone:hover #play{scale:1.08}.phone.go:hover #play{scale:.7}}
+.screen>:not(#play):not(#finger){transition-property:opacity,transform,visibility}
+.reel{width:min(200px,50vw);height:2px;margin:22px auto 0;background:#1414141f;opacity:0;transition:opacity .4s}.reel i{display:block;height:100%;background:var(--red);transform:scaleX(var(--film,0));transform-origin:right}.seenfilm .reel{opacity:1}
+.tell{margin-top:10px;font-size:15px;min-height:1.8em;transition:opacity .25s}.tell.off{opacity:0}
+
+/* المشاريع: ثلاثة بصف، وفوق بعض في الجوال */
+#sites{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,20px);max-width:1280px;margin:clamp(18px,3vw,36px) auto 0}
+.site{display:block;width:100%;padding:0;text-align:start;font-size:14px}.site div{position:relative;aspect-ratio:4/3;overflow:hidden;margin-bottom:10px;direction:ltr}
+.site img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.site svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--red)}
+.site b{font-weight:400}.site span{font-size:12px;opacity:.65;margin-inline-start:10px}#works .small{margin-top:22px;opacity:.65}
+@media(max-width:600px){#sites{grid-template-columns:1fr;gap:26px;margin-inline:calc(-1*max(5vw,16px))}.site{padding:0}.site p{padding-inline:max(5vw,16px)}}
+
+/* التشطيب: خطوط على السواد */
+#finishing{position:relative;height:clamp(340px,46vw,560px);background:#000;color:#fff;display:grid;place-content:center;text-align:center;overflow:hidden}
+#room{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1;opacity:.5}
+#room path{stroke-dasharray:1;stroke-dashoffset:1}#finishing.seen path{stroke-dashoffset:0;transition:stroke-dashoffset 2.4s cubic-bezier(.5,0,.2,1) var(--d)}
+#room .lit{stroke:none;stroke-dasharray:none;fill:url(#glow);opacity:0}#finishing.seen .lit{opacity:1;transition:opacity 1.4s 2.5s}
+#finishing div{position:relative}#finishing p{font-weight:300;opacity:.75;font-size:13px}
+
+/* قبل الخط وبعده: السواد يصعد من الأرض */
+#line{height:330svh}#line .stay{align-items:center;justify-content:center;gap:clamp(28px,5svh,48px);color:var(--ink)}
+#line .stay::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(var(--dark,0));transform-origin:bottom}
+#turn{position:relative;fill:var(--ink);width:min(84vw,680px);overflow:visible}
+#line p{position:relative;display:grid;text-align:center;font-size:14px}#line p>*{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;text-underline-offset:6px;text-decoration-thickness:1px}
+#line p>.now{opacity:1;visibility:visible}#line p>:last-child{color:var(--st)}#line p>:nth-child(2){color:var(--red)}
+
+#links{display:flex;justify-content:center;margin-top:clamp(16px,2.5vw,28px);font-size:13px;text-align:center}
+#links>*{flex:0 1 120px;padding:8px 6px;text-decoration:none}#links>*+*{border-inline-start:1px solid}
+#links svg{width:28px;height:28px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+#last{fill:var(--ink);width:min(100%,1000px);margin:clamp(56px,9vw,110px) auto 0}
+#snd{position:fixed;z-index:4;left:max(4px,calc(3vw - 11px));bottom:4px;min-width:44px;min-height:44px;padding:0 11px;color:#fff;mix-blend-mode:difference}
+#snd svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#snd .w,#snd.on .x{display:none}#snd.on .w{display:inline}
+@media(max-width:600px){.top a{font-size:13px}.top:not(.on){padding-left:44px}.top .mark{padding:0 6px 0 2px}.top svg{width:62px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#intro *{animation:none!important;transition:none!important}#room path{stroke-dashoffset:0}#room .lit{opacity:1}#phone *{transition:none!important;animation:none!important}}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AFTERLINE ما بعد الخط</title>
+<meta name="claude:search" content="Arabic website for AFTERLINE, a building contractor and sister company of the Atwar architecture studio. On tap, a short line on a black screen runs on with an orange tip while the camera pulls back, the letters of AFTERLINE rise from behind it, it folds into a roof, the building fills in course by course, and the black splits open from the line. Tapping a drawn iPhone then plays a 30-second animated film of how a client follows the project: a notification, a 3D model building itself from a line to blockwork with day and percentage, the daily report, site photos and the report archive, all example data. The page then shows three Atwar designs turning into visualisations of their concrete structure, draws a room whose lamp lights up for finishing that is coming soon, and dissolves the Atwar logo until only its line is left and the AFTERLINE building rises under it. Contact closes the page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AFTERLINE ما بعد الخط: مقاولات، تنفيذ العظم من القواعد إلى البلوك.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23dddcd7' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23141414' transform='translate(-43.1 13.3) scale(.042)' d='M1074,138 1086.9,138 1235.7,-23 1740,137.6 1740,152 1239.9,-7 1093.1,152 1074,152zM1238.8,4.7 1701.5,152 1238.8,152z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- المقدمة: بداية خط على السواد، والضغطة ترسمه وتبني منه الشعار -->
+<div id="intro" role="button" tabindex="0" aria-label="ادخل الموقع"><svg viewBox="0 -26 1741 180" aria-hidden="true"></svg><span>اضغط</span></div>
+
+<section class="hero" id="home">
+  <h1><svg id="lockup" viewBox="0 -26 1741 180" role="img" aria-label="AFTERLINE"></svg><span>ما بعد الخط</span></h1>
+</section>
+
+<nav class="top" id="top" aria-label="أقسام الموقع">
+  <a href="#home" class="mark" aria-label="AFTERLINE، أعلى الصفحة"><svg class="logo" viewBox="1040 -26 701 180"></svg></a>
+  <a href="#structure">العظم</a><a href="#works">المشاريع</a><a href="#finishing">التشطيب</a><a href="#contact">تواصل</a>
+</nav>
+
+<main>
+<!-- العظم: جوال العميل. الضغط يشغّل فيلمًا قصيرًا يشرح المتابعة. مشاهده FILM وتقاريره REPORTS في app.js -->
+<section id="structure">
+  <h2>العظم</h2><p class="lead">تشوف مشروعك من جوالك، يوم بيوم</p>
+  <div class="phone" id="phone" role="button" tabindex="0" aria-label="شغّل الشرح"><div class="screen">
+    <div class="state" dir="ltr"><span>7:30</span><svg viewBox="0 0 46 12" aria-hidden="true"><path d="M1 8h2v3H1zM5 6h2v5H5zM9 3.500h2V11H9zM13 1h2v10h-2zM22 1.500h19a1.500 1.500 0 0 1 1.500 1.500v6a1.500 1.500 0 0 1-1.500 1.500H22zM43.500 4.500h1.500v3h-1.500z"/></svg></div>
+    <p class="bar"><b>مشروعك</b><span>مثال توضيحي</span><b id="day"></b></p>
+    <div class="scene"><canvas id="part" aria-hidden="true"></canvas><img src="img/supervisor.webp" alt="مشرف الموقع واقف يتابع البناء"></div>
+    <p class="done"><span id="stage"></span><b id="pct"></b><i></i></p>
+    <div class="report"><p><b>تقرير اليوم</b><u id="all">كل التقارير</u></p><ul id="today"></ul></div>
+    <div class="photos"><b>صور الموقع</b><div id="shots"></div></div>
+    <div id="big"></div>
+    <div id="log"><p><b>كل التقارير</b><u id="back">رجوع</u></p><ol></ol></div>
+    <div id="lock"><b dir="ltr">7:30</b><div class="note"><svg class="logo" viewBox="1040 -26 701 180" aria-hidden="true"></svg><p><b>AFTERLINE</b><br>وصل تقرير اليوم</p></div></div>
+    <span id="finger"></span>
+    <svg id="play" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/><path d="M26 21 45 32 26 43z"/></svg>
+  </div></div>
+  <div class="reel"><i></i></div><p class="tell" id="tell" aria-live="polite">اضغط الجوال</p>
+</section>
+
+<!-- المشاريع: التصميم يمر عليه خط ويصير تنفيذًا. WORKS في app.js -->
+<section id="works" class="band">
+  <h2>المشاريع</h2>
+  <div id="sites"></div>
+  <p class="small">صور تصوّرية للتنفيذ</p>
+</section>
+
+<section id="finishing">
+  <!-- غرفة بالخطوط فقط: التشطيب لم يبدأ -->
+  <svg id="room" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div><h2>التشطيب</h2><p>قريبًا إن شاء الله</p></div>
+</section>
+
+<!-- شعار أطوار يتفكك ويبقى خطه، ثم يقوم تحته مبنى AFTERLINE -->
+<section id="line" aria-label="قبل الخط وبعده">
+  <div class="stay">
+    <svg id="turn" viewBox="1020 -40 764 200" aria-hidden="true"></svg>
+    <p><a href="https://claude.ai/artifact/Wr2fzMto7kkZ7nYBQ7YQQJ" target="_blank" rel="noopener">قبل الخط، أطوار التصميم</a><span>الخط</span><span>بعد الخط، التنفيذ</span></p>
+  </div>
+</section>
+</main>
+
+<footer class="band" id="contact">
+  <h2>تواصل</h2>
+  <div id="links"></div>
+  <svg id="last" viewBox="0 -26 1741 180" role="img" aria-label="AFTERLINE"></svg>
+  <p class="small">© 2027 <bdi>AFTERLINE</bdi></p>
+</footer>
+
+<button id="snd" aria-label="الصوت" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15 9.5c1.3 1.4 1.300 3.600 0 5M17.500 7c2.700 2.800 2.700 7.200 0 10"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+<script src="build.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
