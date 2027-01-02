@@ -1,6 +1,6 @@
 # ألوان الطباعة: كل لون في الملف يقابله خليط CMYK ثابت؛ النصوص أسود K فقط عشان تطلع حادّة
 import pikepdf,re
-M={'b5b2aa':(.0,.02,.07,.32),'1d1613':(.4,.45,.45,1),'1e1613':(0,0,0,1),'e8362b':(0,.90,.88,0),'ffb000':(0,.34,1,0),'1e82e6':(.80,.42,0,0),'1fa845':(.78,0,.95,0),'dddcd7':(0,0,.03,.14),'141414':(.5,.4,.4,1),'151515':(0,0,0,1),'ff4d12':(0,.82,1,0),'ffffff':(0,0,0,0)}
+M={'b5b2aa':(.0,.02,.07,.32),'1d1613':(.4,.45,.45,1),'1e1613':(0,0,0,1),'b4532f':(.06,.70,.88,.20),'e5aa3a':(0,.30,.86,.05),'839fba':(.50,.24,.10,.08),'225f36':(.82,.22,.92,.42),'f1eee6':(0,0,0,0),'dddcd7':(0,0,.03,.14),'141414':(.5,.4,.4,1),'151515':(0,0,0,1),'ff4d12':(0,.82,1,0),'ffffff':(0,0,0,0)}
 mm=72/25.4
 for n in('atwar','afterline'):
     d=pikepdf.open(n+'-rgb.pdf');seen=set()
@@ -18,4 +18,11 @@ for n in('atwar','afterline'):
         for x in (p.Resources.get('/XObject') or {}).values():
             if x.get('/Subtype')=='/Form':x.write(conv(x))
         H=float(p.MediaBox[3]);w,h=(56*mm,96*mm) if n=='atwar' else (96*mm,56*mm);b=3*mm;y=H-h;p.MediaBox=p.CropBox=p.BleedBox=[0,y,w,H];p.TrimBox=[b,y+b,w-b,H-b]
+    import numpy as np
+    for o in d.objects:
+        if isinstance(o,pikepdf.Stream) and o.get('/Subtype')=='/Image' and o.get('/ColorSpace')=='/DeviceRGB':
+            a=np.frombuffer(o.read_bytes(),np.uint8).reshape(-1,3).astype(int);k=a.max(1);m=255-a-(255-k)[:,None]
+            o.write(np.column_stack([m*255//np.maximum(k,1)[:,None],255-k]).astype(np.uint8).tobytes());o.ColorSpace=pikepdf.Name('/DeviceCMYK')
+            for x in('/DecodeParms',):
+                if x in o:del o[x]
     d.save(n+'-business-cards.pdf');print(n,len(d.pages),'%.1f×%.1f mm'%(w/mm,h/mm),len(seen),'colours')
