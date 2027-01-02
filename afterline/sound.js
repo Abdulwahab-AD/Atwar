@@ -73,7 +73,7 @@ const setupSound = button => {
   function first(e) { if (!off && !e.target.closest?.('#snd')) play(); }
   EVENTS.forEach(e => addEventListener(e, first, true));
   // كل ضغطة على رابط أو زر
-  addEventListener('click', e => { if (e.isTrusted && !e.target.closest?.('#snd,#intro') && e.target.closest?.('a,button,dialog')) tap(); }, true);
+  addEventListener('click', e => { if (e.isTrusted && !e.target.closest?.('#snd,#intro') && e.target.closest?.('a,button,dialog,[role=button]')) tap(); }, true);
   button.onclick = () => {
     off = !off;
     try { localStorage.setItem(KEY, off ? 'off' : 'on'); } catch {}

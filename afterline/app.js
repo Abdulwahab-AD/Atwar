@@ -2,13 +2,7 @@
 /* ========== محتوى الموقع: عدّل من هنا ========== */
 // اكتب بيانات التواصل لتعمل الأيقونات. whatsapp برمز الدولة بلا أصفار أو علامة +، مثل 9665XXXXXXXX
 const CONTACT = { instagram: '', whatsapp: '', phone: '', email: '' };
-// مرحلة العظم (رقمها في STAGES)، اسمها، وأيقونتها (32×32)
-const STEPS = [
-  [1, 'القواعد', 'M2 12H30M13 4V19M19 4V19M6 27V23L13 19H19L26 23V27z'],
-  [2, 'الأعمدة', 'M3 28H29M7 28V5H11V28M21 28V5H25V28'],
-  [3, 'الأسقف', 'M2 6H30V11H2zM2 20H30V25H2zM8 11V20M24 11V20M8 25V30M24 25V30'],
-  [4, 'البلوك', 'M3 6H29V26H3zM3 12.700H29M3 19.300H29M12 6V12.700M21 6V12.700M8 12.700V19.300M17 12.700V19.300M25 12.700V19.300M12 19.300V26M21 19.300V26'],
-];
+const STEPS = [[1, 'القواعد'], [2, 'الأعمدة'], [3, 'الأسقف'], [4, 'البلوك']]; // مرحلة العظم: رقمها في STAGES، واسمها
 // جوال العميل، أمثلة توضيحية: [من أي نسبة من العظم، عملان تمّا، وما يلي بكرة]
 const DAYS = 120, REPORTS = [
   [0, 'حدّدنا محاور المبنى', 'بدأ حفر القواعد', 'حديد القواعد'],
@@ -20,6 +14,18 @@ const DAYS = 120, REPORTS = [
   [.77, 'وصل البلوك', 'بدأ بناء الجدران', 'تكملة الجدران'],
   [.93, 'خلصت الجدران', 'نظّفنا الموقع', 'تسليم العظم'],
 ];
+// فيلم الجوال: [الثانية، ما يظهر، الكلام تحته، نسبة البناء عند بدايته]
+const FILM = [
+  [0, 'lock', 'كل يوم يوصلك تقرير', 0],
+  [4, 'model', 'تشوف مشروعك وين وصل', 0],
+  [11, 'report', 'وش صار اليوم، ووش بكرة', .47],
+  [15.5, 'photos', 'صور من الموقع', .53],
+  [20.5, 'log', 'كل التقارير محفوظة', .68],
+  [24.5, 'all', 'من أول خط، لين يكتمل', .7],
+  [30, 'all', 'شوفه مرة ثانية', 1],
+];
+// لمسات الإصبع: [الثانية، أين]
+const TAPS = [[3.6, '.note'], [15.3, '#shots i'], [20.3, '#all'], [24.3, '#back']];
 // المشاريع: [ملف الصورة في img/work، الاسم، النوع]. الملف name.webp للتنفيذ وname-design.webp للتصميم بنفس الزاوية
 const WORKS = [['muhaidib', 'فلل المهيدب', 'سكني'], ['ohouse', '<bdi>THE O HOUSE</bdi>', 'سكني'], ['rawas-building', 'مبنى رواس', 'تجاري']];
 const WORD = 'M1.9 100 34.2 26.9L54.2 26.9L86.5 100L67.9 100L62.1 86.1L25.4 86.1L19.6 100ZM31 72.8L56.5 72.8L49.3 55.4Q48.8 54.2 48.1 52.4Q47.3 50.5 46.6 48.4Q45.8 46.3 45.2 44.4Q44.5 42.4 44.2 41.5L43.4 41.5Q42.6 43.6 41.6 46.3Q40.7 48.9 39.6 51.5Q38.7 53.9 38.1 55.4ZM143.5 100L143.5 26.9L205.8 26.9L205.8 40.7L160.7 40.7L160.7 58L201.1 58L201.1 71.7L160.7 71.7L160.7 100ZM287 100L287 41.4L259.3 41.4L259.3 26.9L332.1 26.9L332.1 41.4L304.2 41.4L304.2 100ZM390.5 100L390.5 26.9L457.1 26.9L457.1 40.7L407.6 40.7L407.6 56L451.4 56L451.4 69.6L407.6 69.6L407.6 86.1L457.9 86.1L457.9 100ZM519.6 100L519.6 26.9L569.2 26.9Q577.2 26.9 582.4 29.9Q587.6 33 590.2 38.2Q592.7 43.4 592.7 49.8Q592.7 56.8 589.5 62.4Q586.2 68 579.7 71L594.8 100L575.8 100L562.8 74L536.7 74L536.7 100ZM536.7 60.5L565.3 60.5Q570.1 60.5 572.6 57.7Q575.3 54.9 575.3 50.2Q575.3 47.2 574.1 45Q572.9 42.8 570.7 41.7Q568.5 40.7 565.3 40.7L536.7 40.7ZM656.8 100L656.8 27L663.9 27L663.9 93.7L704.7 93.7L704.7 100ZM765.3 100L765.3 27L772.4 27L772.4 100ZM841.7 100L841.7 27L849 27L894 80Q894.8 80.9 895.9 82.3Q897.1 83.7 898.3 85.1Q899.4 86.5 900.3 87.5L900.8 87.5Q900.8 85.8 900.8 83.4Q900.8 81.2 900.8 79L900.8 27L907.9 27L907.9 100L901.6 100L855.9 46.1Q854.5 44.4 852.6 42Q850.6 39.6 849.4 38.2L848.7 38.2Q848.8 40.2 848.8 42.8Q848.8 45.3 848.8 47.5L848.8 100ZM977.2 100L977.2 27L1040.1 27L1040.1 33.3L984.3 33.3L984.3 59.3L1034.9 59.3L1034.9 65.6L984.3 65.6L984.3 93.7L1040.8 93.7L1040.8 100Z';
@@ -84,51 +90,52 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   const way = el => { const r = el.getBoundingClientRect(); return clamp((47 - r.top) / (r.height - innerHeight + 47)); };
   const chase = (v, to, dt) => calm ? to : v + (to - v) * (1 - Math.exp(-dt * 7));
 
-  // المبنى في الواجهة يقوم وحده ويعيد. اسم المرحلة تحته
-  const hero = site($('#model')), cap = $('#cap');
-  let T = calm ? 20 : 0, rot = -.62, name = '';
-  const say = t => { const n = STAGES.find(s => t < s[1] + .2)?.[0] ?? STAGES.at(-1)[0]; if (n === name) return; name = n; cap.classList.add('off'); setTimeout(() => { cap.textContent = name; cap.classList.remove('off'); }, cap.textContent ? 350 : 0); };
-  let back = false;
-  if (hero) loop($('#model'), dt => {
-    if ($('#intro')) return;
-    if (!calm) { rot += dt * .07; if (back) { T -= dt * 16; if (T <= 0) { T = 0; back = false; } } else if ((T += dt) > LAST) back = true; }
-    if (!back) say(T);
-    hero({ T, rot });
-  }); else cap.textContent = 'العظم';
-
-  // العظم: النزول يبنيه مرحلة مرحلة ويعلّمها بالبرتقالي، والنظر ينزل من المخطط إلى المبنى
-  const part = site($('#part')), yard = $('#structure'), n = STEPS.length;
-  $('#steps').innerHTML = STEPS.map(([, name, d]) => `<button aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${name}</span></button>`).join('');
-  const picks = [...$('#steps').children];
-  picks.forEach((b, i) => { b.onclick = () => scrollTo({ top: yard.offsetTop - 47 + (i + .82) / n * (yard.offsetHeight - innerHeight + 47) }); });
-  // شاشة الجوال: اليوم والنسبة والتقرير والصور، كلها من موضع النزول
-  const phone = $('#phone'), today = $('#today'), big = $('#big'), log = $('#log'), dayOf = p => Math.max(1, Math.round(p * DAYS));
-  const lines = r => `<li>${r[1]}</li><li>${r[2]}</li><li class="next">بكرة: ${r[3]}</li>`;
-  $('#shots').innerHTML = STEPS.map(([, s], i) => `<button disabled aria-label="صورة ${s}"><img src="img/day/${i + 1}.webp" alt="" loading="lazy"></button>`).join('');
-  const shots = [...$('#shots').children];
-  shots.forEach(b => { b.onclick = () => { big.firstElementChild.src = b.firstElementChild.src; big.hidden = false; }; });
-  big.onclick = () => { big.hidden = true; };
-  const list = on => { phone.style.height = on ? phone.offsetHeight + 'px' : ''; log.hidden = !on; phone.classList.toggle('list', on); $('#all').setAttribute('aria-expanded', on); $('#all').textContent = on ? 'رجوع' : 'كل التقارير'; phone.querySelector('.report b').textContent = on ? 'التقارير' : 'تقرير اليوم'; };
-  $('#all').onclick = () => list(log.hidden);
-  let told = -1, day = 0;
-  const tell = p => {
-    const d = dayOf(p), r = REPORTS.findLastIndex(q => p >= q[0]);
-    phone.style.setProperty('--pct', p.toFixed(4));
-    if (d !== day) { day = d; $('#day').textContent = 'اليوم ' + d; $('#pct').textContent = Math.round(p * 100) + '%'; shots.forEach((b, i) => { const got = p * n > i + .55; b.classList.toggle('in', got); b.disabled = !got; }); }
-    if (r === told) return;
-    if (told >= 0) { big.hidden = true; if (!log.hidden) list(false); }
-    told = r; today.classList.add('off');
-    setTimeout(() => { today.innerHTML = lines(REPORTS[told]); today.classList.remove('off'); }, calm || !today.children.length ? 0 : 250);
-    log.innerHTML = REPORTS.slice(0, r + 1).reverse().map(q => `<li><b>اليوم ${dayOf(q[0])}</b><span>${q[1]}<br>${q[2]}</span></li>`).join('');
+  // العظم: فيلم داخل جوال العميل. كل ما يظهر محسوب من ثانية واحدة t، والضغط يشغّل ويوقف
+  const part = site($('#part')), phone = $('#phone'), today = $('#today'), big = $('#big'), log = $('#log ol'), finger = $('#finger'), tellBox = $('#tell');
+  const n = STEPS.length, END = FILM.at(-1)[0], photo = i => `<img src="img/day/${i + 1}.webp" alt="">`, dayOf = p => Math.max(1, Math.round(p * DAYS));
+  $('#shots').innerHTML = STEPS.map((_, i) => `<i>${photo(i)}</i>`).join(''); big.innerHTML = STEPS.slice(0, 3).map((_, i) => photo(i)).join('');
+  const shots = [...$('#shots').children], views = [...big.children], calls = TAPS.map(([, q]) => phone.querySelector(q));
+  const once = fn => { let was; return v => { if (v !== was) { was = v; fn(v); } }; };
+  const see = once(v => { phone.dataset.see = v; });
+  const tell = once(v => { tellBox.classList.add('off'); setTimeout(() => { tellBox.textContent = v; tellBox.classList.remove('off'); }, 250); });
+  const setDay = once(d => { $('#day').textContent = 'اليوم ' + d; }), setPct = once(v => { $('#pct').textContent = v + '%'; }), setStage = once(i => { $('#stage').textContent = STEPS[i][1]; });
+  const got = once(k => shots.forEach((b, i) => b.classList.toggle('in', i < k)));
+  const view = once(i => { views.forEach((v, j) => v.classList.toggle('on', i === j)); if (i >= 0) big.dataset.name = `${STEPS[i][1]} · اليوم ${dayOf((i + .6) / n)}`; });
+  const report = once(r => {
+    today.innerHTML = `<li>${REPORTS[r][1]}</li><li>${REPORTS[r][2]}</li><li class="next">بكرة: ${REPORTS[r][3]}</li>`;
+    log.innerHTML = REPORTS.slice(0, r + 1).reverse().map((q, i) => `<li style="--i:${i}"><b>اليوم ${dayOf(q[0])}</b><span>${q[1]}<br>${q[2]}</span></li>`).join('');
+  });
+  const point = once(i => {
+    if (i < 0) { finger.classList.remove('in'); return; }
+    const s = finger.offsetParent.getBoundingClientRect(), r = calls[i].getBoundingClientRect(), x = r.left - s.left + r.width / 2, y = r.top - s.top + r.height / 2;
+    finger.style.transition = 'none'; finger.style.translate = `calc(${x}px - 3em) calc(${y}px + 6em)`; finger.offsetWidth; finger.style.transition = ''; finger.style.translate = `${x}px ${y}px`; finger.classList.add('in');
+  });
+  const hit = once(v => finger.classList.toggle('hit', v));
+  let t = END, turn = 0, going = false;
+  const film = (t, dt) => {
+    const k = Math.max(0, FILM.findLastIndex(f => t >= f[0])), a = FILM[k], b = FILM[k + 1] ?? a, run = t < END;
+    const w = clamp((t - a[0]) / ((b[0] - a[0]) * .9 || 1)), p = mix(a[3], b[3], k === 1 ? w * w * (3 - 2 * w) : w), r = REPORTS.findLastIndex(q => p >= q[0]);
+    see(a[1]); phone.style.setProperty('--pct', p.toFixed(4)); setDay(dayOf(p)); setPct(Math.round(p * 100)); report(r);
+    got([1, 2, 3, 4].filter(i => p * n > i - .45).length); view(a[1] === 'photos' ? Math.min(2, Math.floor((t - a[0]) / 1.65)) : -1);
+    phone.querySelector('.note').classList.toggle('in', run && t > 1.1);
+    point(run ? TAPS.findIndex(([s]) => t > s - 1 && t < s + .3) : -1); hit(run && TAPS.some(([s]) => t > s - .05 && t < s + .25));
+    phone.parentNode.style.setProperty('--film', (t / END).toFixed(4));
+    const i = Math.min(n - 1, Math.floor(p * n)), u = p * n - i, m = STEPS[i][0], tilt = clamp(p * n / .9), e = tilt * tilt * (3 - 2 * tilt);
+    setStage(i); if (!run && !calm) turn += dt * .07; else if (t < 4) turn = 0;
+    part?.({ T: mix(STAGES[m - 1][1], STAGES[m][1], clamp(u / .8)), up: mix(1.5, .4, e), rot: mix(0, -.62, e) - p * .5 + turn, half: mix(.98, 1.03, e), ty: .3 * e,
+      lit: m, glow: run ? .8 * clamp(u * 9) * (i < n - 1 ? clamp((1 - u) * 9) : clamp((1 - u) * 4)) : 0 });
   };
-  let P = 0, at = -1;
-  loop(yard, dt => {
-    P = chase(P, way(yard), dt);
-    const i = Math.min(n - 1, Math.floor(P * n)), u = P * n - i, k = STEPS[i][0], tilt = clamp(P * n / .9), e = tilt * tilt * (3 - 2 * tilt);
-    tell(P > .996 ? 1 : P);
-    if (i !== at) { at = i; $('#stage').textContent = STEPS[i][1]; picks.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); }
-    part?.({ T: mix(STAGES[k - 1][1], STAGES[k][1], clamp(u / .8)), up: mix(1.5, .4, e), rot: mix(0, -.62, e) - P * .5, half: mix(.98, 1.03, e), ty: .3 * e,
-      lit: k, glow: .8 * clamp(u * 9) * (i < n - 1 ? clamp((1 - u) * 9) : 1) });
+  const press = () => {
+    going = !going;
+    if (going && t >= END) t = 0;
+    phone.classList.toggle('go', going); phone.setAttribute('aria-label', going ? 'أوقف الشرح' : 'شغّل الشرح');
+    phone.parentNode.classList.add('seenfilm');
+    if (going) { const r = phone.getBoundingClientRect(); if (r.top < 50 || r.bottom > innerHeight - 60) phone.scrollIntoView({ block: 'end', behavior: calm ? 'auto' : 'smooth' }); }
+  };
+  phone.onclick = press; phone.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); } };
+  loop(phone, dt => {
+    if (going) { t += dt; tell(FILM.findLast(f => t >= f[0])[2]); if (t >= END) { t = END; press(); } }
+    film(t, dt);
   });
 
   // المشاريع: خط مايل بميل الشعار يمسح التصميم ويترك التنفيذ وراءه. الضغط يعيد التصميم أو يعيد الخط
