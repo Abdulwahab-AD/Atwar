@@ -9,24 +9,21 @@ const STEPS = [
   [3, 'الأسقف', 'M2 6H30V11H2zM2 20H30V25H2zM8 11V20M24 11V20M8 25V30M24 25V30'],
   [4, 'البلوك', 'M3 6H29V26H3zM3 12.700H29M3 19.300H29M12 6V12.700M21 6V12.700M8 12.700V19.300M17 12.700V19.300M25 12.700V19.300M12 19.300V26M21 19.300V26'],
 ];
-// الشعار: شعار أطوار مبسّط ومفرود على الأرض بمنظور آيزومتري، ومربعه يرتفع مكعبًا
-const LOGO = '<path d="M86.6,229.5 97.9,223.0 11.3,173.0 0.0,179.5zM386.6,56.3 198.5,98.8 198.5,164.9zM393.3,47.6 310.9,0.0 198.5,64.9 198.5,91.3zM20.8,67.5 101.9,20.6 101.9,114.3zM112.8,20.6 194.0,67.5 112.8,114.3zM20.8,72.0 105.2,120.8 105.2,216.3 20.8,167.5zM109.5,120.8 194.0,72.0 194.0,167.5 109.5,216.3z"/>';
-// الشعار نفسه والمكعب بارتفاع h من 0 إلى 1. يعيد: الأرضية، والمكعب، وحدوده التي تحجب ما وراءها
-const logoAt = h => {
-  const at = (x, y, z = 0) => [(x + y) * 86.6025 - -20.78, (y - x) * 50 - z * 100 - -167.50].map(v => v.toFixed(1)).join();
-  const path = list => list.map(p => 'M' + p.map(q => at(...q)).join(' ') + 'z').join('');
-  const s = Math.max(0, h - .045);
-  return [
-    path([[[1.05, .049], [3.224, 1], [1.05, 1]], [[1.19, 0], [3.35, 0], [3.35, .951]]]),
-    path([[[0, 0, h], [.937, 0, h], [0, .937, h]], [[1, .063, h], [1, 1, h], [.063, 1, h]], [[0, 0, s], [0, .975, s], [0, .975], [0, 0]], [[.025, 1, s], [1, 1, s], [1, 1], [.025, 1]]]),
-    path([[[0, 0, h], [1, 0, h], [1, 1, h], [1, 1], [0, 1], [0, 0]]]),
-    path([[[-.24, 0], [-.11, 0], [-.11, 1], [-.24, 1]]]),
-  ];
-};
+// الشعار: أوراق رسومات فوق بعض، من خط رفيع إلى كتلة، وعلى العليا شعار أطوار مبسّطًا. من الأسفل إلى الأعلى
+const SHEETS = [
+  'M0,147.7 86.6,197.7 173.2,147.7 173.2,150 86.6,200 0,150z',
+  'M0,138.5 86.6,188.5 173.2,138.5 173.2,142.2 86.6,192.2 0,142.2z',
+  'M0,127.4 86.6,177.4 173.2,127.4 173.2,133 86.6,183 0,133z',
+  'M0,114.1 86.6,164.1 173.2,114.1 173.2,121.9 86.6,171.9 0,121.9z',
+  'M0,97.9 86.6,147.9 173.2,97.9 173.2,108.6 86.6,158.6 0,108.6z',
+  'M0,78.6 86.6,128.6 173.2,78.6 173.2,92.4 86.6,142.4 0,92.4z',
+  'M0,55.5 86.6,105.5 173.2,55.5 173.2,73.1 86.6,123.1 0,73.1zM0,50 9.5,44.5 96.1,94.5 86.6,100zM17.3,40 80.5,3.5 96.1,85.5zM92.7,3.5 173.2,50 108.7,87.2z',
+];
+const SMALL = 'M0,143.5 86.6,193.5 173.2,143.5 173.2,150 86.6,200 0,150zM0,122.7 86.6,172.7 173.2,122.7 173.2,134.5 86.6,184.5 0,134.5zM0,95.4 86.6,145.4 173.2,95.4 173.2,113.7 86.6,163.7 0,113.7zM0,59 86.6,109 173.2,59 173.2,86.4 86.6,136.4 0,86.4zM0,50 9.5,44.5 96.1,94.5 86.6,100zM17.3,40 80.5,3.5 96.1,85.5zM92.7,3.5 173.2,50 108.7,87.3z'; // للمقاسات الصغيرة: أوراق أقل
 
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
-  document.querySelectorAll('.logo').forEach(s => { s.innerHTML = LOGO; });
+  document.querySelectorAll('.logo').forEach(s => { s.innerHTML = `<path d="${s.classList.contains('mini') ? SMALL : SHEETS.join('')}"/>`; });
 
   // التواصل: الفارغ يبقى أيقونة بلا رابط
   const ICONS = { instagram: ['انستقرام', 'M10 4H22A6 6 0 0 1 28 10V22A6 6 0 0 1 22 28H10A6 6 0 0 1 4 22V10A6 6 0 0 1 10 4zM10.500 16a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0M23 8.900v.2'],
@@ -87,7 +84,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   });
 
   const sound = setupSound($('#snd'));
-  // المقدمة: خط أبيض وحده، والضغطة تبني بعده الهيكل ثم ينفتح الموقع
+  // المقدمة: خط وحده، والضغطة تنزّل فوقه الأوراق حتى تصير مكعبًا ثم ينفتح الموقع
   const intro = $('#intro'), root = document.documentElement.classList;
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
@@ -95,20 +92,12 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
     intro.classList.add('open'); root.add('shut');
     const pic = intro.firstElementChild, fit = () => { const r = $('.hero h1 .logo').getBoundingClientRect(); Object.assign(pic.style, { left: r.left + 'px', top: innerHeight / 2 - r.height / 2 + 'px', width: r.width + 'px' }); };
     fit(); addEventListener('resize', fit);
-    pic.innerHTML = `<defs><mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="393" height="230"><path fill="#fff" d="M0 0H393V230H0z"/><path fill="#000" stroke="#000" stroke-width="9"/></mask><clipPath id="wipe"><path/></clipPath></defs><path class="l"/><g clip-path="url(#wipe)"><path mask="url(#behind)"/><path/></g>`;
-    const [hide, wipe, line, floor, cube] = ['mask path+path', 'clipPath path', '.l', 'g path', 'g path+path'].map(s => pic.querySelector(s));
-    // u: كم انكشف من الشعار، h: ارتفاع المكعب
-    const put = (u, h) => { const d = logoAt(h); [floor, cube, hide, line].forEach((el, i) => el.setAttribute('d', d[i])); wipe.setAttribute('d', `M0 0H${393 * u}V230H0z`); };
-    put(0, 0);
+    pic.innerHTML = SHEETS.map((d, i) => `<path d="${d}" style="--d:${(i - 1) * .17}s"/>`).join('');
     let on = false;
     const enter = e => {
       if (on || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
       on = true; e.preventDefault?.(); removeEventListener('keydown', enter);
       intro.classList.add('draw');
-      // ينفرد الشعار من خطه، ثم يطلع منه المكعب
-      const soft = u => { u = Math.max(0, Math.min(1, u)); return u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; }, t0 = performance.now();
-      const draw = t => { const s = (t - t0) / 1000; put(soft(s / .9), soft((s - .8) / .9)); if (s < 1.75) requestAnimationFrame(draw); };
-      if (calm) put(1, 1); else requestAnimationFrame(draw);
       setTimeout(() => {
         sound.black(); removeEventListener('resize', fit);
         pic.style.transition = 'transform .7s cubic-bezier(.5,0,.15,1),fill .5s,top .9s cubic-bezier(.5,0,.15,1)';
