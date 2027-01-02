@@ -170,42 +170,62 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   });
 
   // الشعار يرسم نفسه: يمشي الخط تحت الاسم، ثم يصعد وينزل سقفًا، ثم ترتفع الكتلة تحته
-  const drawn = (svg, id, from) => {
-    svg.innerHTML = `<clipPath id="${id}"><rect y="-90" height="330"/></clipPath><path clip-path="url(#${id})" d="${WORD}"/>` + '<path class="l"/>'.repeat(2);
-    const wipe = svg.querySelector('rect'), bits = [...svg.querySelectorAll('.l')];
-    const put = (drawn, built) => { wipe.setAttribute('width', Math.max(0, drawn * LINE_END - 160)); lineAt(drawn, built).forEach((d, i) => bits[i].setAttribute('d', d)); };
-    put(from, 0);
-    return () => {
-      const t0 = performance.now(), play = t => { const s = (t - t0) / 1000; put(from + (1 - from) * soft(s / 1.5), soft((s - 1.1) / .8)); if (s < 2) requestAnimationFrame(play); };
-      if (calm) put(1, 1); else requestAnimationFrame(play);
+  // رسم الشعار: رأس الخط برتقالي، والحروف تقوم من ورائه حين يمر بها، والمبنى ينبني مدماكًا فوق مدماك. watch تتابع رأس الخط
+  const drawn = (svg, id, from, watch) => {
+    const letters = WORD.match(/M[^M]+/g).reduce((all, d, i) => { if (i === 1 || i === 6) all[all.length - 1] += d; else all.push(d); return all; }, []), ROWS = 5, TOP = 4, FOOT = 152;
+    svg.innerHTML = `<clipPath id="${id}"><path d="M-9 -60H1100V138H-9z"/></clipPath><linearGradient id="${id}g" gradientUnits="userSpaceOnUse"><stop stop-color="currentColor"/><stop offset="1" stop-color="#ff4d12"/></linearGradient>
+      <g clip-path="url(#${id})">${letters.map(d => `<path d="${d}"/>`).join('')}</g><path class="l" fill="url(#${id}g)"/><path class="m"/>`;
+    const glyphs = [...svg.querySelectorAll('g path')], line = svg.querySelector('.l'), mass = svg.querySelector('.m'), head = svg.querySelector('linearGradient'), x0 = letters.map(d => parseFloat(d.slice(1)));
+    const out = u => 1 - (1 - clamp(u)) ** 3, born = x0.map(() => null);
+    const put = s => {
+      const u = from + (1 - from) * soft(s / 1.5), tip = u * LINE_END, hot = s <= 0 ? 0 : 1 - clamp((s - 1.2) / .4);
+      line.setAttribute('d', lineAt(u, 0)[0]);
+      head.setAttribute('x2', tip + 1 + (1 - hot) * 420); head.setAttribute('x1', tip - 420 * hot + (1 - hot) * 420);
+      glyphs.forEach((g, i) => { if (born[i] === null && s > 0 && tip > x0[i] + 30) born[i] = s; g.setAttribute('transform', `translate(0 ${(150 * (1 - (born[i] === null ? 0 : out((s - born[i]) / .55)))).toFixed(1)})`); });
+      // كل مدماك يمتد من الجدار تحت السقف، والفواصل بينها تلتحم في الآخر
+      const gap = 5 * (1 - soft((s - 1.35) / .3)), wall = 1238.8, run = y => 1238.8 + (y - 4.7) * 1005 / 320;
+      let d = '';
+      for (let i = 0; i < ROWS; i++) {
+        const k = out((s - .95 - i * .06) / .36); if (k <= 0) continue;
+        const h = (FOOT - TOP) / ROWS, lo = FOOT - i * h, hi = Math.max(4.7, lo - h + (i < ROWS - 1 ? gap : 0)), end = y => wall + Math.min(run(y) - wall, k * (run(lo) - wall));
+        d += `M${wall} ${hi.toFixed(1)}H${end(hi).toFixed(1)}L${end(lo).toFixed(1)} ${lo.toFixed(1)}H${wall}z`;
+      }
+      mass.setAttribute('d', d); watch?.(tip, s);
     };
+    put(0);
+    return () => { if (calm) return put(9); const t0 = performance.now(), play = t => { const s = Math.max(.001, (t - t0) / 1000); put(s); if (s < 2) requestAnimationFrame(play); }; requestAnimationFrame(play); };
   };
   const close = drawn($('#last'), 'w2', 0);
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { close(); o.disconnect(); } }, { threshold: .6 }).observe($('#last'));
 
   setupSound($('#snd'));
   // المقدمة: بداية خط على السواد، والضغطة ترسمه تحت الاسم ثم يصير سقف مبنى ثم ينفتح الموقع
-  const intro = $('#intro'), root = document.documentElement.classList;
+  const intro = $('#intro');
   if (location.hash && location.hash !== '#home') intro.remove();
   else {
     history.scrollRestoration = 'manual'; scrollTo({ top: 0, behavior: 'instant' });
-    intro.classList.add('open'); root.add('shut');
-    const pic = intro.firstElementChild, fit = () => { const r = $('#lockup').getBoundingClientRect(); Object.assign(pic.style, { left: r.left + 'px', top: innerHeight / 2 - r.height / 2 + 'px', width: r.width + 'px' }); };
-    fit(); addEventListener('resize', fit);
-    const play = drawn(pic, 'w1', .09); // ما يظهر من الخط قبل الضغط
+    intro.classList.add('open'); intro.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+    // شعار المقدمة فوق شعار الواجهة بالضبط، فإذا انشق السواد ظهر الثاني مكانه
+    const pic = intro.firstElementChild, fit = () => { const r = $('#lockup').getBoundingClientRect(); Object.assign(pic.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' }); };
+    fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+    // الكاميرا قريبة من أول الخط، وترجع كلما تقدّم رأسه
+    const play = drawn(pic, 'w1', .09, tip => { pic.style.transform = calm ? '' : `scale(${Math.max(1, Math.min(2.1, 1560 / tip)).toFixed(4)})`; });
+    // السواد ينشق من الخط نفسه إلى فوق وتحت، ويبقى منه شريطا الواجهة
+    const split = () => {
+      const H = innerHeight, r = pic.getBoundingClientRect(), seam = r.top + r.height * 171 / 180, hero = $('#home').getBoundingClientRect(), bar = parseFloat(getComputedStyle($('#home')).paddingTop), t0 = performance.now();
+      const step = t => {
+        const u = clamp((t - t0) / 1000), e = u < .5 ? 8 * u ** 4 : 1 - (2 - 2 * u) ** 4 / 2, top = mix(seam, bar, e), low = mix(seam, hero.bottom - bar, e), end = mix(H, hero.bottom, e);
+        intro.style.clipPath = `polygon(evenodd,0 0,100% 0,100% ${end}px,0 ${end}px,0 0,0 ${top}px,100% ${top}px,100% ${low}px,0 ${low}px,0 ${top}px)`;
+        if (u < 1) requestAnimationFrame(step); else intro.remove();
+      };
+      removeEventListener('resize', fit); requestAnimationFrame(step);
+    };
     let on = false;
     const enter = e => {
       if (on || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
       on = true; e.preventDefault?.(); removeEventListener('keydown', enter);
-      intro.classList.add('draw');
-      play();
-      setTimeout(() => {
-        removeEventListener('resize', fit);
-        pic.style.transition = 'transform .7s cubic-bezier(.5,0,.15,1),fill .5s,top .9s cubic-bezier(.5,0,.15,1)';
-        pic.style.top = $('#lockup').getBoundingClientRect().top + 'px';
-        intro.classList.add('end'); root.add('part'); root.remove('shut');
-        setTimeout(() => { intro.remove(); }, calm ? 0 : 950); setTimeout(() => root.remove('part'), 1800);
-      }, calm ? 50 : 2300);
+      fit(); intro.classList.add('draw'); play();
+      setTimeout(calm ? () => intro.remove() : split, calm ? 50 : 1950);
     };
     intro.addEventListener('click', enter); addEventListener('keydown', enter);
   }

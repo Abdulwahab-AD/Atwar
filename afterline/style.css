@@ -13,16 +13,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border
 /* المقدمة: إن تعطّل السكربت تختفي وحدها */
 #intro{position:fixed;inset:0;z-index:10;background:#000;color:#fff;cursor:pointer;outline:0;touch-action:none;animation:gone 0s 6s forwards}
 #intro.open{animation:none}@keyframes gone{to{visibility:hidden}}
-#intro svg{position:absolute;max-width:none;overflow:visible;fill:#fff;transform:scale(1.08);transition:transform .7s var(--cam),fill .5s}
+#intro svg{position:absolute;max-width:none;overflow:visible;fill:#fff;transform-origin:0 95%}
 #intro .l{animation:breathe 3.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.45}}
 #intro.draw .l{animation:none}
 #intro span{position:absolute;inset:auto 0 max(7svh,34px);text-align:center;font-size:12px;opacity:.6;transition:opacity .3s}#intro.draw span{opacity:0}
-#intro.end{background:transparent;pointer-events:none;transition:background .7s}#intro.end svg{transform:none;fill:var(--ink)}
 
 /* الواجهة: الشعار وحده */
 .hero{position:relative;height:calc(100svh - 48px);min-height:480px;overflow:hidden;text-align:center}
 .hero::before,.hero::after{content:"";position:absolute;z-index:2;inset:0 0 auto;height:var(--bar);background:#000}.hero::after{inset:auto 0 0}
-.shut .hero::before,.shut .hero::after{height:50.2%}.part .hero::before,.part .hero::after{transition:height 1.6s cubic-bezier(.7,0,.15,1)}
 .hero{display:grid;place-content:center;justify-items:center;gap:clamp(20px,4svh,36px);padding:var(--bar) 0}
 .hero h1{display:grid;justify-items:center;font-size:13px;line-height:1.5}.hero h1 svg{width:clamp(300px,86vw,600px);fill:currentColor}.hero h1 span{margin-top:8px;font-weight:300}
 /* المجسم والمشرف واقف يتابعه */
@@ -99,4 +97,4 @@ body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;
 #snd{position:fixed;z-index:4;left:max(4px,calc(3vw - 11px));bottom:4px;min-width:44px;min-height:44px;padding:0 11px;color:#fff;mix-blend-mode:difference}
 #snd svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#snd .w,#snd.on .x{display:none}#snd.on .w{display:inline}
 @media(max-width:600px){.top a{font-size:13px}.top:not(.on){padding-left:44px}.top .mark{padding:0 6px 0 2px}.top svg{width:62px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#intro *,.hero::before,.hero::after{animation:none!important;transition:none!important}#room path{stroke-dashoffset:0}#room .lit{opacity:1}#phone *{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#intro *{animation:none!important;transition:none!important}#room path{stroke-dashoffset:0}#room .lit{opacity:1}#phone *{transition:none!important;animation:none!important}}
