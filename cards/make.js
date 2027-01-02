@@ -15,7 +15,7 @@ const atFront=i=>{const c=TXT[i],[d,x,y,w,h]=TRI[i],k=i<2?23/h:36/w,q=' style="f
 ${t(43,24,4.3,c,'الاسم الكامل',R)}${t(43,29.2,2.6,c,'المسمى الوظيفي',R+q)}
 ${t(43,73.6,2.5,c,'05X XXX XXXX',LE+q)}${t(43,78.3,2.5,c,'name@example.com',LE+q)}${t(43,83,2.5,c,'@instagram',LE+q)}`)};
 // الظهر واحد لكل الكروت: رمادي، والشعار كامل وكل مثلث بلون من الهوية
-const atBack=()=>page(50,90,'#b5b2aa',`<g transform="translate(6 ${45-38*171/1432}) scale(${38/1432})"><path d="M0 0h51v342H0z" fill="${K}"/>${TRI.map((q,n)=>`<path d="${q[0]}" fill="${CARD[n]}"/>`).join('')}</g>${NZ(50,90)}`);
+const atBack=()=>page(50,90,'#b5b2aa',`<g transform="translate(25 45) rotate(-90) scale(${60/1432}) translate(-716 -171)"><path d="M0 0h51v342H0z" fill="${K}"/>${TRI.map((q,n)=>`<path d="${q[0]}" fill="${CARD[n]}"/>`).join('')}</g>${NZ(50,90)}`);
 // ما بعد الخط 90×50: خط برتقالي يدخل من الحافة ويصير هو الشعار، والبيانات تحته
 const s=36/701,mx=90-7-36,ly=19;
 const afFront=page(90,50,'#dddcd7',`${NZ(90,50)}<rect x="${-B}" y="${ly}" width="${mx+B+.02}" height="${14*s}" fill="#ff4d12"/><path transform="translate(${mx-1040*s} ${ly-138*s}) scale(${s})" d="${MK}" fill="#151515"/>
