@@ -9,6 +9,17 @@ const STEPS = [
   [3, 'الأسقف', 'M2 6H30V11H2zM2 20H30V25H2zM8 11V20M24 11V20M8 25V30M24 25V30'],
   [4, 'البلوك', 'M3 6H29V26H3zM3 12.700H29M3 19.300H29M12 6V12.700M21 6V12.700M8 12.700V19.300M17 12.700V19.300M25 12.700V19.300M12 19.300V26M21 19.300V26'],
 ];
+// جوال العميل، أمثلة توضيحية: [من أي نسبة من العظم، عملان تمّا، وما يلي بكرة]
+const DAYS = 120, REPORTS = [
+  [0, 'حدّدنا محاور المبنى', 'بدأ حفر القواعد', 'حديد القواعد'],
+  [.13, 'صبّينا القواعد', 'ربطناها بالميدات', 'حديد الأعمدة'],
+  [.27, 'ركّبنا حديد الأعمدة', 'جهّزنا الخشب', 'صبّ الأعمدة'],
+  [.4, 'صبّينا الأعمدة', 'فكّينا الخشب', 'شدّة السقف'],
+  [.52, 'جهّزنا شدّة السقف', 'مدّينا الحديد', 'صبّ السقف'],
+  [.66, 'صبّينا السقف', 'بدأ رشّ الماء', 'وصول البلوك'],
+  [.77, 'وصل البلوك', 'بدأ بناء الجدران', 'تكملة الجدران'],
+  [.93, 'خلصت الجدران', 'نظّفنا الموقع', 'تسليم العظم'],
+];
 // المشاريع: [ملف الصورة في img/work، الاسم، النوع]. الملف name.webp للتنفيذ وname-design.webp للتصميم بنفس الزاوية
 const WORKS = [['muhaidib', 'فلل المهيدب', 'سكني'], ['ohouse', '<bdi>THE O HOUSE</bdi>', 'سكني'], ['rawas-building', 'مبنى رواس', 'تجاري']];
 const WORD = 'M1.9 100 34.2 26.9L54.2 26.9L86.5 100L67.9 100L62.1 86.1L25.4 86.1L19.6 100ZM31 72.8L56.5 72.8L49.3 55.4Q48.8 54.2 48.1 52.4Q47.3 50.5 46.6 48.4Q45.8 46.3 45.2 44.4Q44.5 42.4 44.2 41.5L43.4 41.5Q42.6 43.6 41.6 46.3Q40.7 48.9 39.6 51.5Q38.7 53.9 38.1 55.4ZM143.5 100L143.5 26.9L205.8 26.9L205.8 40.7L160.7 40.7L160.7 58L201.1 58L201.1 71.7L160.7 71.7L160.7 100ZM287 100L287 41.4L259.3 41.4L259.3 26.9L332.1 26.9L332.1 41.4L304.2 41.4L304.2 100ZM390.5 100L390.5 26.9L457.1 26.9L457.1 40.7L407.6 40.7L407.6 56L451.4 56L451.4 69.6L407.6 69.6L407.6 86.1L457.9 86.1L457.9 100ZM519.6 100L519.6 26.9L569.2 26.9Q577.2 26.9 582.4 29.9Q587.6 33 590.2 38.2Q592.7 43.4 592.7 49.8Q592.7 56.8 589.5 62.4Q586.2 68 579.7 71L594.8 100L575.8 100L562.8 74L536.7 74L536.7 100ZM536.7 60.5L565.3 60.5Q570.1 60.5 572.6 57.7Q575.3 54.9 575.3 50.2Q575.3 47.2 574.1 45Q572.9 42.8 570.7 41.7Q568.5 40.7 565.3 40.7L536.7 40.7ZM656.8 100L656.8 27L663.9 27L663.9 93.7L704.7 93.7L704.7 100ZM765.3 100L765.3 27L772.4 27L772.4 100ZM841.7 100L841.7 27L849 27L894 80Q894.8 80.9 895.9 82.3Q897.1 83.7 898.3 85.1Q899.4 86.5 900.3 87.5L900.8 87.5Q900.8 85.8 900.8 83.4Q900.8 81.2 900.8 79L900.8 27L907.9 27L907.9 100L901.6 100L855.9 46.1Q854.5 44.4 852.6 42Q850.6 39.6 849.4 38.2L848.7 38.2Q848.8 40.2 848.8 42.8Q848.8 45.3 848.8 47.5L848.8 100ZM977.2 100L977.2 27L1040.1 27L1040.1 33.3L984.3 33.3L984.3 59.3L1034.9 59.3L1034.9 65.6L984.3 65.6L984.3 93.7L1040.8 93.7L1040.8 100Z';
@@ -90,11 +101,32 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   $('#steps').innerHTML = STEPS.map(([, name, d]) => `<button aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${name}</span></button>`).join('');
   const picks = [...$('#steps').children];
   picks.forEach((b, i) => { b.onclick = () => scrollTo({ top: yard.offsetTop - 47 + (i + .82) / n * (yard.offsetHeight - innerHeight + 47) }); });
+  // شاشة الجوال: اليوم والنسبة والتقرير والصور، كلها من موضع النزول
+  const phone = $('#phone'), today = $('#today'), big = $('#big'), log = $('#log'), dayOf = p => Math.max(1, Math.round(p * DAYS));
+  const lines = r => `<li>${r[1]}</li><li>${r[2]}</li><li class="next">بكرة: ${r[3]}</li>`;
+  $('#shots').innerHTML = STEPS.map(([, s], i) => `<button disabled aria-label="صورة ${s}"><img src="img/day/${i + 1}.webp" alt="" loading="lazy"></button>`).join('');
+  const shots = [...$('#shots').children];
+  shots.forEach(b => { b.onclick = () => { big.firstElementChild.src = b.firstElementChild.src; big.hidden = false; }; });
+  big.onclick = () => { big.hidden = true; };
+  const list = on => { phone.style.height = on ? phone.offsetHeight + 'px' : ''; log.hidden = !on; phone.classList.toggle('list', on); $('#all').setAttribute('aria-expanded', on); $('#all').textContent = on ? 'رجوع' : 'كل التقارير'; phone.querySelector('.report b').textContent = on ? 'التقارير' : 'تقرير اليوم'; };
+  $('#all').onclick = () => list(log.hidden);
+  let told = -1, day = 0;
+  const tell = p => {
+    const d = dayOf(p), r = REPORTS.findLastIndex(q => p >= q[0]);
+    phone.style.setProperty('--pct', p.toFixed(4));
+    if (d !== day) { day = d; $('#day').textContent = 'اليوم ' + d; $('#pct').textContent = Math.round(p * 100) + '%'; shots.forEach((b, i) => { const got = p * n > i + .55; b.classList.toggle('in', got); b.disabled = !got; }); }
+    if (r === told) return;
+    if (told >= 0) { big.hidden = true; if (!log.hidden) list(false); }
+    told = r; today.classList.add('off');
+    setTimeout(() => { today.innerHTML = lines(REPORTS[told]); today.classList.remove('off'); }, calm || !today.children.length ? 0 : 250);
+    log.innerHTML = REPORTS.slice(0, r + 1).reverse().map(q => `<li><b>اليوم ${dayOf(q[0])}</b><span>${q[1]}<br>${q[2]}</span></li>`).join('');
+  };
   let P = 0, at = -1;
   loop(yard, dt => {
     P = chase(P, way(yard), dt);
     const i = Math.min(n - 1, Math.floor(P * n)), u = P * n - i, k = STEPS[i][0], tilt = clamp(P * n / .9), e = tilt * tilt * (3 - 2 * tilt);
-    if (i !== at) { at = i; picks.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); }
+    tell(P > .996 ? 1 : P);
+    if (i !== at) { at = i; $('#stage').textContent = STEPS[i][1]; picks.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); }
     part?.({ T: mix(STAGES[k - 1][1], STAGES[k][1], clamp(u / .8)), up: mix(1.5, .4, e), rot: mix(0, -.62, e) - P * .5, half: mix(.98, 1.03, e), ty: .3 * e,
       lit: k, glow: .8 * clamp(u * 9) * (i < n - 1 ? clamp((1 - u) * 9) : 1) });
   });

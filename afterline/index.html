@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>AFTERLINE ما بعد الخط</title>
-<meta name="claude:search" content="Arabic website for AFTERLINE, a building contractor and sister company of the Atwar architecture studio. On tap, a short line on a black screen runs under the word AFTERLINE, then rises and folds down into the roof of a building, then a rotating pencil-sketch 3D model builds itself from a line to footings, columns, slabs and blockwork. Scrolling then turns a floor plan into the structural frame, shows three Atwar designs turning into visualisations of their concrete structure, draws a room whose lamp lights up for finishing that is coming soon, and dissolves the Atwar logo until only its line is left and the AFTERLINE building rises under it. Contact closes the page.">
+<meta name="claude:search" content="Arabic website for AFTERLINE, a building contractor and sister company of the Atwar architecture studio. On tap, a short line on a black screen runs under the word AFTERLINE, then rises and folds down into the roof of a building, then a rotating pencil-sketch 3D model builds itself from a line to footings, columns, slabs and blockwork. Scrolling then turns a floor plan into the structural frame, puts that model in a phone to explain how a client follows the project (day, percentage, daily report, site photos, all example data), shows three Atwar designs turning into visualisations of their concrete structure, draws a room whose lamp lights up for finishing that is coming soon, and dissolves the Atwar logo until only its line is left and the AFTERLINE building rises under it. Contact closes the page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AFTERLINE ما بعد الخط: مقاولات، تنفيذ العظم من القواعد إلى البلوك.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23dddcd7' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23141414' transform='translate(-43.1 13.3) scale(.042)' d='M1074,138 1086.9,138 1235.7,-23 1740,137.6 1740,152 1239.9,-7 1093.1,152 1074,152zM1238.8,4.7 1701.5,152 1238.8,152z'/%3E%3C/svg%3E">
@@ -28,9 +28,19 @@
 </nav>
 
 <main>
-<!-- العظم: ينبني مع النزول، من مخطط يُرى من فوق إلى مبنى -->
+<!-- العظم: جوال العميل. النزول يبني المجسم ويقدّم اليوم والنسبة والتقرير والصور. المحتوى REPORTS في app.js -->
 <section id="structure">
-  <div class="stay"><h2>العظم</h2><div class="scene"><canvas id="part" aria-hidden="true"></canvas><img src="img/supervisor.webp" alt="مشرف الموقع واقف يتابع البناء"></div><div id="steps"></div></div>
+  <div class="stay"><h2>العظم</h2><p class="lead">تشوف مشروعك من جوالك، يوم بيوم</p>
+    <div class="phone" id="phone">
+      <p class="bar"><b>مشروعك</b><span>مثال توضيحي</span><b id="day"></b></p>
+      <div class="scene"><canvas id="part" aria-hidden="true"></canvas><img src="img/supervisor.webp" alt="مشرف الموقع واقف يتابع البناء"></div>
+      <p class="done"><span id="stage"></span><b id="pct"></b><i></i></p>
+      <div class="report"><p><b>تقرير اليوم</b><button id="all" aria-expanded="false">كل التقارير</button></p><ul id="today"></ul></div>
+      <div id="shots" aria-label="صور الموقع"></div>
+      <button id="big" hidden aria-label="إغلاق الصورة"><img alt=""></button>
+      <ol id="log" hidden tabindex="0" aria-label="كل التقارير"></ol>
+    </div>
+    <div id="steps"></div></div>
 </section>
 
 <!-- المشاريع: التصميم يمر عليه خط ويصير تنفيذًا. WORKS في app.js -->
