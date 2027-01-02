@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border
 #intro{position:fixed;inset:0;z-index:10;background:#000;color:#fff;cursor:pointer;outline:0;touch-action:none;animation:gone 0s 6s forwards}
 #intro.open{animation:none}@keyframes gone{to{visibility:hidden}}
 #intro svg{position:absolute;max-width:none;overflow:visible;fill:#fff;transform:scale(1.28);transition:transform .7s var(--cam),fill .5s}
-#intro .sheet{opacity:0;transform:translateY(-70px)}#intro .pull{transform:translate(60.6px,-35px)}#intro :is(.pull,.base){animation:breathe 3.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.45}}
+#intro .sheet{opacity:0;transform:translateY(-70px)}#intro .pull{transform:translate(22.5px,-13px)}#intro :is(.pull,.base){animation:breathe 3.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.45}}
 #intro.draw path{animation:none}#intro.draw .sheet{opacity:1;transform:none;transition:transform .5s cubic-bezier(.3,0,.1,1) var(--d),opacity .3s var(--d)}#intro.draw .pull{transform:none;transition:transform .6s cubic-bezier(.3,0,.1,1) 1.25s}
 #intro span{position:absolute;inset:auto 0 max(7svh,34px);text-align:center;font-size:12px;opacity:.6;transition:opacity .3s}#intro.draw span{opacity:0}
 #intro.end{background:transparent;pointer-events:none;transition:background .7s}#intro.end svg{transform:none;fill:var(--ink)}
@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border
 .hero::before,.hero::after{content:"";position:absolute;z-index:2;inset:0 0 auto;height:var(--bar);background:#000}.hero::after{inset:auto 0 0}
 .shut .hero::before,.shut .hero::after{height:50.2%}.part .hero::before,.part .hero::after{transition:height 1.6s cubic-bezier(.7,0,.15,1)}
 .hero{display:flex;flex-direction:column;align-items:center;padding:calc(var(--bar) + 4svh) 0 calc(var(--bar) + 40px)}
-.hero h1{display:grid;justify-items:center;font-size:13px;line-height:1.5}.hero h1 .logo{width:clamp(112px,18svh,154px)}.word{width:clamp(160px,27svh,220px);margin-top:16px;fill:currentColor}.hero h1 span{margin-top:8px;font-weight:300}
+.hero h1{display:grid;justify-items:center;font-size:13px;line-height:1.5}.hero h1 .logo{width:clamp(96px,16svh,132px)}.word{width:clamp(160px,27svh,220px);margin-top:16px;fill:currentColor}.hero h1 span{margin-top:8px;font-weight:300}
 #model{flex:1;width:100%;min-height:0;margin-top:6px}
 .cap{position:absolute;z-index:1;inset:auto 0 calc(var(--bar) + 12px);font-size:13px;font-weight:300;transition:opacity .35s}.cap.off{opacity:0}
 body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;background:url(img/noise.png) 0 0/190px;opacity:.13}
@@ -33,7 +33,7 @@ body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;
 .top.on{grid-template-columns:auto repeat(3,1fr)}.top:not(.on) .mark{display:none}
 .top a{display:grid;align-content:center;text-decoration:none;white-space:nowrap;transition:box-shadow .2s}
 .top a[aria-current]{box-shadow:inset 0 -2px 0 var(--ink)}@media(hover:hover){.top a:not(.mark):hover{box-shadow:inset 0 -2px 0 var(--ink)}}
-.top .mark{padding:0 clamp(8px,2vw,32px)}.top svg{width:35px}
+.top .mark{padding:0 clamp(8px,2vw,32px)}.top svg{width:31px}
 
 /* العظم: المراحل يمين والمجسم يسار */
 .servs{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(4px,4vw,64px);max-width:980px;margin:clamp(12px,2vw,24px) auto 0}
