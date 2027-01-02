@@ -23,14 +23,17 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border
 .hero{position:relative;height:calc(100svh - 48px);min-height:480px;overflow:hidden;text-align:center}
 .hero::before,.hero::after{content:"";position:absolute;z-index:2;inset:0 0 auto;height:var(--bar);background:#000}.hero::after{inset:auto 0 0}
 .shut .hero::before,.shut .hero::after{height:50.2%}.part .hero::before,.part .hero::after{transition:height 1.6s cubic-bezier(.7,0,.15,1)}
-.hero{display:flex;flex-direction:column;align-items:center;padding:calc(var(--bar) + 4svh) 0 calc(var(--bar) + 40px)}
+.hero{display:grid;place-content:center;justify-items:center;gap:clamp(20px,4svh,36px);padding:var(--bar) 0}
 .hero h1{display:grid;justify-items:center;font-size:13px;line-height:1.5}.hero h1 svg{width:clamp(300px,86vw,600px);fill:currentColor}.hero h1 span{margin-top:8px;font-weight:300}
-#model{flex:1;width:100%;min-height:0;margin-top:6px}
-.cap{position:absolute;z-index:1;inset:auto 0 calc(var(--bar) + 12px);font-size:13px;font-weight:300;transition:opacity .35s}.cap.off{opacity:0}
+/* المجسم والمشرف واقف يتابعه */
+.scene{position:relative;width:min(100%,780px);height:clamp(250px,36vw,360px);margin:auto;padding-inline-start:min(15%,100px)}.scene canvas{width:100%;height:100%}
+.scene img{position:absolute;right:max(4%,14px);bottom:0;height:78%}
+.scene.small{width:280px;height:150px;margin:0;padding-inline-start:40px}.scene.small img{right:14px;bottom:8px;height:52%}
+.cap{min-height:1.8em;font-size:13px;font-weight:300;transition:opacity .35s}.cap.off{opacity:0}
 body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;background:url(img/noise.png) 0 0/190px;opacity:.13}
 
-.top{position:sticky;top:0;z-index:3;height:48px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:var(--st);border-block:1px solid;padding:0 max(3vw,8px)}
-.top.on{grid-template-columns:auto repeat(3,1fr)}.top:not(.on) .mark{display:none}
+.top{position:sticky;top:0;z-index:3;height:48px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--st);border-block:1px solid;padding:0 max(3vw,8px)}
+.top.on{grid-template-columns:auto repeat(4,1fr)}.top:not(.on) .mark{display:none}
 .top a{display:grid;align-content:center;text-decoration:none;white-space:nowrap;transition:box-shadow .2s}
 .top a[aria-current]{font-weight:400}.top.on a:not(.mark):not([aria-current]){opacity:.55}@media(hover:hover){.top a:not(.mark):hover{box-shadow:inset 0 -2px 0 var(--ink)}}
 .top::after{content:"";position:absolute;inset:auto 0 -2px;height:2px;background:var(--red);transform:scaleX(var(--way,0));transform-origin:right}
@@ -41,7 +44,13 @@ body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;
 
 /* العظم: المجسم فوق والمراحل تحته */
 #structure{height:460svh}#structure h2{padding-top:clamp(20px,4svh,40px)}
-#part{flex:1;width:100%;min-height:0}
+
+/* المشاريع: ثلاثة بصف، وفوق بعض في الجوال */
+#sites{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,20px);max-width:1280px;margin:clamp(18px,3vw,36px) auto 0}
+.site{display:block;width:100%;padding:0;text-align:start;font-size:14px}.site div{position:relative;aspect-ratio:4/3;overflow:hidden;margin-bottom:10px;direction:ltr}
+.site img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.site svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--red)}
+.site b{font-weight:400}.site span{font-size:12px;opacity:.65;margin-inline-start:10px}#works .small{margin-top:22px;opacity:.65}
+@media(max-width:600px){#sites{grid-template-columns:1fr;gap:26px;margin-inline:calc(-1*max(5vw,16px))}.site{padding:0}.site p{padding-inline:max(5vw,16px)}}
 #steps{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,760px);margin:0 auto;padding:0 8px clamp(48px,8svh,72px)}
 #steps button{display:grid;justify-items:center;gap:6px;min-height:64px;padding:4px 2px;font-size:13px;line-height:1.5;opacity:.45;transition:opacity .4s}#steps button+button{border-inline-start:1px solid}
 #steps [aria-pressed=true]{opacity:1}#steps span{border-bottom:2px solid transparent;transition:border-color .4s}#steps [aria-pressed=true] span{border-color:var(--red)}
@@ -67,5 +76,5 @@ body::after{content:"";position:fixed;inset:-60px;z-index:8;pointer-events:none;
 #last{fill:var(--ink);width:min(100%,1000px);margin:clamp(56px,9vw,110px) auto 0}
 #snd{position:fixed;z-index:4;left:max(4px,calc(3vw - 11px));bottom:4px;min-width:44px;min-height:44px;padding:0 11px;color:#fff;mix-blend-mode:difference}
 #snd svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#snd .w,#snd.on .x{display:none}#snd.on .w{display:inline}
-@media(max-width:600px){.top a{font-size:13px}}
+@media(max-width:600px){.top a{font-size:13px}.top:not(.on){padding-left:44px}.top .mark{padding:0 6px 0 2px}.top svg{width:62px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#intro *,.hero::before,.hero::after{animation:none!important;transition:none!important}#room path{stroke-dashoffset:0}#room .lit{opacity:1}}

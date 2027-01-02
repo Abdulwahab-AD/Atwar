@@ -9,6 +9,8 @@ const STEPS = [
   [3, 'الأسقف', 'M2 6H30V11H2zM2 20H30V25H2zM8 11V20M24 11V20M8 25V30M24 25V30'],
   [4, 'البلوك', 'M3 6H29V26H3zM3 12.700H29M3 19.300H29M12 6V12.700M21 6V12.700M8 12.700V19.300M17 12.700V19.300M25 12.700V19.300M12 19.300V26M21 19.300V26'],
 ];
+// المشاريع: [ملف الصورة في img/work، الاسم، النوع]. الملف name.webp للتنفيذ وname-design.webp للتصميم بنفس الزاوية
+const WORKS = [['muhaidib', 'فلل المهيدب', 'سكني'], ['ohouse', '<bdi>THE O HOUSE</bdi>', 'سكني'], ['rawas-building', 'مبنى رواس', 'تجاري']];
 const WORD = 'M1.9 100 46.1 -0.1H73.6L117.8 100H92.3L84.3 81H34.1L26.1 100ZM41.7 62.7H76.7L66.8 38.9Q66.2 37.3 65.2 34.8Q64.1 32.2 63.1 29.3Q62.1 26.4 61.2 23.8Q60.2 21.1 59.8 19.8H58.7Q57.7 22.7 56.3 26.4Q55 30 53.6 33.5Q52.3 36.9 51.5 38.9ZM147.9 100V-0.1H233.2V18.8H171.4V42.4H226.8V61.2H171.4V100ZM296.4 100V19.7H258.4V-0.1H358.1V19.7H320V100ZM390.1 100V-0.1H481.4V18.8H413.6V39.7H473.5V58.3H413.6V81H482.4V100ZM519 100V-0.1H586.9Q597.8 -0.1 605 4Q612.1 8.2 615.6 15.3Q619.1 22.4 619.1 31.3Q619.1 40.8 614.7 48.5Q610.2 56.1 601.3 60.3L622 100H595.9L578.1 64.4H542.4V100ZM542.4 45.9H581.6Q588.1 45.9 591.6 42.1Q595.2 38.2 595.2 31.8Q595.2 27.7 593.6 24.7Q592 21.7 589 20.2Q586 18.7 581.6 18.7H542.4ZM658.9 100V0H668.6V91.4H724.5V100ZM759.4 100V0H769.2V100ZM816.1 100V0H826.1L887.7 72.6Q888.8 73.8 890.4 75.7Q892 77.7 893.6 79.6Q895.1 81.5 896.3 82.9H897Q897 80.5 897 77.3Q897 74.2 897 71.3V0H906.8V100H898.2L835.6 26.1Q833.6 23.9 831 20.6Q828.3 17.3 826.6 15.3H825.7Q825.8 18.1 825.8 21.6Q825.8 25.1 825.8 28.1V100ZM953.7 100V0H1039.8V8.6H963.4V44.3H1032.7V52.9H963.4V91.4H1040.8V100Z';
 // الشعار: خط واحد يبدأ تحت الاسم، يصعد ثم ينزل سقفًا بنفس نسبة خطي أطوار (290×314 ثم 1005×320)، وتحته كتلة المبنى.
 // drawn: كم رُسم من الخط، built: ارتفاع الكتلة. كلاهما من 0 إلى 1، وfrom بداية الخط
@@ -97,6 +99,22 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
       lit: k, glow: .8 * clamp(u * 9) * (i < n - 1 ? clamp((1 - u) * 9) : 1) });
   });
 
+  // المشاريع: خط مايل بميل الشعار يمسح التصميم ويترك التنفيذ وراءه. الضغط يعيد التصميم أو يعيد الخط
+  $('#sites').innerHTML = WORKS.map(([f, name, kind]) => `<button class="site"><div><img src="img/work/${f}-design.webp" alt="" loading="lazy"><img class="built" src="img/work/${f}.webp" alt="" loading="lazy"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div><p><b>${name}</b> <span>${kind}</span></p></button>`).join('');
+  const ease2 = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2;
+  [...$('#sites').children].forEach((card, i) => {
+    const shot = card.querySelector('.built'), bar = card.querySelector('path'), SLANT = 26, W = 1.3;
+    let v = 0, run = 0;
+    const draw = () => { const x = v * (100 + SLANT + W) - W, edge = `${x}% 0%, ${x - SLANT}% 100%`; shot.style.clipPath = `polygon(-40% 0%, ${edge}, -40% 100%)`; bar.setAttribute('d', v > 0 && v < 1 ? `M${x} 0h${W}L${x + W - SLANT} 100h${-W}z` : ''); };
+    const go = to => {
+      const id = ++run, from = v; let t0;
+      const step = t => { if (id !== run) return; t0 ??= t; const u = calm ? 1 : Math.min(1, (t - t0) / 1900); v = from + (to - from) * ease2(u); draw(); if (u < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); card.dataset.built = to;
+    };
+    draw(); card.onclick = () => go(card.dataset.built === '1' ? 0 : 1);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (!run) go(1); }, 700 + i * (innerWidth > 600 ? 350 : 0)); } }, { threshold: .6 }).observe(card);
+  });
+
   // قبل الخط وبعده: قطع أطوار تتفرق، يبقى الخط، ثم ترتفع كتلة AFTERLINE تحته
   const line = $('#line'), deck = line.firstElementChild, words = [...line.querySelectorAll('p>*')], soft = u => { u = clamp(u); return u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; };
   $('#turn').innerHTML = `<g transform="translate(1042.6 -27.1) scale(.5031)">${ATWAR.map(d => `<path d="${d}"/>`).join('')}</g><path/><path/>`;
@@ -126,7 +144,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
   const close = drawn($('#last'), 'w2', 0);
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { close(); o.disconnect(); } }, { threshold: .6 }).observe($('#last'));
 
-  const sound = setupSound($('#snd'));
+  setupSound($('#snd'));
   // المقدمة: بداية خط على السواد، والضغطة ترسمه تحت الاسم ثم يصير سقف مبنى ثم ينفتح الموقع
   const intro = $('#intro'), root = document.documentElement.classList;
   if (location.hash && location.hash !== '#home') intro.remove();
@@ -143,7 +161,7 @@ const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-mo
       intro.classList.add('draw');
       play();
       setTimeout(() => {
-        sound.black(); removeEventListener('resize', fit);
+        removeEventListener('resize', fit);
         pic.style.transition = 'transform .7s cubic-bezier(.5,0,.15,1),fill .5s,top .9s cubic-bezier(.5,0,.15,1)';
         pic.style.top = $('#lockup').getBoundingClientRect().top + 'px';
         intro.classList.add('end'); root.add('part'); root.remove('shut');

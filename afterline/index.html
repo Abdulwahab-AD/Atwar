@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>AFTERLINE ما بعد الخط</title>
-<meta name="claude:search" content="Arabic website for AFTERLINE, a building contractor and sister company of the Atwar architecture studio. On tap, a short line on a black screen runs under the word AFTERLINE, then rises and folds down into the roof of a building, then a rotating pencil-sketch 3D model builds itself from a line to footings, columns, slabs and blockwork. Scrolling then turns a floor plan into the structural frame, draws a room whose lamp lights up for finishing that is coming soon, and dissolves the Atwar logo until only its line is left and the AFTERLINE building rises under it. Contact closes the page.">
+<meta name="claude:search" content="Arabic website for AFTERLINE, a building contractor and sister company of the Atwar architecture studio. On tap, a short line on a black screen runs under the word AFTERLINE, then rises and folds down into the roof of a building, then a rotating pencil-sketch 3D model builds itself from a line to footings, columns, slabs and blockwork. Scrolling then turns a floor plan into the structural frame, shows three Atwar designs turning into visualisations of their concrete structure, draws a room whose lamp lights up for finishing that is coming soon, and dissolves the Atwar logo until only its line is left and the AFTERLINE building rises under it. Contact closes the page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AFTERLINE ما بعد الخط: مقاولات، تنفيذ العظم من القواعد إلى البلوك.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23dddcd7' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23141414' transform='translate(-43.1 13.3) scale(.042)' d='M1074,138 1086.9,138 1235.7,-23 1740,137.6 1740,152 1239.9,-7 1093.1,152 1074,152zM1238.8,4.7 1701.5,152 1238.8,152z'/%3E%3C/svg%3E">
@@ -18,19 +18,26 @@
 
 <section class="hero" id="home">
   <h1><svg id="lockup" viewBox="0 -26 1741 180" role="img" aria-label="AFTERLINE"></svg><span>ما بعد الخط</span></h1>
-  <canvas id="model" aria-hidden="true"></canvas>
+  <div class="scene small"><canvas id="model" aria-hidden="true"></canvas><img src="img/supervisor.webp" alt=""></div>
   <p class="cap" id="cap"></p>
 </section>
 
 <nav class="top" id="top" aria-label="أقسام الموقع">
   <a href="#home" class="mark" aria-label="AFTERLINE، أعلى الصفحة"><svg class="logo" viewBox="1040 -26 701 180"></svg></a>
-  <a href="#structure">العظم</a><a href="#finishing">التشطيب</a><a href="#contact">تواصل</a>
+  <a href="#structure">العظم</a><a href="#works">المشاريع</a><a href="#finishing">التشطيب</a><a href="#contact">تواصل</a>
 </nav>
 
 <main>
 <!-- العظم: ينبني مع النزول، من مخطط يُرى من فوق إلى مبنى -->
 <section id="structure">
-  <div class="stay"><h2>العظم</h2><canvas id="part" aria-hidden="true"></canvas><div id="steps"></div></div>
+  <div class="stay"><h2>العظم</h2><div class="scene"><canvas id="part" aria-hidden="true"></canvas><img src="img/supervisor.webp" alt="مشرف الموقع واقف يتابع البناء"></div><div id="steps"></div></div>
+</section>
+
+<!-- المشاريع: التصميم يمر عليه خط ويصير تنفيذًا. WORKS في app.js -->
+<section id="works" class="band">
+  <h2>المشاريع</h2>
+  <div id="sites"></div>
+  <p class="small">صور تصوّرية للتنفيذ</p>
 </section>
 
 <section id="finishing">
